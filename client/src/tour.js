@@ -1,108 +1,240 @@
 import { el } from './dom.js';
 
+const TOUR_DISABLED_KEY = 'gema_tour_disabled_v2';
+const TOUR_SKIPPED_SESSION_KEY = 'gema_tour_skipped_v2';
+
 const TOUR_STEPS = [
   {
-    title: '1. Arsitektur Gateway API MAGMA yang Aman',
-    view: 'compliance',
-    summary:
-      'Semua autentikasi dan pemanggilan API MAGMA berjalan di sisi server. Secret key disimpan di environment variable, token disimpan untuk dipakai ulang (maksimal login 1x/jam sesuai aturan), dan respons di-cache minimal 60 detik.',
-    highlight: 'Lihat tab Status & Kepatuhan untuk memantau sisa cooldown login, anggaran 40 req/menit, serta status cache.',
-  },
-  {
-    title: '2. Pemisahan Tegas Data Resmi PVMBG dan Model Pendamping',
+    title: '1. Peta Sebaran Guncangan & Sumber Resmi PVMBG',
     view: 'map',
+    tab: 'official',
+    selector: '.map-panel',
     summary:
-      'Kajian gempa bumi, deskripsi, dan rekomendasi dari MAGMA Indonesia ditampilkan apa adanya di panel Kajian Resmi. GEMA-SIAGA tidak mengubah status resmi atau melakukan prakiraan kejadian masa depan.',
-    highlight: 'Periksa sumber "MAGMA Indonesia, PVMBG", waktu pembaruan, serta disclaimer non-resmi pada bilah atas dan bawah.',
+      'GEMA-SIAGA menampilkan peta episenter dan kajian gempa resmi dari MAGMA Indonesia, PVMBG tanpa mengharuskan login terlebih dahulu.',
   },
   {
-    title: '3. Analisis Atenuasi Guncangan & Kerentanan Bangunan',
+    title: '2. Kajian Gempa Resmi & Model Atenuasi Pendamping',
     view: 'map',
+    tab: 'official',
+    selector: '#official-event-card',
     summary:
-      'Untuk mendukung kesiapsiagaan masyarakat, model estimasi pendamping menghitung perkiraan PGA (%g) dan intensitas MMI pada radius 0–250 km serta profil kerentanan tiga tipologi bangunan Indonesia.',
-    highlight: 'Pilih kejadian gempa atau Skenario Latihan Historis di tab Daftar & Simulasi untuk melihat lingkar MMI dan kurva SVG berubah.',
+      'Narasi resmi PVMBG ditampilkan apa adanya di panel kanan, sementara kurva atenuasi (0–350 km) dan matriks bangunan berada terpisah dengan label Estimasi Pendamping.',
   },
   {
-    title: '4. Cek Zona Resmi PVMBG & Navigasi Evakuasi Tsunami',
+    title: '3. Peta Layer Resmi WMS PVMBG',
     view: 'map',
+    tab: 'official',
+    selector: '#btn-toggle-layers',
     summary:
-      'Melalui tab Lokasi & Evakuasi (atau klik langsung di peta), sistem memanggil endpoint publik /geohazard/my-location untuk zonasi resmi lalu menghitung rute jalan kaki ke Tempat Evakuasi Sementara (TES) terdekat.',
-    highlight: 'Sistem menampilkan estimasi waktu tempuh dewasa vs lansia serta evaluasi standar kesiapsiagaan 20-20-20.',
+      'Aktifkan 7 layer geospasial resmi pmbgi PVMBG (KRB Gempa, KRB Tsunami, KRB Gunung Api, dan ZKGT Gerakan Tanah) lengkap dengan legenda melalui tombol Layer WMS.',
   },
   {
-    title: '5. Integrasi Lapisan Peta Resmi WMS PVMBG & Multi-Bencana',
+    title: '4. Cek Zonasi Lokasi & Rute Evakuasi Tsunami 20-20-20',
+    view: 'map',
+    tab: 'location',
+    selector: '#tab-location',
+    summary:
+      'Gunakan GPS, pilih cepat pesisir, atau klik langsung di peta untuk memeriksa zonasi /my-location serta rute jalan kaki menuju Tempat Evakuasi Sementara (TES).',
+  },
+  {
+    title: '5. Pemantauan Multi-Bencana & Status Keamanan API',
     view: 'multihazard',
+    tab: null,
+    selector: '[data-view="multihazard"]',
     summary:
-      'Selain gempa & tsunami, GEMA-SIAGA mengintegrasikan status tingkat aktivitas gunung api (Level I–IV), laporan letusan (VEN), VONA, tanggapan gerakan tanah per provinsi, siaran pers, dan umpan CAP Atom publik.',
-    highlight: 'Pada peta utama, klik tombol Layer WMS untuk menumpangkan layer KRB Gempa, KRB Tsunami, KRB Gunung Api, dan ZKGT.',
+      'Pantau gunung api (Level I–IV), laporan VEN/VONA terbaru, gerakan tanah per provinsi, siaran pers, serta umpan CAP Atom dalam satu halaman.',
   },
   {
-    title: '6. Mode Tutorial, Panduan Darurat, dan Kesiapan Audit',
-    view: 'evacuation',
+    title: '6. Pengukuran UX Perilaku, SUS, CSAT, NPS & UEQ',
+    view: 'ux',
+    tab: null,
+    selector: '[data-view="ux"]',
     summary:
-      'Tersedia halaman Panduan Evakuasi dengan checklist Tas Siaga Bencana yang tersimpan lokal, tombol cepat panggilan darurat 112/115/117, serta dokumentasi komponen open-source dan hasil npm audit.',
-    highlight: 'Aplikasi siap didemonstrasikan secara daring maupun luring (fallback simulasi transparan saat jaringan tidak menjangkau vsi.esdm.go.id).',
+      'Panel Evaluasi UX memantau Completion Rate, Time on Task, Misclick Rate, Drop-off Funnel, dan menyediakan kuesioner SUS, CSAT, NPS, SEQ, serta UEQ-S.',
   },
 ];
 
-export function initTourDialog({ onSwitchView }) {
-  const dialog = document.getElementById('tour-dialog');
-  const counterEl = document.getElementById('tour-step-counter');
-  const titleEl = document.getElementById('tour-title');
-  const bodyEl = document.getElementById('tour-body');
-  const btnPrev = document.getElementById('btn-tour-prev');
-  const btnNext = document.getElementById('btn-tour-next');
-  const btnAction = document.getElementById('btn-tour-action');
-  const btnClose = document.getElementById('btn-close-tour');
+export function initTourController({ onSwitchView, onSwitchTab, onTrackTour }) {
+  const coachmark = document.getElementById('tour-coachmark');
+  const welcomeBar = document.getElementById('tour-welcome-bar');
+  const btnWelcomeStart = document.getElementById('btn-welcome-start-tour');
+  const btnWelcomeSkip = document.getElementById('btn-welcome-skip-tour');
+  const btnWelcomeDisable = document.getElementById('btn-welcome-disable-tour');
+  const btnSidebarTour = document.getElementById('btn-open-tour');
+  const btnToggleAuto = document.getElementById('btn-toggle-tour-auto');
+  const autoLabel = document.getElementById('tour-auto-label');
 
   let index = 0;
+  let activeTarget = null;
 
-  const render = () => {
-    const step = TOUR_STEPS[index];
-    counterEl.textContent = `Langkah ${index + 1} dari ${TOUR_STEPS.length}`;
-    titleEl.textContent = step.title;
-    bodyEl.replaceChildren(
-      el('p', {}, step.summary),
-      el('div', { className: 'official-html-box' }, el('strong', {}, 'Sorotan demonstrasi: '), step.highlight)
-    );
-    btnPrev.disabled = index === 0;
-    btnNext.textContent = index === TOUR_STEPS.length - 1 ? 'Selesai' : 'Berikutnya';
+  const isDisabled = () => localStorage.getItem(TOUR_DISABLED_KEY) === '1';
+  const setDisabled = (disabled) => {
+    if (disabled) {
+      localStorage.setItem(TOUR_DISABLED_KEY, '1');
+    } else {
+      localStorage.removeItem(TOUR_DISABLED_KEY);
+      sessionStorage.removeItem(TOUR_SKIPPED_SESSION_KEY);
+    }
+    syncLabels();
   };
 
-  btnPrev.addEventListener('click', () => {
-    if (index > 0) {
-      index -= 1;
-      render();
+  function clearSpotlight() {
+    if (activeTarget) {
+      activeTarget.classList.remove('tour-spotlight-target');
+      activeTarget = null;
     }
-  });
+  }
 
-  btnNext.addEventListener('click', () => {
-    if (index < TOUR_STEPS.length - 1) {
-      index += 1;
-      render();
-    } else {
-      dialog.close();
+  function syncLabels() {
+    if (autoLabel) {
+      autoLabel.textContent = isDisabled() ? 'Aktifkan panduan otomatis' : 'Nonaktifkan tur otomatis';
     }
-  });
+    if (welcomeBar) {
+      const hidden = isDisabled() || sessionStorage.getItem(TOUR_SKIPPED_SESSION_KEY) === '1';
+      welcomeBar.hidden = hidden;
+    }
+  }
 
-  btnAction.addEventListener('click', () => {
+  function closeTour(skipped = false) {
+    clearSpotlight();
+    if (coachmark) coachmark.hidden = true;
+    if (skipped) {
+      sessionStorage.setItem(TOUR_SKIPPED_SESSION_KEY, '1');
+      syncLabels();
+    }
+  }
+
+  function renderStep() {
+    if (!coachmark) return;
     const step = TOUR_STEPS[index];
-    if (typeof onSwitchView === 'function') {
-      onSwitchView(step.view);
+    clearSpotlight();
+
+    if (typeof onSwitchView === 'function' && step.view) {
+      onSwitchView(step.view, { fromTour: true });
     }
-    dialog.close();
+    if (typeof onSwitchTab === 'function' && step.tab) {
+      onSwitchTab(step.tab);
+    }
+
+    setTimeout(() => {
+      const target = document.querySelector(step.selector);
+      if (target) {
+        activeTarget = target;
+        target.classList.add('tour-spotlight-target');
+        target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }, 90);
+
+    const dots = TOUR_STEPS.map((_, i) =>
+      el('span', { className: `tour-dot${i === index ? ' is-active' : ''}`, 'aria-hidden': 'true' })
+    );
+
+    const optOutCheckbox = el('input', {
+      type: 'checkbox',
+      checked: isDisabled(),
+      onchange: (e) => setDisabled(e.target.checked),
+    });
+
+    coachmark.replaceChildren(
+      el(
+        'div',
+        { className: 'tour-coachmark-head' },
+        el('span', { className: 'mono-badge' }, `Panduan ${index + 1} / ${TOUR_STEPS.length}`),
+        el(
+          'button',
+          {
+            type: 'button',
+            className: 'preset-btn',
+            id: 'btn-tour-skip',
+            onclick: () => closeTour(true),
+          },
+          'Lewati tur'
+        )
+      ),
+      el('h3', { className: 'panel-title tour-title-serif' }, step.title),
+      el('p', { className: 'panel-subtitle' }, step.summary),
+      el(
+        'label',
+        { className: 'tour-optout' },
+        optOutCheckbox,
+        el('span', {}, 'Jangan tampilkan panduan otomatis lagi')
+      ),
+      el(
+        'div',
+        { className: 'tour-coachmark-foot' },
+        el('div', { className: 'tour-dots' }, ...dots),
+        el(
+          'div',
+          { className: 'btn-row' },
+          el(
+            'button',
+            {
+              type: 'button',
+              className: 'btn btn-secondary btn-sm',
+              id: 'btn-tour-prev',
+              disabled: index === 0,
+              onclick: () => {
+                if (index > 0) {
+                  index -= 1;
+                  renderStep();
+                }
+              },
+            },
+            'Sebelumnya'
+          ),
+          el(
+            'button',
+            {
+              type: 'button',
+              className: 'btn btn-primary btn-sm',
+              id: 'btn-tour-next',
+              onclick: () => {
+                if (index < TOUR_STEPS.length - 1) {
+                  index += 1;
+                  renderStep();
+                } else {
+                  closeTour(true);
+                }
+              },
+            },
+            index === TOUR_STEPS.length - 1 ? 'Selesai' : 'Berikutnya'
+          )
+        )
+      )
+    );
+
+    coachmark.hidden = false;
+  }
+
+  function startTour() {
+    index = 0;
+    if (welcomeBar) welcomeBar.hidden = true;
+    if (typeof onTrackTour === 'function') onTrackTour();
+    renderStep();
+  }
+
+  btnWelcomeStart?.addEventListener('click', startTour);
+  btnWelcomeSkip?.addEventListener('click', () => {
+    sessionStorage.setItem(TOUR_SKIPPED_SESSION_KEY, '1');
+    syncLabels();
+  });
+  btnWelcomeDisable?.addEventListener('click', () => {
+    setDisabled(true);
+    closeTour(false);
   });
 
-  btnClose.addEventListener('click', () => dialog.close());
-  dialog.addEventListener('click', (e) => {
-    if (e.target === dialog) dialog.close();
+  btnSidebarTour?.addEventListener('click', startTour);
+  btnToggleAuto?.addEventListener('click', () => {
+    const nextDisabled = !isDisabled();
+    setDisabled(nextDisabled);
+    if (nextDisabled) closeTour(false);
   });
+
+  syncLabels();
 
   return {
-    open() {
-      index = 0;
-      render();
-      dialog.showModal();
-    },
+    open: startTour,
+    close: () => closeTour(true),
+    isDisabled,
   };
 }

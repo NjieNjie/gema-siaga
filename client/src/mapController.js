@@ -31,6 +31,7 @@ export class HazardMapController {
     this.wmsOverlays = new Map();
     this.wmsOpacity = 0.65;
     this.pickMode = false;
+    this.pendingView = null;
 
     this.map.on('click', (event) => {
       if (typeof this.onMapPick === 'function') {
@@ -54,6 +55,16 @@ export class HazardMapController {
 
   invalidateSize() {
     this.map.invalidateSize();
+    const size = this.map.getSize();
+    if (size.x > 0 && size.y > 0 && this.pendingView) {
+      const pending = this.pendingView;
+      this.pendingView = null;
+      if (pending.type === 'bounds') {
+        this.map.fitBounds(pending.bounds, { maxZoom: 15 });
+      } else if (pending.type === 'point') {
+        this.map.setView(pending.latlng, pending.zoom);
+      }
+    }
   }
 
   renderEarthquakes(items, activeId, attenuation, onSelect) {
@@ -99,7 +110,14 @@ export class HazardMapController {
           interactive: false,
         }).addTo(this.mmiLayerGroup);
       }
-      this.map.flyTo([activeEvent.latitude, activeEvent.longitude], 7, { duration: 0.55 });
+      const size = this.map.getSize();
+      if (this.routeLayerGroup.getLayers().length === 0) {
+        if (size.x > 0 && size.y > 0) {
+          this.map.flyTo([activeEvent.latitude, activeEvent.longitude], 7, { duration: 0.55 });
+        } else {
+          this.pendingView = { type: 'point', latlng: [activeEvent.latitude, activeEvent.longitude], zoom: 7 };
+        }
+      }
     }
   }
 
@@ -140,7 +158,13 @@ export class HazardMapController {
       [coordinates.lat, coordinates.lng],
       [safeZone.lat, safeZone.lng],
     ]);
-    this.map.fitBounds(bounds.pad(0.35), { maxZoom: 15 });
+    const padded = bounds.pad(0.35);
+    const size = this.map.getSize();
+    if (size.x > 0 && size.y > 0) {
+      this.map.fitBounds(padded, { maxZoom: 15 });
+    } else {
+      this.pendingView = { type: 'bounds', bounds: padded };
+    }
   }
 
   renderWmsControls(listContainer, layers, dataMode) {

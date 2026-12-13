@@ -40,6 +40,8 @@ export function getRuntimeConfig(env = process.env, rootDir = process.cwd()) {
     secretKey: sanitizeCredentialValue(env.MAGMA_SECRET_KEY || ''),
     preseededToken: sanitizeCredentialValue(env.MAGMA_ACCESS_TOKEN || ''),
     preseededExpiresAt: sanitizeCredentialValue(env.MAGMA_TOKEN_EXPIRES_AT || ''),
+    googleClientId: sanitizeCredentialValue(env.GOOGLE_CLIENT_ID || ''),
+    sessionSecret: sanitizeCredentialValue(env.SESSION_SECRET || ''),
     requestTimeoutMs: Number(env.MAGMA_TIMEOUT_MS || 6500),
     osrmBaseUrl: sanitizeCredentialValue(env.OSRM_BASE_URL || 'https://router.project-osrm.org'),
   };

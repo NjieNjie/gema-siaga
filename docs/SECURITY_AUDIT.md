@@ -17,8 +17,9 @@ Dokumen ini disusun untuk memenuhi **Ketentuan Teknis dan Keamanan MAGMA API Hac
    - Anggaran permintaan keluar dibatasi pada **40 permintaan/menit** (di bawah batas resmi 60/menit), dengan cache respons 60–180 detik dan interval pembaruan antarmuka otomatis 60 detik (jauh di atas batas minimum 3 detik).
    - Mendeteksi respons HTML F5 WAF (`Request Rejected`) untuk mencegah kegagalan parsing JSON dan mencatat *Support ID* untuk diagnostik.
 3. **Header Keamanan HTTP & Anti-XSS (Bagian 7.2–7.4):**
-   - `Content-Security-Policy` ketat (`default-src 'self'; script-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'`).
-   - `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy`, `Cross-Origin-Opener-Policy: same-origin`, serta `Strict-Transport-Security` saat dijalankan di balik HTTPS.
+   - `Content-Security-Policy` ketat (`default-src 'self'`; skrip hanya `'self'` & `https://accounts.google.com/gsi/client`; `object-src 'none'`; `frame-ancestors 'none'`; `base-uri 'self'`; `form-action 'self'`).
+   - `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy`, `Cross-Origin-Opener-Policy: same-origin-allow-popups`, serta `Strict-Transport-Security` saat dijalankan di balik HTTPS.
+   - Seluruh endpoint perubahan status (`/api/auth/*`, `/api/ux-metrics`) dilindungi pengecekan `Origin` / `Sec-Fetch-Site` anti-CSRF, batas payload `16 KB`, hashing kata sandi Web Crypto `PBKDF2-SHA256` (100.000 iterasi), cookie sesi `HttpOnly; SameSite=Lax`, verifikasi token JWT Google OIDC RS256 lewat JWKS, dan proteksi kunci `__proto__`/`constructor` terhadap *prototype pollution*.
    - Seluruh narasi HTML dari API resmi disanitasi di server (`server/sanitizer.js`) dan dirender ulang di browser melalui `DOMParser` dengan *tag allowlist* ketat tanpa menggunakan `innerHTML` pada data eksternal.
    - Tidak menyediakan endpoint unggah berkas maupun panel admin tanpa autentikasi.
 4. **Validasi Masukan & Whitelist Proxy WMS:**
@@ -69,7 +70,12 @@ $ npm test
 ✔ System status masks credentials and never exposes secret keys
 ✔ Worker handler enforces CSP/security headers, KV token reuse, and 1-hour login cooldown
 ✔ Worker handler blocks GetCapabilities and unapproved WMS layers with 403 and validates location bounds
-ℹ tests 23 | pass 23 | fail 0
+✔ PBKDF2 password hashing and HMAC session tokens verify cleanly and reject tampering
+✔ verifyGoogleIdToken cryptographically validates RS256 Google OIDC JWT via JWKS
+✔ UX metrics calculations (SUS, UEQ-S, NPS) and aggregation compute accurate values
+✔ Express and Cloudflare Worker auth + UX metrics endpoints operate cleanly
+✔ OWASP Pentest PoC Suite (Local Scope Only): blocks CSRF, XSS, Prototype Pollution, SSRF, Path Traversal & DoS
+ℹ tests 28 | pass 28 | fail 0
 ```
 
 ---

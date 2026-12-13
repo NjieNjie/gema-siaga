@@ -25,5 +25,5 @@ Dokumen ini merupakan panduan demonstrasi interaktif dan naskah video singkat se
    - Pindah ke halaman **Multi-Bencana** untuk menunjukkan status Level I–IV gunung api Indonesia, laporan VEN/VONA, dan tanggapan gerakan tanah per provinsi.
    - Pindah singkat ke **Panduan Evakuasi** untuk memperlihatkan protokol 20-20-20, checklist Tas Siaga Bencana, dan tombol darurat `112` / `115` / `117`.
 
-6. **[1:45–2:00] Arsitektur Keamanan & Kepatuhan (`Status & Kepatuhan`)**
-   - Buka halaman **Status & Kepatuhan** untuk memperlihatkan bagaimana server menjaga kredensial tim (server-side only, login cooldown 1 jam, anggaran 40 req/menit, nol kerentanan `npm audit`, dan keterbukaan komponen open source).
+6. **[1:45–2:00] Evaluasi Metrik UX, Akun & Keamanan (`Evaluasi UX` & `Status & Kepatuhan`)**
+   - Buka halaman **Evaluasi UX** untuk memperlihatkan metrik perilaku otomatis (*Completion Rate*, *Time on Task*, *Misclick/Error Rate*, *Drop-off Funnel*, *Feature Usage*) serta kuesioner **SUS, CSAT, NPS, UEQ-S, & SEQ**, lalu klik **Status & Kepatuhan** untuk membuktikan perlindungan kredensial dan 28 uji otomatis (termasuk PoC keamanan OWASP lokal).

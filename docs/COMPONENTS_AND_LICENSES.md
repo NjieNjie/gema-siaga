@@ -15,8 +15,9 @@ Seluruh dependensi runtime menggunakan lisensi *open source* permisif (MIT, BSD-
 | `compression` | `1.8.2` | Middleware HTTP | https://github.com/expressjs/compression | MIT | Kompresi Gzip/Deflate respons API dan aset statis |
 | `leaflet` | `1.9.4` | Library Peta Frontend | https://leafletjs.com | BSD-2-Clause | Peta interaktif, marker episenter, lingkar MMI, & layer WMS PVMBG |
 | `lucide` | `0.511.0` | Library Ikon SVG | https://lucide.dev | ISC | Ikon antarmuka vektor seragam (18px, stroke 1.5) |
-| `@fontsource/ibm-plex-sans` | `5.3.1` | Paket Tipografi Lokal | https://github.com/fontsource/fontsource | OFL-1.1 | Font antarmuka lokal (tanpa ketergantungan CDN eksternal) |
-| `@fontsource/ibm-plex-mono` | `5.3.2` | Paket Tipografi Lokal | https://github.com/fontsource/fontsource | OFL-1.1 | Font monospasi dengan angka tabular untuk metrik gempa & rute |
+| `@fontsource/source-serif-4` | `5.3.2` | Paket Tipografi Lokal | https://github.com/fontsource/fontsource | OFL-1.1 | Font serif editorial bergaya buletin geologi USGS/atlas ilmiah |
+| `@fontsource/public-sans` | `5.3.1` | Paket Tipografi Lokal | https://github.com/fontsource/fontsource | OFL-1.1 | Font UI aksesibilitas USWDS untuk kontrol, formulir, dan tabel |
+| `@fontsource/ibm-plex-mono` | `5.3.2` | Paket Tipografi Lokal | https://github.com/fontsource/fontsource | OFL-1.1 | Font monospasi dengan angka tabular untuk koordinat & metrik gempa |
 
 ---
 
@@ -46,5 +47,5 @@ Untuk demonstrasi daring HTTPS publik di internet bagi dewan juri, aplikasi ini 
 ## 4. Keterbukaan Penggunaan Asisten Kecerdasan Artifisial (Bagian 9.2)
 
 - **Alat bantu AI yang digunakan:** Google Antigravity (asisten pengembang berbasis AI).
-- **Kegunaan:** Membantu perancangan arsitektur *gateway* caching API MAGMA, adaptor Workers KV, penulisan kode backend/frontend, implementasi standar UI *modern-web-guidance* dan *unslop*, penulisan 23 kasus uji otomatis, serta penyusunan dokumentasi teknis.
+- **Kegunaan:** Membantu perancangan arsitektur *gateway* caching API MAGMA, adaptor Workers KV, penulisan kode backend/frontend v2 (USGS/GeoNet editorial, *anti-slop-design*, evaluasi metrik UX, serta autentikasi Google OIDC/PBKDF2), penulisan 28 kasus uji otomatis termasuk PoC OWASP lokal, dan penyusunan dokumentasi teknis.
 - **Pertanggungjawaban:** Seluruh kode sumber, keamanan, kepatuhan lisensi, dan verifikasi hasil akhir diperiksa dan menjadi tanggung jawab penuh tim **last game**.

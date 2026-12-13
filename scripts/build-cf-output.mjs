@@ -18,6 +18,7 @@ await mkdir(resolve(defaultWorkerDir, 'bundle'), { recursive: true });
 
 const kvNamespaceId = process.env.CLOUDFLARE_KV_ID || '116a1a96508949938ba23eb0980e9ad6';
 const accountId = (process.env.CLOUDFLARE_ACCOUNT_ID || '').trim();
+const googleClientId = (process.env.GOOGLE_CLIENT_ID || '').trim();
 
 const rootConfig = {
   buildContext: {
@@ -40,8 +41,10 @@ const workerConfig = {
     MAGMA_KV: { type: 'kv', id: kvNamespaceId },
     DATA_MODE: { type: 'text', value: 'auto' },
     OSRM_BASE_URL: { type: 'text', value: 'https://router.project-osrm.org' },
+    GOOGLE_CLIENT_ID: { type: 'text', value: googleClientId },
     MAGMA_APP_ID: { type: 'secret' },
     MAGMA_SECRET_KEY: { type: 'secret' },
+    SESSION_SECRET: { type: 'secret' },
   },
   observability: {
     enabled: true,

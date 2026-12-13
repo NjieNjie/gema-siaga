@@ -1,6 +1,7 @@
 import './styles.css';
 import {
   AlertTriangle,
+  BarChart3,
   BookOpen,
   Check,
   Compass,
@@ -12,6 +13,7 @@ import {
   RefreshCw,
   ShieldCheck,
   Sun,
+  User,
   X,
 } from 'lucide';
 import {
@@ -22,16 +24,21 @@ import {
   fetchProvinces,
   fetchScenarios,
   fetchSystemStatus,
+  fetchUxMetrics,
+  submitUxMetrics,
 } from './api.js';
 import { renderAttenuationChart } from './attenuationChart.js';
+import { initAuthController } from './authUi.js';
 import { createLucideSvg, el, formatTimeDisplay, renderSanitizedHtml } from './dom.js';
 import { HazardMapController } from './mapController.js';
-import { initTourDialog } from './tour.js';
+import { initTourController } from './tour.js';
+import { createInlineSeqCard, createUxTracker, renderUxWorkspace } from './uxMetrics.js';
 
 const ICON_MAP = {
   Map: MapIcon,
   Mountain,
   Compass,
+  BarChart3,
   ShieldCheck,
   BookOpen,
   AlertTriangle,
@@ -40,6 +47,7 @@ const ICON_MAP = {
   RefreshCw,
   Layers,
   LocateFixed,
+  User,
   X,
   Check,
 };
@@ -48,6 +56,7 @@ const VIEW_TITLES = {
   map: 'Peta & Analisis Dampak Gempa',
   multihazard: 'Pemantauan Multi-Bencana PVMBG',
   evacuation: 'Panduan Evakuasi & Kesiapsiagaan',
+  ux: 'Evaluasi Metrik UX (Perilaku & Sikap)',
   compliance: 'Status Gateway API, Keamanan & Lisensi',
 };
 
@@ -62,6 +71,8 @@ const CHECKLIST_ITEMS = [
   { id: 'cash', label: 'Uang tunai pecahan kecil dan pakaian ganti ringan' },
 ];
 
+const LOCAL_SAVED_KEY = 'gema_saved_locations_v2';
+
 const state = {
   activeView: 'map',
   activeTab: 'official',
@@ -69,6 +80,7 @@ const state = {
   earthquakes: [],
   scenarios: [],
   presets: [],
+  savedLocations: JSON.parse(localStorage.getItem(LOCAL_SAVED_KEY) || '[]'),
   activeEvent: null,
   activeScenarioId: '',
   attenuation: null,
@@ -76,9 +88,12 @@ const state = {
   multihazard: null,
   provincesLoaded: false,
   systemStatus: null,
+  uxAggregate: null,
   lastManualRefreshAt: 0,
   checklist: JSON.parse(localStorage.getItem('gema_checklist') || '{}'),
 };
+
+const uxTracker = createUxTracker();
 
 function hydrateStaticIcons(root = document) {
   for (const holder of root.querySelectorAll('[data-lucide]')) {
@@ -89,6 +104,21 @@ function hydrateStaticIcons(root = document) {
     }
   }
 }
+
+function updateTaskRibbon(snap) {
+  const stepMap = {
+    'task-step-1': snap.tasks.t1_inspect_quake?.done,
+    'task-step-2': snap.tasks.t2_check_location?.done,
+    'task-step-3': snap.tasks.t3_explore_wms_or_multihazard?.done,
+  };
+  for (const [id, isDone] of Object.entries(stepMap)) {
+    document.getElementById(id)?.classList.toggle('is-done', Boolean(isDone));
+  }
+}
+
+uxTracker.subscribe((snap) => {
+  updateTaskRibbon(snap);
+});
 
 function applyTheme(theme) {
   state.theme = theme === 'dark' ? 'dark' : 'light';
@@ -126,7 +156,7 @@ function updateTopbarStatus({ mode, stale, updatedAt, source, disclaimer, diagno
   }
 
   updatedEl.textContent = updatedAt ? `Pembaruan: ${formatTimeDisplay(updatedAt)}` : 'Pembaruan: Data simulasi';
-  if (source) {
+  if (source && sourceEl) {
     sourceEl.textContent = `Sumber: ${source}`;
   }
 
@@ -320,6 +350,9 @@ function selectEarthquake(id) {
   if (!found) return;
   state.activeScenarioId = '';
   state.activeEvent = found;
+  uxTracker.completeTask('t1_inspect_quake');
+  uxTracker.advanceFunnel(2);
+
   fetchEarthquakes({ selected: id })
     .then((res) => {
       state.attenuation = res.attenuation;
@@ -328,7 +361,7 @@ function selectEarthquake(id) {
         runLocationCheck(state.locationAssessment.coordinates.lat, state.locationAssessment.coordinates.lng);
       }
     })
-    .catch(() => {});
+    .catch(() => uxTracker.recordError());
 }
 
 function selectScenario(id) {
@@ -337,6 +370,10 @@ function selectScenario(id) {
   state.activeScenarioId = id;
   state.activeEvent = found;
   state.attenuation = found.attenuation;
+  uxTracker.trackFeature('scenarios');
+  uxTracker.completeTask('t1_inspect_quake');
+  uxTracker.advanceFunnel(2);
+
   renderActiveAnalysis();
   if (found.defaultCheckPoint) {
     switchTab('location');
@@ -344,11 +381,70 @@ function selectScenario(id) {
   }
 }
 
+function renderSavedLocations() {
+  const wrap = document.getElementById('saved-locations-wrap');
+  const chips = document.getElementById('saved-locations-chips');
+  if (!wrap || !chips) return;
+  chips.replaceChildren();
+
+  if (!state.savedLocations || state.savedLocations.length === 0) {
+    wrap.hidden = true;
+    return;
+  }
+
+  wrap.hidden = false;
+  for (const loc of state.savedLocations) {
+    chips.appendChild(
+      el(
+        'button',
+        {
+          type: 'button',
+          className: 'preset-btn',
+          onclick: () => runLocationCheck(loc.lat, loc.lng),
+        },
+        loc.label
+      )
+    );
+  }
+}
+
+function renderInlineSeqPrompt() {
+  const slot = document.getElementById('inline-seq-slot');
+  if (!slot) return;
+  const snap = uxTracker.getSnapshot();
+  if (snap.inlineSeqDismissed || !state.locationAssessment) {
+    slot.replaceChildren();
+    return;
+  }
+
+  slot.replaceChildren(
+    createInlineSeqCard({
+      currentScore: snap.inlineSeqScore,
+      onRate: (score) => {
+        uxTracker.setInlineSeqScore(score);
+        renderInlineSeqPrompt();
+        submitUxMetrics({ seq: score })
+          .then((res) => {
+            if (res?.aggregate) state.uxAggregate = res.aggregate;
+          })
+          .catch(() => {});
+      },
+      onDismiss: () => {
+        uxTracker.dismissInlineSeq();
+        renderInlineSeqPrompt();
+      },
+    })
+  );
+}
+
 function renderLocationAssessment(data) {
   const out = document.getElementById('location-result');
   out.replaceChildren();
 
   if (!data) return;
+
+  const saveBtn = document.getElementById('btn-save-location');
+  if (saveBtn) saveBtn.hidden = false;
 
   const { hazard, localShaking, evacuationRoute } = data;
   const officialCard = el(
@@ -425,7 +521,8 @@ function renderLocationAssessment(data) {
     routeSteps
   );
 
-  out.append(officialCard, shakingCard, evacCard);
+  out.append(...[officialCard, shakingCard, evacCard].filter(Boolean));
+  renderInlineSeqPrompt();
 }
 
 async function runLocationCheck(lat, lng) {
@@ -433,6 +530,9 @@ async function runLocationCheck(lat, lng) {
   document.getElementById('input-lng').value = Number(lng).toFixed(4);
   const out = document.getElementById('location-result');
   out.replaceChildren(el('div', { className: 'empty-box' }, 'Memeriksa zonasi MAGMA dan menghitung rute evakuasi...'));
+
+  uxTracker.trackFeature('location_evac');
+  uxTracker.advanceFunnel(3);
 
   try {
     const data = await fetchLocationAssessment({
@@ -442,6 +542,7 @@ async function runLocationCheck(lat, lng) {
       scenarioId: state.activeScenarioId || '',
     });
     state.locationAssessment = data;
+    uxTracker.completeTask('t2_check_location');
     renderLocationAssessment(data);
     mapController.renderEvacuationAssessment(data);
     renderAttenuationChart(
@@ -450,6 +551,7 @@ async function runLocationCheck(lat, lng) {
       data.localShaking || null
     );
   } catch (err) {
+    uxTracker.recordError();
     out.replaceChildren(el('div', { className: 'empty-box' }, `Gagal memeriksa lokasi: ${err.message}`));
   }
 }
@@ -591,6 +693,7 @@ function renderChecklist() {
       onchange: (e) => {
         state.checklist[item.id] = e.target.checked;
         localStorage.setItem('gema_checklist', JSON.stringify(state.checklist));
+        authController?.syncProfile({ checklist: state.checklist }).catch(() => {});
         renderChecklist();
       },
     });
@@ -598,6 +701,27 @@ function renderChecklist() {
   }
 
   document.getElementById('checklist-progress').textContent = `${checkedCount} dari ${CHECKLIST_ITEMS.length} perlengkapan ditandai`;
+}
+
+async function loadUxView(forceRefresh = false) {
+  const container = document.getElementById('ux-workspace');
+  if (!state.uxAggregate || forceRefresh) {
+    try {
+      state.uxAggregate = await fetchUxMetrics();
+    } catch {
+      // Keep last known aggregate.
+    }
+  }
+  renderUxWorkspace(container, {
+    tracker: uxTracker,
+    aggregate: state.uxAggregate,
+    onRefresh: () => loadUxView(true),
+    onSubmit: async (payload) => {
+      const res = await submitUxMetrics(payload);
+      if (res?.aggregate) state.uxAggregate = res.aggregate;
+      return state.uxAggregate;
+    },
+  });
 }
 
 function renderComplianceView(statusData) {
@@ -639,8 +763,8 @@ function renderComplianceView(statusData) {
       { className: 'step-list' },
       el('li', {}, `Autentikasi server-side wajib: ${sec.serverSideAuthOnly ? 'Aktif' : 'Nonaktif'} (Secret key tidak pernah dikirim ke browser).`),
       el('li', {}, `Proteksi login 1x/jam & penghormatan header Retry-After: ${sec.oneHourLoginCooldown ? 'Aktif' : 'Nonaktif'}.`),
-      el('li', {}, `Interval pembaruan otomatis minimum: ${sec.minPollingSec} detik (aturan >= 3 detik).`),
-      el('li', {}, `Content Security Policy & sanitasi HTML PVMBG: ${sec.cspEnforced && sec.htmlSanitizationEnabled ? 'Aktif' : 'Nonaktif'}.`),
+      el('li', {}, `Autentikasi akun opsional: Google OIDC (JWKS RS256 ${sec.googleOAuthReady ? 'terpasang' : 'siap aktif'}), PBKDF2-SHA256 Email, & Mode Tamu.`),
+      el('li', {}, `Same-origin CSRF guard, cookie HttpOnly SameSite=Lax, Content Security Policy ketat, & sanitasi HTML PVMBG aktif.`),
       el('li', {}, `Larangan prakiraan/ubah status resmi PVMBG: Terpenuhi (model atenuasi & rute diberi label Estimasi Pendamping).`)
     )
   );
@@ -659,10 +783,10 @@ function renderComplianceView(statusData) {
         el(
           'tbody',
           {},
-          el('tr', {}, el('td', {}, 'Node.js & Express v5'), el('td', { className: 'meta-mono' }, 'MIT'), el('td', {}, 'Backend API gateway & proxy cache MAGMA')),
+          el('tr', {}, el('td', {}, 'Node.js, Express v5 & Workers Web Crypto'), el('td', { className: 'meta-mono' }, 'MIT / Web Standard'), el('td', {}, 'Backend API gateway, proxy cache MAGMA & autentikasi PBKDF2/JWKS')),
           el('tr', {}, el('td', {}, 'Leaflet v1.9'), el('td', { className: 'meta-mono' }, 'BSD-2-Clause'), el('td', {}, 'Peta interaktif & overlay WMS PVMBG')),
           el('tr', {}, el('td', {}, 'Lucide'), el('td', { className: 'meta-mono' }, 'ISC'), el('td', {}, 'Ikon vektor antarmuka')),
-          el('tr', {}, el('td', {}, 'IBM Plex Sans & Mono'), el('td', { className: 'meta-mono' }, 'OFL-1.1'), el('td', {}, 'Tipografi keterbacaan & angka tabular')),
+          el('tr', {}, el('td', {}, 'Source Serif 4, Public Sans & IBM Plex Mono'), el('td', { className: 'meta-mono' }, 'OFL-1.1'), el('td', {}, 'Tipografi atlas geologi USGS/GeoNet & angka tabular')),
           el('tr', {}, el('td', {}, 'OpenStreetMap & OSRM'), el('td', { className: 'meta-mono' }, 'ODbL / BSD-2'), el('td', {}, 'Peta dasar terbuka dan rute pejalan kaki'))
         )
       )
@@ -672,11 +796,11 @@ function renderComplianceView(statusData) {
   const aiPanel = el(
     'article',
     { className: 'panel' },
-    el('div', { className: 'panel-header' }, el('h2', { className: 'panel-title' }, 'Keterbukaan Asisten AI & Atribusi Data (Bab 8 & 9)')),
+    el('div', { className: 'panel-header' }, el('h2', { className: 'panel-title' }, 'Keterbukaan Asisten AI & Metodologi Evaluasi UX (Bab 8 & 9)')),
     el(
       'p',
       { className: 'panel-subtitle' },
-      'Pengembangan aplikasi ini dibantu oleh asisten pemrograman AI (Google Antigravity) untuk perancangan arsitektur gateway, antarmuka web modern, penulisan uji otomatis, dan penyusunan dokumentasi teknis. Seluruh kode sumber, keamanan dependensi, dan verifikasi fungsional telah diperiksa oleh tim pengembang.'
+      'Pengembangan aplikasi ini dibantu oleh asisten pemrograman AI (Google Antigravity) untuk perancangan arsitektur gateway, antarmuka atlas geologi v2 (USGS/GeoNet & anti-slop-design), modul metrik UX perilaku & sikap, uji keamanan OWASP lokal, dan penyusunan dokumentasi teknis. Seluruh kode sumber dan kerentanan telah diperiksa oleh tim pengembang.'
     ),
     el(
       'div',
@@ -688,7 +812,7 @@ function renderComplianceView(statusData) {
   container.append(gatewayPanel, securityPanel, componentsPanel, aiPanel);
 }
 
-function switchView(viewName) {
+function switchView(viewName, { fromTour = false } = {}) {
   state.activeView = viewName;
   document.getElementById('active-view-title').textContent = VIEW_TITLES[viewName] || 'GEMA-SIAGA';
 
@@ -708,8 +832,20 @@ function switchView(viewName) {
 
   if (viewName === 'map') {
     setTimeout(() => mapController.invalidateSize(), 60);
-  } else if (viewName === 'multihazard' && !state.multihazard) {
-    loadMultihazard();
+  } else if (viewName === 'multihazard') {
+    if (!fromTour) {
+      uxTracker.trackFeature('multihazard');
+      uxTracker.completeTask('t3_explore_wms_or_multihazard');
+      uxTracker.advanceFunnel(4);
+    }
+    if (!state.multihazard) loadMultihazard();
+  } else if (viewName === 'evacuation') {
+    if (!fromTour) {
+      uxTracker.trackFeature('evacuation_guide');
+      uxTracker.advanceFunnel(4);
+    }
+  } else if (viewName === 'ux') {
+    loadUxView(true);
   } else if (viewName === 'compliance') {
     loadSystemStatus();
   }
@@ -724,6 +860,9 @@ function switchTab(tabName) {
   }
   for (const pane of document.querySelectorAll('.tab-pane')) {
     pane.hidden = pane.id !== `tab-${tabName}`;
+  }
+  if (tabName === 'official' || tabName === 'catalog') {
+    uxTracker.advanceFunnel(2);
   }
 }
 
@@ -742,9 +881,15 @@ async function loadInitialData(forceRefresh = false) {
     state.scenarios = scData.scenarios || [];
     state.presets = scData.presets || [];
 
+    if (state.activeEvent) {
+      uxTracker.completeTask('t1_inspect_quake');
+      uxTracker.advanceFunnel(2);
+    }
+
     updateTopbarStatus(eqData);
     renderActiveAnalysis();
     renderPresets(state.presets);
+    renderSavedLocations();
     mapController.renderWmsControls(
       document.getElementById('wms-layer-list'),
       statusData.wmsLayers,
@@ -752,6 +897,7 @@ async function loadInitialData(forceRefresh = false) {
     );
     renderComplianceView(statusData);
   } catch (err) {
+    uxTracker.recordError();
     updateTopbarStatus({
       mode: 'demo',
       stale: true,
@@ -776,6 +922,7 @@ async function loadMultihazard(forceRefresh = false) {
       }
     }
   } catch (err) {
+    uxTracker.recordError();
     document.getElementById('volcano-status-list').replaceChildren(
       el('div', { className: 'empty-box' }, `Data multi-bencana sementara tidak tersedia: ${err.message}`)
     );
@@ -810,8 +957,9 @@ function renderPresets(presets) {
   }
 }
 
-// Initialize Map & Dialogs
+// Initialize Map, Auth, Tour & Dialogs
 hydrateStaticIcons(document);
+
 const mapController = new HazardMapController(document.getElementById('hazard-map'), {
   onMapPick: (lat, lng) => {
     document.getElementById('map-pick-label').textContent = 'Pilih titik di peta';
@@ -821,8 +969,31 @@ const mapController = new HazardMapController(document.getElementById('hazard-ma
 });
 applyTheme(state.theme);
 renderChecklist();
+updateTaskRibbon(uxTracker.getSnapshot());
 
-const tour = initTourDialog({ onSwitchView: switchView });
+const authController = initAuthController({
+  onTrackAccount: () => uxTracker.trackFeature('account'),
+  onAuthChange: (auth) => {
+    if (auth?.authenticated && auth.user) {
+      if (Array.isArray(auth.user.savedLocations) && auth.user.savedLocations.length > 0) {
+        state.savedLocations = auth.user.savedLocations;
+        localStorage.setItem(LOCAL_SAVED_KEY, JSON.stringify(state.savedLocations));
+        renderSavedLocations();
+      }
+      if (auth.user.checklist && Object.keys(auth.user.checklist).length > 0) {
+        state.checklist = { ...state.checklist, ...auth.user.checklist };
+        localStorage.setItem('gema_checklist', JSON.stringify(state.checklist));
+        renderChecklist();
+      }
+    }
+  },
+});
+
+initTourController({
+  onSwitchView: (v, opts) => switchView(v, opts),
+  onSwitchTab: (t) => switchTab(t),
+  onTrackTour: () => uxTracker.trackFeature('guided_tour'),
+});
 
 // Bind Navigation & UI Actions
 for (const btn of document.querySelectorAll('.nav-item[data-view]')) {
@@ -836,8 +1007,6 @@ for (const btn of document.querySelectorAll('.tab-btn[data-tab]')) {
 document.getElementById('btn-toggle-theme').addEventListener('click', () => {
   applyTheme(state.theme === 'dark' ? 'light' : 'dark');
 });
-
-document.getElementById('btn-open-tour').addEventListener('click', () => tour.open());
 
 const emergencyDialog = document.getElementById('emergency-dialog');
 document.getElementById('btn-open-emergency').addEventListener('click', () => emergencyDialog.showModal());
@@ -855,6 +1024,11 @@ detailDialog.addEventListener('click', (e) => {
 document.getElementById('btn-toggle-layers').addEventListener('click', () => {
   const drawer = document.getElementById('wms-drawer');
   drawer.hidden = !drawer.hidden;
+  if (!drawer.hidden) {
+    uxTracker.trackFeature('map_wms');
+    uxTracker.completeTask('t3_explore_wms_or_multihazard');
+    uxTracker.advanceFunnel(4);
+  }
 });
 document.getElementById('btn-close-wms').addEventListener('click', () => {
   document.getElementById('wms-drawer').hidden = true;
@@ -874,6 +1048,18 @@ document.getElementById('btn-pick-from-tab').addEventListener('click', () => {
   document.getElementById('map-pick-label').textContent = 'Klik pada peta...';
 });
 
+document.getElementById('btn-save-location')?.addEventListener('click', async () => {
+  if (!state.locationAssessment?.coordinates) return;
+  const { lat, lng } = state.locationAssessment.coordinates;
+  const city = state.locationAssessment.hazard?.kab_kota || `Titik ${lat.toFixed(2)}, ${lng.toFixed(2)}`;
+  const entry = { label: city.slice(0, 40), lat: Number(lat.toFixed(4)), lng: Number(lng.toFixed(4)) };
+  const deduped = [entry, ...state.savedLocations.filter((x) => !(Math.abs(x.lat - entry.lat) < 0.001 && Math.abs(x.lng - entry.lng) < 0.001))].slice(0, 8);
+  state.savedLocations = deduped;
+  localStorage.setItem(LOCAL_SAVED_KEY, JSON.stringify(deduped));
+  renderSavedLocations();
+  await authController.syncProfile({ savedLocations: deduped }).catch(() => {});
+});
+
 document.getElementById('btn-gps-check').addEventListener('click', () => {
   if (!navigator.geolocation) {
     document.getElementById('location-result').replaceChildren(
@@ -884,6 +1070,7 @@ document.getElementById('btn-gps-check').addEventListener('click', () => {
   navigator.geolocation.getCurrentPosition(
     (pos) => runLocationCheck(pos.coords.latitude, pos.coords.longitude),
     (err) => {
+      uxTracker.recordError();
       document.getElementById('location-result').replaceChildren(
         el('div', { className: 'empty-box' }, `Izin lokasi tidak diperoleh (${err.message}). Gunakan titik peta atau contoh wilayah pesisir di atas.`)
       );
@@ -906,13 +1093,21 @@ document.getElementById('eq-filter-form').addEventListener('submit', async (e) =
   const search = document.getElementById('eq-search-input').value.trim();
   const startDate = document.getElementById('eq-start-date').value;
   const endDate = document.getElementById('eq-end-date').value;
-  const data = await fetchEarthquakes({ search, startDate, endDate });
-  state.activeScenarioId = '';
-  state.earthquakes = data.items || [];
-  state.activeEvent = data.activeEvent || state.earthquakes[0] || null;
-  state.attenuation = data.attenuation;
-  renderActiveAnalysis();
+  try {
+    const data = await fetchEarthquakes({ search, startDate, endDate });
+    state.activeScenarioId = '';
+    state.earthquakes = data.items || [];
+    state.activeEvent = eqFirstOrNull(data);
+    state.attenuation = data.attenuation;
+    renderActiveAnalysis();
+  } catch {
+    uxTracker.recordError();
+  }
 });
+
+function eqFirstOrNull(data) {
+  return data.activeEvent || state.earthquakes[0] || null;
+}
 
 document.getElementById('volcano-level-filter').addEventListener('change', renderVolcanoList);
 
@@ -948,4 +1143,5 @@ setInterval(() => {
   }
 }, 60_000);
 
+authController.init();
 loadInitialData(false);

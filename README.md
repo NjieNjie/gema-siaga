@@ -47,6 +47,13 @@ Seluruh bahan wajib pengumpulan sesuai **Bagian 6 Peraturan MAGMA API Hackathon 
   - Menghitung perkiraan Peak Ground Acceleration (Fukushima & Tanaka, 1990) dan skala MMI (Wald dkk., 1999) pada jarak 0–350 km dalam bentuk lingkar peta, grafik kurva SVG interaktif, waktu tiba gelombang P/S referensi, serta matriks kerentanan 3 tipologi bangunan Indonesia.
 - **Cek Zona Resmi (`my-location`) & Navigasi Evakuasi Tsunami:**
   - Memeriksa koordinat pengguna melalui endpoint publik `/api/public/geohazard/my-location`, lalu menghitung rute jalan kaki ke Titik Evakuasi Sementara (TES) / dataran tinggi terdekat menggunakan layanan terbuka **OSRM** (dengan fallback koridor geodetik offline), dilengkapi estimasi waktu tempuh dewasa vs lansia serta evaluasi standar **20-20-20**.
+- **Antarmuka Atlas Geologi v2 (Terinspirasi USGS / GeoNet & Anti-Slop Design):**
+  - Tipografi **Source Serif 4** (editorial judul/buletin geologi), **Public Sans** (kontrol UI aksesibel `>= 40px`), dan **IBM Plex Mono** (`tabular-nums`), dengan palet kertas kartografi terang & basalt gelap (mode EOC).
+- **Kerangka Evaluasi UX Perilaku & Sikap (`Evaluasi UX`):**
+  - Metrik perilaku otomatis (Task Success Rate, Time on Task, Misclick/Error Rate, 4-stage Drop-off Funnel, dan Retensi/Feature Usage) serta kuesioner sikap terintegrasi (**SUS**, **CSAT**, **NPS**, **UEQ-S**, dan **SEQ**).
+- **Tur Panduan Spotlight (Skippable / Disableable) & Autentikasi 3 Mode (`client/src/tour.js`, `client/src/authUi.js`):**
+  - Panduan interaktif 6 langkah di pojok mengambang dengan tombol lewati & opsi nonaktifkan otomatis selamanya.
+  - Mendukung **Google OAuth 2.0 OIDC** (verifikasi JWKS RS256 di server), **Registrasi/Masuk Akun Email** (PBKDF2-SHA256 + cookie `HttpOnly`), dan **Mode Tamu** tanpa login agar akses darurat tidak terhambat.
 - **Pemantauan Multi-Bencana PVMBG & Panduan Kesiapsiagaan:**
   - Menampilkan status aktivitas gunung api (Level I–IV), VEN & VONA terkini, tanggapan gerakan tanah per provinsi, siaran pers, umpan publik CAP Atom, checklist Tas Siaga Bencana, serta tombol cepat darurat (`112`, `115`, `117`).
 
@@ -68,9 +75,9 @@ Seluruh bahan wajib pengumpulan sesuai **Bagian 6 Peraturan MAGMA API Hackathon 
 ## 4. Teknologi yang Digunakan
 
 - **Backend:** Node.js (`>= 20`), Express `5.3.0`, Compression `1.8.2`
-- **Frontend:** Vanilla ES Modules + Vite `6.4.6`, Leaflet `1.9.4`, Lucide `0.511.0`, IBM Plex Sans & IBM Plex Mono (`@fontsource`)
+- **Frontend:** Vanilla ES Modules + Vite `6.4.6`, Leaflet `1.9.4`, Lucide `0.511.0`, Source Serif 4, Public Sans & IBM Plex Mono (`@fontsource`, OFL-1.1)
 - **Peta & Routing Terbuka:** OpenStreetMap basemaps (ODbL), OSRM pedestrian routing (BSD-2-Clause)
-- **Pengujian:** Node.js built-in test runner (`node:test`) — 23 pengujian unit, keamanan, Worker KV, dan integrasi API
+- **Pengujian:** Node.js built-in test runner (`node:test`) — 28 pengujian unit, autentikasi kriptografis Google OIDC/PBKDF2, metrik UX, OWASP Pentest PoC lokal, Worker KV, dan integrasi API
 
 ---
 
@@ -105,7 +112,7 @@ Buka browser di `http://localhost:3000/`.
 
 ### Perintah Uji & Audit
 ```bash
-# Menjalankan 23 uji otomatis (unit, atenuasi, proteksi gateway, Worker KV, keamanan API)
+# Menjalankan 28 uji otomatis (unit, atenuasi, proteksi gateway, auth OIDC/PBKDF2, UX metrics, OWASP PoC lokal, Worker KV)
 npm test
 
 # Membangun bundle Cloudflare Worker & Build Output v1 (`cf deploy --prebuilt`)

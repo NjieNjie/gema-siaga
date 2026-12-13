@@ -7,7 +7,7 @@
       name="description"
       content="GEMA-SIAGA: Sistem Cerdas Analisis Dampak Gempa dan Navigasi Evakuasi Tsunami Berbasis Data MAGMA Indonesia, PVMBG."
     />
-    <title>GEMA-SIAGA — Analisis Dampak Gempa dan Evakuasi Tsunami</title>
+    <title>GEMA-SIAGA — Buletin Geologi, Dampak Gempa &amp; Evakuasi Tsunami</title>
   </head>
   <body>
     <a class="skip-link" href="#main-content">Langsung ke konten utama</a>
@@ -30,7 +30,7 @@
           </svg>
           <div class="brand-text">
             <span class="brand-name">GEMA-SIAGA</span>
-            <span class="brand-sub">Berbasis data MAGMA</span>
+            <span class="brand-sub">Atlas Geologi · Data MAGMA</span>
           </div>
         </div>
 
@@ -48,6 +48,10 @@
             <span class="nav-icon" data-lucide="Compass"></span>
             <span>Panduan Evakuasi</span>
           </button>
+          <button type="button" class="nav-item" data-view="ux">
+            <span class="nav-icon" data-lucide="BarChart3"></span>
+            <span>Evaluasi UX</span>
+          </button>
           <button type="button" class="nav-item" data-view="compliance">
             <span class="nav-icon" data-lucide="ShieldCheck"></span>
             <span>Status &amp; Kepatuhan</span>
@@ -55,10 +59,10 @@
         </nav>
 
         <div class="nav-group nav-actions">
-          <span class="nav-label">Aksi cepat</span>
+          <span class="nav-label">Panduan &amp; Aksi</span>
           <button type="button" class="nav-item" id="btn-open-tour">
             <span class="nav-icon" data-lucide="BookOpen"></span>
-            <span>Tutorial interaktif</span>
+            <span>Mulai tur panduan</span>
           </button>
           <button type="button" class="nav-item nav-item-danger" id="btn-open-emergency">
             <span class="nav-icon" data-lucide="AlertTriangle"></span>
@@ -71,16 +75,20 @@
         </div>
 
         <div class="sidebar-footnote">
-          <p>Tim last game · MAGMA API Hackathon 2026</p>
+          <p>Tim last game · MAGMA Hackathon 2026</p>
           <p>Bukan kanal peringatan resmi PVMBG.</p>
         </div>
       </aside>
 
       <div class="workspace-column">
+        <div class="gov-bulletin-bar">
+          <span>Buletin Kesiapsiagaan Geologi Terbuka · Sumber resmi: <strong>MAGMA Indonesia, PVMBG</strong></span>
+          <span>Bukan kanal peringatan resmi PVMBG</span>
+        </div>
+
         <header class="topbar">
           <div class="topbar-left">
             <h1 class="page-title" id="active-view-title">Peta &amp; Analisis Dampak Gempa</h1>
-            <span class="source-pill" id="source-attribution">Sumber: MAGMA Indonesia, PVMBG</span>
           </div>
           <div class="topbar-right">
             <div class="status-chip" id="mode-chip" aria-live="polite">
@@ -92,12 +100,32 @@
               <span class="btn-icon" data-lucide="RefreshCw"></span>
               <span id="refresh-label">Muat ulang</span>
             </button>
+            <button type="button" class="btn btn-secondary account-pill" id="btn-open-auth">
+              <span class="btn-icon" data-lucide="User"></span>
+              <span class="account-pill-text">
+                <strong id="auth-pill-label">Mode Tamu · Masuk</strong>
+                <span id="auth-pill-sub">Masuk Gmail / Daftar</span>
+              </span>
+            </button>
           </div>
         </header>
 
         <div class="notice-bar" id="global-notice" role="status" aria-live="polite" hidden></div>
 
         <main id="main-content" class="main-content" tabindex="-1">
+          <!-- First-visit skippable/disableable guided tour banner -->
+          <div class="tour-welcome-bar" id="tour-welcome-bar" hidden>
+            <div class="tour-welcome-copy">
+              <strong>Baru di GEMA-SIAGA?</strong>
+              <span>Ikuti tur interaktif 6 langkah (60 detik) untuk memahami kajian gempa PVMBG, layer WMS, rute evakuasi, dan metrik UX.</span>
+            </div>
+            <div class="btn-row">
+              <button type="button" class="btn btn-primary btn-sm" id="btn-welcome-start-tour">Mulai panduan tur</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-welcome-skip-tour">Lewati</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-welcome-disable-tour">Nonaktifkan otomatis</button>
+            </div>
+          </div>
+
           <!-- View 1: Peta & Dampak -->
           <section class="view-section" id="view-map" aria-labelledby="active-view-title">
             <div class="map-workspace">
@@ -105,9 +133,9 @@
                 <div class="panel map-panel">
                   <div class="panel-header">
                     <div>
-                      <h2 class="panel-title">Peta sebaran guncangan &amp; lapisan bahaya resmi PVMBG</h2>
+                      <h2 class="panel-title">Peta Sebaran Guncangan &amp; Lapisan Bahaya Resmi PVMBG</h2>
                       <p class="panel-subtitle" id="map-subtitle">
-                        Klik titik mana saja di peta Indonesia untuk cek zona resmi dan rute evakuasi.
+                        Klik titik mana saja di peta Indonesia untuk memeriksa zonasi resmi dan rute evakuasi.
                       </p>
                     </div>
                     <div class="map-header-actions">
@@ -154,7 +182,7 @@
                   <article class="panel analysis-card">
                     <div class="panel-header">
                       <div>
-                        <h2 class="panel-title">Kurva atenuasi guncangan terhadap jarak episenter</h2>
+                        <h2 class="panel-title">Kurva Atenuasi Guncangan Terhadap Jarak Episenter</h2>
                         <p class="panel-subtitle">
                           Model Estimasi Pendamping (Fukushima–Tanaka 1990 &amp; Wald 1999) — bukan informasi resmi PVMBG.
                         </p>
@@ -167,7 +195,7 @@
                   <article class="panel analysis-card">
                     <div class="panel-header">
                       <div>
-                        <h2 class="panel-title">Estimasi kerentanan tipologi bangunan di zona episenter</h2>
+                        <h2 class="panel-title">Estimasi Kerentanan Tipologi Bangunan di Zona Episenter</h2>
                         <p class="panel-subtitle">
                           Referensi kesiapsiagaan struktur (model turunan) — rujuk arahan BPBD dan dinas setempat.
                         </p>
@@ -257,11 +285,19 @@
                       <button type="button" class="btn btn-secondary" id="btn-pick-from-tab">
                         <span>Klik di peta</span>
                       </button>
+                      <button type="button" class="btn btn-secondary" id="btn-save-location" hidden>
+                        <span>Simpan lokasi</span>
+                      </button>
                     </div>
 
                     <div class="preset-wrap">
                       <span class="section-mini-title">Contoh cepat wilayah pesisir</span>
                       <div id="coastal-presets" class="preset-chips"></div>
+                    </div>
+
+                    <div class="preset-wrap" id="saved-locations-wrap" hidden>
+                      <span class="section-mini-title">Lokasi tersimpan Anda</span>
+                      <div id="saved-locations-chips" class="preset-chips"></div>
                     </div>
 
                     <form class="coord-form" id="coord-form">
@@ -282,6 +318,7 @@
                       Pilih salah satu wilayah pesisir atau klik titik pada peta untuk menghitung rute evakuasi tsunami dan melihat status zona PVMBG.
                     </div>
                   </div>
+                  <div id="inline-seq-slot"></div>
                 </div>
               </aside>
             </div>
@@ -295,7 +332,7 @@
               <article class="panel">
                 <div class="panel-header">
                   <div>
-                    <h2 class="panel-title">Status aktivitas gunung api Indonesia</h2>
+                    <h2 class="panel-title">Status Aktivitas Gunung Api Indonesia</h2>
                     <p class="panel-subtitle">
                       Ditampilkan sesuai status resmi MAGMA Indonesia, PVMBG tanpa penafsiran ulang tingkat aktivitas.
                     </p>
@@ -314,7 +351,7 @@
               <div class="multihazard-side">
                 <article class="panel">
                   <div class="panel-header">
-                    <h2 class="panel-title">Letusan (VEN) &amp; VONA terkini</h2>
+                    <h2 class="panel-title">Letusan (VEN) &amp; VONA Terkini</h2>
                   </div>
                   <div id="ven-vona-cards" class="stack-list"></div>
                 </article>
@@ -322,7 +359,7 @@
                 <article class="panel">
                   <div class="panel-header">
                     <div>
-                      <h2 class="panel-title">Tanggapan gerakan tanah</h2>
+                      <h2 class="panel-title">Tanggapan Gerakan Tanah</h2>
                       <p class="panel-subtitle">Laporan resmi tim tanggap darurat PVMBG.</p>
                     </div>
                     <select id="gm-province-filter" aria-label="Filter provinsi gerakan tanah">
@@ -334,7 +371,7 @@
 
                 <article class="panel">
                   <div class="panel-header">
-                    <h2 class="panel-title">Siaran pers &amp; umpan CAP publik</h2>
+                    <h2 class="panel-title">Siaran Pers &amp; Umpan CAP Publik</h2>
                   </div>
                   <div id="press-cap-list" class="stack-list"></div>
                 </article>
@@ -348,7 +385,7 @@
               <article class="panel">
                 <div class="panel-header">
                   <div>
-                    <h2 class="panel-title">Protokol evakuasi tsunami 20-20-20</h2>
+                    <h2 class="panel-title">Protokol Evakuasi Tsunami 20-20-20</h2>
                     <p class="panel-subtitle">
                       Panduan penyelamatan mandiri ketika terjadi guncangan gempa kuat di wilayah pesisir.
                     </p>
@@ -376,7 +413,7 @@
               <article class="panel">
                 <div class="panel-header">
                   <div>
-                    <h2 class="panel-title">Checklist tas siaga bencana</h2>
+                    <h2 class="panel-title">Checklist Tas Siaga Bencana</h2>
                     <p class="panel-subtitle" id="checklist-progress">0 dari 8 perlengkapan ditandai</p>
                   </div>
                 </div>
@@ -385,7 +422,7 @@
 
               <article class="panel">
                 <div class="panel-header">
-                  <h2 class="panel-title">Kanal darurat &amp; rujukan resmi nasional</h2>
+                  <h2 class="panel-title">Kanal Darurat &amp; Rujukan Resmi Nasional</h2>
                 </div>
                 <div class="emergency-contacts">
                   <a class="contact-card" href="tel:112">
@@ -409,7 +446,12 @@
             </div>
           </section>
 
-          <!-- View 4: Status & Kepatuhan -->
+          <!-- View 4: Evaluasi UX (Behavioral + Attitudinal) -->
+          <section class="view-section" id="view-ux" hidden>
+            <div class="ux-workspace" id="ux-workspace"></div>
+          </section>
+
+          <!-- View 5: Status & Kepatuhan -->
           <section class="view-section" id="view-compliance" hidden>
             <div class="compliance-grid" id="compliance-content"></div>
           </section>
@@ -420,31 +462,27 @@
             Sumber data kebencanaan resmi: <strong>MAGMA Indonesia, PVMBG</strong> · Aplikasi ini bukan kanal peringatan resmi PVMBG.
           </p>
           <p>
-            Peta dasar terbuka © OpenStreetMap contributors · Rute jalan kaki terbuka oleh OSRM · Tim last game.
+            Peta dasar terbuka © OpenStreetMap contributors · Rute jalan kaki terbuka oleh OSRM · Tim last game (v2).
           </p>
         </footer>
       </div>
     </div>
 
-    <!-- Native Dialog: Tutorial Interaktif -->
-    <dialog id="tour-dialog" class="modal-dialog" aria-labelledby="tour-title">
+    <!-- Floating Spotlight Guided Tour Coachmark -->
+    <div id="tour-coachmark" class="tour-coachmark" role="dialog" aria-label="Panduan tur interaktif" hidden></div>
+
+    <!-- Native Dialog: Akun & Google OAuth -->
+    <dialog id="auth-dialog" class="modal-dialog" aria-labelledby="auth-dialog-title">
       <div class="dialog-head">
         <div>
-          <span class="mono-badge" id="tour-step-counter">Langkah 1 dari 6</span>
-          <h2 id="tour-title">Tutorial Interaktif GEMA-SIAGA</h2>
+          <span class="mono-badge">Autentikasi Opsional · Akses Darurat Terbuka</span>
+          <h2 id="auth-dialog-title">Akun GEMA-SIAGA (Google OAuth, Email, atau Tamu)</h2>
         </div>
-        <button type="button" class="icon-btn" id="btn-close-tour" aria-label="Tutup tutorial">
+        <button type="button" class="icon-btn" id="btn-close-auth" aria-label="Tutup dialog akun">
           <span data-lucide="X"></span>
         </button>
       </div>
-      <div class="dialog-body" id="tour-body"></div>
-      <div class="dialog-foot">
-        <button type="button" class="btn btn-secondary" id="btn-tour-prev">Sebelumnya</button>
-        <div class="dialog-foot-right">
-          <button type="button" class="btn btn-secondary" id="btn-tour-action">Buka tampilan terkait</button>
-          <button type="button" class="btn btn-primary" id="btn-tour-next">Berikutnya</button>
-        </div>
-      </div>
+      <div class="dialog-body" id="auth-dialog-body"></div>
     </dialog>
 
     <!-- Native Dialog: Panduan Darurat -->
