@@ -75,8 +75,8 @@ function mmiFromPgaGal(pgaGal) {
     4: { roman: 'IV', label: 'Ringan', damageBand: 'Jendela/pintu berderik, kerusakan minim' },
     5: { roman: 'V', label: 'Sedang', damageBand: 'Plesteran retak halus, barang jatuh' },
     6: { roman: 'VI', label: 'Kuat', damageBand: 'Retak dinding bata non-struktural' },
-    7: { roman: 'VII', label: 'Sangat kuat', damageBand: 'Kerusakan ringan–sedang bangunan non-rekayasa' },
-    8: { roman: 'VIII', label: 'Parah', damageBand: 'Kerusakan struktural bermakna pada bangunan rentan' },
+    7: { roman: 'VII', label: 'Sangat kuat', damageBand: 'Bangunan dinding bata biasa mulai retak atau rusak ringan–sedang' },
+    8: { roman: 'VIII', label: 'Parah', damageBand: 'Kerusakan cukup berat pada bangunan yang kurang kokoh' },
     9: { roman: 'IX', label: 'Hebat', damageBand: 'Kerusakan berat bangunan tidak tahan gempa' },
   };
 
@@ -126,31 +126,31 @@ function classifyBuildingVulnerability(mmiLevel) {
   };
   return [
     {
-      structureType: 'Rumah Bata Tanpa Pengikat (Non-Rekayasa)',
-      codeRef: 'Tipologi Rentan Umum',
+      structureType: 'Rumah Bata Biasa (Tanpa Besi Pengikat)',
+      codeRef: 'Lebih rentan terhadap guncangan kuat',
       susceptibility: risk(mmiLevel, [5, 7]),
       guidance:
         mmiLevel >= 6
-          ? 'Periksa retakan kolom, sudut dinding, dan sambungan atap sebelum masuk kembali.'
-          : 'Pantau retakan rambut pada plesteran bila terjadi gempa susulan.',
+          ? 'Periksa retakan pada tiang, sudut dinding, dan atap sebelum masuk kembali.'
+          : 'Cek retakan halus di tembok bila terjadi gempa susulan.',
     },
     {
-      structureType: 'Beton Bertulang Sesuai SNI 1726',
-      codeRef: 'Standar Bangunan Tahan Gempa',
+      structureType: 'Rumah / Gedung Beton Tahan Gempa',
+      codeRef: 'Menggunakan kerangka besi & beton kokoh',
       susceptibility: risk(mmiLevel, [7, 8]),
       guidance:
         mmiLevel >= 7
-          ? 'Lakukan inspeksi non-struktural (plafon, partisi, instalasi pipa/listrik).'
-          : 'Kinerja struktur utama diperkirakan tetap aman terhadap guncangan estimasi.',
+          ? 'Periksa bagian plafon, sekat ruangan, serta saluran listrik dan air.'
+          : 'Bangunan utama diperkirakan tetap aman dari guncangan ini.',
     },
     {
-      structureType: 'Struktur Kayu / Rumah Panggung Tradisional',
-      codeRef: 'Konstruksi Ringan Daktail',
+      structureType: 'Rumah Kayu / Rumah Panggung',
+      codeRef: 'Bangunan ringan yang lebih lentur',
       susceptibility: risk(mmiLevel, [6, 8]),
       guidance:
         mmiLevel >= 6
-          ? 'Periksa sambungan pasak/tiang pondasi serta kestabilan perabot tinggi.'
-          : 'Relatif lentur terhadap guncangan; tetap amankan barang mudah jatuh.',
+          ? 'Periksa sambungan tiang kayu dan barang tinggi yang mudah roboh.'
+          : 'Cukup lentur saat bergoyang; tetap amankan lemari atau benda mudah jatuh.',
     },
   ];
 }
@@ -228,7 +228,7 @@ export function selectSafeZone(lat, lng) {
 
   return {
     id: 'tes-adaptive-corridor',
-    name: 'Titik Rujukan Daratan Tinggi Terdekat (Estimasi Koridor Aman)',
+    name: 'Dataran Tinggi Aman Terdekat',
     city: 'Lokasi Terpilih',
     lat: Number((lat + dLat).toFixed(5)),
     lng: Number((lng + dLng).toFixed(5)),
@@ -247,7 +247,7 @@ function formatIndonesianInstruction(step) {
   const dist = Math.round(step.distance || 0);
 
   if (type === 'depart') return `Mulai berjalan${name} sejauh ${dist} m.`;
-  if (type === 'arrive') return 'Tiba di area Titik Evakuasi Sementara / dataran tinggi.';
+  if (type === 'arrive') return 'Tiba di lokasi aman di dataran tinggi.';
   if (modifier.includes('left')) return `Belok kiri${name} (${dist} m).`;
   if (modifier.includes('right')) return `Belok kanan${name} (${dist} m).`;
   return `Lanjutkan perjalanan${name} (${dist} m).`;
@@ -274,7 +274,7 @@ export async function computeEvacuationRoute(lat, lng, options = {}) {
   ];
   let steps = [
     `Bergerak cepat menjauhi garis pantai menuju ${safeZone.name}.`,
-    `Jarak koridor darat estimasi sekitar ${(distanceMeters / 1000).toFixed(2)} km menuju elevasi rujukan >= ${safeZone.elevationM} m.`,
+    `Jarak jalan kaki diperkirakan sekitar ${(distanceMeters / 1000).toFixed(2)} km menuju area aman setinggi ±${safeZone.elevationM} meter.`,
   ];
   let routingSource = 'fallback-geodetic';
 
@@ -320,8 +320,8 @@ export async function computeEvacuationRoute(lat, lng, options = {}) {
     etaMinutesAdult: adultMinutes,
     etaMinutesVulnerable: vulnerableMinutes,
     rule202020Status: meets202020
-      ? 'Memenuhi ambang 20 menit menuju elevasi >= 20 m'
-      : 'Waktu tempuh jalan kaki melebihi 20 menit — prioritaskan evakuasi vertikal gedung kokoh terdekat bila terjadi guncangan > 20 detik.',
+      ? 'Aman dijangkau dalam 20 menit menuju tempat tinggi (±20 meter ke atas).'
+      : 'Jarak jalan kaki lebih dari 20 menit — jika gempa kuat terasa lama (> 20 detik), segera naik ke lantai atas gedung beton kokoh terdekat.',
     meets202020,
     coordinates,
     steps,

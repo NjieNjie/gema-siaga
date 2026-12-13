@@ -12,14 +12,14 @@ Dokumen ini merupakan panduan demonstrasi interaktif dan naskah video singkat se
 
 2. **[0:20–0:45] Analisis Guncangan & Dampak Bangunan (`Info Gempa` & `Riwayat & Latihan`)**
    - Pilih kejadian gempa terbaru atau buka tab **Riwayat & Latihan** dan pilih **Latihan simulasi kejadian terdahulu** (mis. Mentawai–Padang).
-   - Tunjukkan lingkar perkiraan guncangan pada peta, grafik kurva getaran vs jarak beserta penjelas rumus ilmiah yang dapat dibuka-tutup, dan tabel perkiraan dampak jenis bangunan Indonesia.
+   - Tunjukkan lingkar perkiraan guncangan pada peta, grafik kekuatan getaran menurut jarak (dengan label sehari-hari *Lemah* hingga *Parah* tanpa rumus teknis), dan tabel perkiraan dampak jenis bangunan Indonesia.
 
 3. **[0:45–1:10] Cek Zona Resmi (`my-location`) & Jalur Evakuasi Aman Terdekat (`Cek Lokasi Anda`)**
    - Buka tab **Cek Lokasi Anda**, klik contoh cepat **Pantai Padang** (atau tekan **Cek Titik di Peta**).
    - Tunjukkan hasil status resmi PVMBG (Tsunami, Gempa, Risiko Longsor, Gunung Api), perkiraan getaran lokal, serta rute jalan kaki menuju **TES Shelter Darussalam / Jl. Khatib Sulaiman** lengkap dengan waktu tempuh dewasa vs lansia/anak dan evaluasi standar **20-20-20**.
 
 4. **[1:10–1:30] Lapisan Peta Resmi PVMBG (`Lapisan Peta`)**
-   - Klik tombol **Lapisan Peta** di atas peta dan aktifkan `Kawasan Rawan Bencana Tsunami` atau `Zona Kerentanan Gerakan Tanah` untuk menampilkan overlay geospasial PVMBG beserta legendanya.
+   - Klik tombol **Lapisan Peta** di atas peta dan aktifkan `Zona Rawan Tsunami` atau `Zona Rawan Tanah Longsor` untuk menampilkan overlay geospasial PVMBG beserta legendanya.
 
 5. **[1:30–1:45] Info Multi-Bencana & Panduan Selamat**
    - Pindah ke halaman **Info Multi-Bencana** untuk menunjukkan status Level I–IV gunung api Indonesia, laporan VEN/VONA, dan tanggapan gerakan tanah per provinsi.

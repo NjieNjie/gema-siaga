@@ -19,39 +19,39 @@ export const ALLOWED_WMS_STATIC_LAYERS = new Set([
 export const WMS_LAYER_CATALOG = [
   {
     layer: 'pmbgi:krb_gempa_bumi_indonesia',
-    title: 'Kawasan Rawan Bencana Gempa Bumi',
+    title: 'Zona Rawan Gempa Bumi',
     category: 'Gempa Bumi',
-    description: 'Peta zonasi tingkat kerawanan guncangan gempa bumi di Indonesia.',
+    description: 'Peta wilayah yang sering atau rawan mengalami guncangan gempa.',
   },
   {
     layer: 'pmbgi:krb_tsunami_indonesia',
-    title: 'Kawasan Rawan Bencana Tsunami',
+    title: 'Zona Rawan Tsunami',
     category: 'Tsunami',
-    description: 'Zona pesisir rawan landaan gelombang tsunami resmi PVMBG.',
+    description: 'Wilayah pantai yang rawan terkena gelombang tsunami.',
   },
   {
     layer: 'pmbgi:peta_potensi_tsunami_indonesia',
-    title: 'Peta Potensi Tsunami Indonesia',
+    title: 'Peta Potensi Tsunami',
     category: 'Tsunami',
-    description: 'Sebaran potensi bahaya tsunami di wilayah pesisir Indonesia.',
+    description: 'Sebaran potensi bahaya tsunami di pesisir Indonesia.',
   },
   {
     layer: 'pmbgi:KRB_GA_2023_KSP',
-    title: 'KRB Gunung Api (2023)',
+    title: 'Zona Rawan Gunung Api',
     category: 'Gunung Api',
-    description: 'Kawasan Rawan Bencana I, II, dan III di sekitar gunung api aktif.',
+    description: 'Wilayah sekitar gunung api aktif yang rawan terdampak letusan.',
   },
   {
     layer: 'pmbgi:ga_rek',
-    title: 'Zona Rekomendasi Gunung Api',
+    title: 'Batas Aman Gunung Api',
     category: 'Gunung Api',
-    description: 'Peta radius/zona rekomendasi keselamatan gunung api terkini.',
+    description: 'Peta batas jarak aman yang disarankan di sekitar gunung api.',
   },
   {
     layer: 'pmbgi:zkgt_indonesia',
-    title: 'Zona Kerentanan Gerakan Tanah',
+    title: 'Zona Rawan Tanah Longsor',
     category: 'Gerakan Tanah',
-    description: 'Zona kerentanan longsor dan gerakan tanah di seluruh Indonesia.',
+    description: 'Wilayah yang rentan mengalami tanah longsor di Indonesia.',
   },
 ];
 

@@ -47,8 +47,8 @@ Sesuai **Ketentuan Teknis dan Keamanan Bagian 8**, aplikasi ini **tidak** melaku
 1. **Peta Gempa & Zona Rawan Indonesia (Mode Default, Bioskop & Layar Penuh):**
    - Memuat data gempa resmi (`/api/v2/earthquake-tsunami`) dan menampilkannya pada peta Leaflet dengan peta dasar terbuka OpenStreetMap.
    - Dilengkapi switcher mode tampilan **Default**, **Bioskop** (peta lebar penuh sebaris), dan **Layar Penuh** (beserta tombol keluar `Escape`), serta bahasa Indonesia ramah masyarakat awam (`Aman`, `Waspada Tsunami`, `Data Resmi Aktif`).
-   - Pengguna dapat mengaktifkan **7 lapisan peta resmi WMS PVMBG** (`KRB Gempa Bumi`, `KRB Tsunami`, `Peta Potensi Tsunami`, `KRB Gunung Api 2023`, `Zona Rekomendasi Gunung Api`, `ZKGT Gerakan Tanah`, dan `Prakiraan Gerakan Tanah Bulanan`) lengkap dengan `GetLegendGraphic` via tombol **Lapisan Peta**.
-   - Menampilkan kurva SVG atenuasi guncangan (MMI vs jarak 0–350 km), blok penjelas rumus ilmiah yang dapat dibuka-tutup, lingkar kontur perkiraan guncangan pada peta, serta tabel perkiraan dampak jenis bangunan Indonesia.
+   - Pengguna dapat mengaktifkan **7 lapisan peta resmi WMS PVMBG** (`Zona Rawan Gempa Bumi`, `Zona Rawan Tsunami`, `Peta Potensi Tsunami`, `Zona Rawan Gunung Api`, `Batas Aman Gunung Api`, `Zona Rawan Tanah Longsor`, dan `Prakiraan Gerakan Tanah Bulanan`) lengkap dengan `GetLegendGraphic` via tombol **Lapisan Peta**.
+   - Menampilkan grafik kekuatan guncangan menurut jarak dengan label ramah awam (*Lemah*, *Ringan*, *Kuat*, *Parah*) tanpa persamaan matematika rumit, lingkar perkiraan guncangan pada peta, serta tabel perkiraan dampak untuk 3 jenis bangunan umum Indonesia.
 2. **Riwayat Gempa & Latihan Simulasi Historis (`Riwayat & Latihan`):**
    - Pengguna dapat mencari gempa bumi terbaru berdasarkan kota/wilayah maupun rentang tanggal (`start_date` – `end_date`), serta memilih 3 latihan sejarah (Mentawai–Padang, Selatan Jawa–Pangandaran, Teluk Palu) dengan penafian jelas bukan ramalan masa depan.
 3. **Cek Lokasi Resmi & Jalur Evakuasi Aman (`Cek Lokasi Anda`):**

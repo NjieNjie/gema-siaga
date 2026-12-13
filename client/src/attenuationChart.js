@@ -21,14 +21,14 @@ export function renderAttenuationChart(container, attenuation, userPoint = null)
   if (!attenuation?.curve || attenuation.curve.length === 0) {
     const empty = document.createElement('p');
     empty.className = 'panel-subtitle';
-    empty.textContent = 'Belum ada data kurva atenuasi untuk ditampilkan.';
+    empty.textContent = 'Pilih gempa untuk melihat perkiraan getaran berdasarkan jarak.';
     container.appendChild(empty);
     return;
   }
 
   const width = 640;
   const height = 220;
-  const pad = { top: 18, right: 20, bottom: 34, left: 48 };
+  const pad = { top: 18, right: 20, bottom: 34, left: 54 };
   const plotW = width - pad.left - pad.right;
   const plotH = height - pad.top - pad.bottom;
 
@@ -44,12 +44,18 @@ export function renderAttenuationChart(container, attenuation, userPoint = null)
     viewBox: `0 0 ${width} ${height}`,
     class: 'chart-svg',
     role: 'img',
-    'aria-label': 'Grafik estimasi intensitas guncangan MMI terhadap jarak episenter hingga 350 kilometer',
+    'aria-label': 'Grafik perkiraan kekuatan guncangan berdasarkan jarak dari pusat gempa hingga 350 kilometer',
   });
 
-  svg.appendChild(svgEl('title', {}, 'Kurva Atenuasi Guncangan Gempa (Model Estimasi Pendamping)'));
+  svg.appendChild(svgEl('title', {}, 'Grafik Perkiraan Kekuatan Guncangan Menurut Jarak'));
 
-  // Horizontal grid lines for MMI 2, 4, 6, 8
+  // Horizontal grid lines labeled with everyday shaking descriptors
+  const tickLabels = {
+    2: 'Lemah',
+    4: 'Ringan',
+    6: 'Kuat',
+    8: 'Parah',
+  };
   for (const mmiTick of [2, 4, 6, 8]) {
     const y = yOf(mmiTick);
     svg.appendChild(
@@ -71,11 +77,11 @@ export function renderAttenuationChart(container, attenuation, userPoint = null)
           y: y + 4,
           'text-anchor': 'end',
           fill: 'currentColor',
-          'fill-opacity': '0.6',
+          'fill-opacity': '0.68',
           'font-size': '11',
-          'font-family': 'IBM Plex Mono, monospace',
+          'font-family': 'Public Sans, sans-serif',
         },
-        `MMI ${mmiTick}`
+        tickLabels[mmiTick] || String(mmiTick)
       )
     );
   }
@@ -164,7 +170,7 @@ export function renderAttenuationChart(container, attenuation, userPoint = null)
           'font-weight': '600',
           'font-family': 'IBM Plex Mono, monospace',
         },
-        `Lokasi Anda: ${userPoint.distanceKm} km · MMI ${userPoint.roman}`
+        `Lokasi Anda: ${userPoint.distanceKm} km · ${userPoint.label}`
       )
     );
   }

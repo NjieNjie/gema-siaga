@@ -183,7 +183,7 @@ function renderVulnerabilityTable(attenuation) {
   const rows = attenuation?.buildingVulnerability || [];
   if (rows.length === 0) {
     tbody.appendChild(
-      el('tr', {}, el('td', { colspan: '3' }, 'Pilih kejadian gempa untuk melihat analisis tipologi bangunan.'))
+      el('tr', {}, el('td', { colspan: '3' }, 'Pilih gempa untuk melihat perkiraan dampak pada rumah dan bangunan.'))
     );
     return;
   }
@@ -246,7 +246,7 @@ function renderOfficialInspector(eventData, isScenario = false) {
         'div',
         { className: 'metric-box' },
         el('span', { className: 'metric-label' }, 'Guncangan pusat'),
-        el('span', { className: 'metric-value' }, state.attenuation?.epicenterImpact?.roman || '-')
+        el('span', { className: 'metric-value' }, state.attenuation?.epicenterImpact?.label || '-')
       )
     ),
     el(
@@ -444,9 +444,15 @@ function renderLocationAssessment(data) {
       el('div', { className: 'kv-row' }, el('dt', {}, 'Zona Tsunami'), el('dd', {}, hazard?.tsunami ? (hazard.tsunami.unsur || hazard.tsunami.level || hazard.tsunami.keterangan || 'Masuk wilayah rawan tsunami — kenali jalur aman') : 'Aman (di luar zona rawan tsunami)')),
       el('div', { className: 'kv-row' }, el('dt', {}, 'Zona Gempa'), el('dd', {}, hazard?.earthquake?.kelas || hazard?.earthquake?.remark || hazard?.earthquake?.namobj || 'Lihat peta lapisan gempa resmi')),
       el('div', { className: 'kv-row' }, el('dt', {}, 'Risiko Longsor'), el('dd', {}, hazard?.ground_movement?.unsur || hazard?.ground_movement?.keterangan || hazard?.ground_movement?.zona || 'Rendah / di luar zona utama')),
-      el('div', { className: 'kv-row' }, el('dt', {}, 'Zona Gunung Api'), el('dd', {}, hazard?.volcano ? `${hazard.volcano.namobj || hazard.volcano.nama || 'Zona Gunung Api'} (Indeks ${hazard.volcano.indga ?? '-'})` : 'Aman (di luar zona bahaya gunung api)'))
+      el('div', { className: 'kv-row' }, el('dt', {}, 'Zona Gunung Api'), el('dd', {}, hazard?.volcano ? (hazard.volcano.namobj || hazard.volcano.nama || 'Masuk zona bahaya gunung api') : 'Aman (di luar zona bahaya gunung api)'))
     )
   );
+
+  const shakingBadgeClass = localShaking?.mmiLevel >= 6
+    ? 'mono-badge badge-danger'
+    : localShaking?.mmiLevel >= 4
+      ? 'mono-badge badge-warn'
+      : 'mono-badge badge-safe';
 
   const shakingCard = localShaking
     ? el(
@@ -456,15 +462,14 @@ function renderLocationAssessment(data) {
           'div',
           { className: 'list-card-head' },
           el('strong', {}, 'Perkiraan getaran di lokasi Anda'),
-          el('span', { className: 'mono-badge badge-warn' }, `Skala MMI ${localShaking.roman}`)
+          el('span', { className: shakingBadgeClass }, localShaking.label)
         ),
         el(
           'dl',
           { className: 'kv-list' },
           el('div', { className: 'kv-row' }, el('dt', {}, 'Jarak dari pusat gempa'), el('dd', { className: 'meta-mono' }, `${localShaking.distanceKm} km`)),
-          el('div', { className: 'kv-row' }, el('dt', {}, 'Kekuatan getaran'), el('dd', { className: 'meta-mono' }, `${localShaking.pgaG} g (${localShaking.pgaGal} gal)`)),
-          el('div', { className: 'kv-row' }, el('dt', {}, 'Perkiraan tiba gelombang'), el('dd', { className: 'meta-mono' }, `${localShaking.pWaveSec} detik (awal) / ${localShaking.sWaveSec} detik (kuat)`)),
-          el('div', { className: 'kv-row' }, el('dt', {}, 'Arti skala'), el('dd', {}, `${localShaking.label} — ${localShaking.damageBand}`))
+          el('div', { className: 'kv-row' }, el('dt', {}, 'Tingkat getaran'), el('dd', {}, localShaking.label)),
+          el('div', { className: 'kv-row' }, el('dt', {}, 'Dampak yang dirasakan'), el('dd', {}, localShaking.damageBand))
         ),
         el('p', { className: 'section-mini-note' }, 'Perkiraan pendamping dari kejadian gempa aktif, bukan peringatan resmi PVMBG.')
       )
@@ -492,11 +497,11 @@ function renderLocationAssessment(data) {
     el(
       'dl',
       { className: 'kv-list' },
-      el('div', { className: 'kv-row' }, el('dt', {}, 'Titik aman tujuan'), el('dd', {}, `${route.safeZone.name} (~${route.safeZone.elevationM} mdpl)`)),
+      el('div', { className: 'kv-row' }, el('dt', {}, 'Titik aman tujuan'), el('dd', {}, `${route.safeZone.name} (ketinggian ~${route.safeZone.elevationM} meter)`)),
       el('div', { className: 'kv-row' }, el('dt', {}, 'Jarak jalan kaki'), el('dd', { className: 'meta-mono' }, `${route.distanceKm} km (${route.distanceMeters} m)`)),
       el('div', { className: 'kv-row' }, el('dt', {}, 'Waktu tempuh dewasa'), el('dd', { className: 'meta-mono' }, `${route.etaMinutesAdult} menit`)),
       el('div', { className: 'kv-row' }, el('dt', {}, 'Waktu tempuh lansia / anak'), el('dd', { className: 'meta-mono' }, `${route.etaMinutesVulnerable} menit`)),
-      el('div', { className: 'kv-row' }, el('dt', {}, 'Peta rute'), el('dd', {}, route.routingSource === 'osrm-foot' ? 'Mengikuti jalan setapak / jalan raya (OSRM)' : 'Garis lurus menuju tempat tinggi'))
+      el('div', { className: 'kv-row' }, el('dt', {}, 'Peta rute'), el('dd', {}, route.routingSource === 'osrm-foot' ? 'Mengikuti jalan raya / gang terdekat' : 'Arah langsung ke dataran tinggi terdekat'))
     ),
     el('p', { className: 'section-mini-note' }, route.rule202020Status),
     routeSteps
@@ -565,7 +570,7 @@ function renderMultihazard(data) {
       el(
         'div',
         { className: 'result-block' },
-        el('div', { className: 'list-card-head' }, el('strong', {}, `VEN: ${ven.nama_gunung_api}`), el('span', { className: 'mono-badge' }, ven.tingkat_aktivitas || '-')),
+        el('div', { className: 'list-card-head' }, el('strong', {}, `Letusan: ${ven.nama_gunung_api}`), el('span', { className: 'mono-badge' }, ven.tingkat_aktivitas || '-')),
         el('div', { className: 'list-card-meta meta-mono' }, `${ven.local_datetime || '-'} ${ven.time_zone || ''}`),
         el('p', { className: 'panel-subtitle' }, ven.deskripsi?.visual || ven.rekomendasi || '-'),
         el('p', { className: 'section-mini-note' }, `Rekomendasi: ${ven.rekomendasi || '-'}`)
@@ -578,7 +583,7 @@ function renderMultihazard(data) {
       el(
         'div',
         { className: 'result-block' },
-        el('div', { className: 'list-card-head' }, el('strong', {}, `VONA: ${vona.volcano}`), el('span', { className: 'mono-badge badge-warn' }, `Kode ${vona.cu_code || '-'}`)),
+        el('div', { className: 'list-card-head' }, el('strong', {}, `Info Abu Penerbangan: ${vona.volcano}`), el('span', { className: 'mono-badge badge-warn' }, `Kode ${vona.cu_code || '-'}`)),
         el('div', { className: 'list-card-meta meta-mono' }, `Notice ${vona.noticenumber} · ${vona.issued || '-'}`),
         el('p', { className: 'panel-subtitle' }, vona.vas || vona.remarks || '-')
       )
@@ -604,7 +609,7 @@ function renderMultihazard(data) {
       el(
         'div',
         { className: 'list-card' },
-        el('div', { className: 'list-card-head' }, el('strong', { className: 'list-card-title' }, cap.title), el('span', { className: 'mono-badge' }, 'CAP Atom')),
+        el('div', { className: 'list-card-head' }, el('strong', { className: 'list-card-title' }, cap.title), el('span', { className: 'mono-badge' }, 'Info Resmi')),
         el('span', { className: 'list-card-meta meta-mono' }, formatTimeDisplay(cap.updated))
       )
     );
@@ -777,7 +782,7 @@ function renderComplianceView(statusData) {
       el('li', {}, `Proteksi login 1x/jam & penghormatan header Retry-After: ${sec.oneHourLoginCooldown ? 'Aktif' : 'Nonaktif'}.`),
       el('li', {}, `Autentikasi akun opsional: Google OIDC (JWKS RS256 ${sec.googleOAuthReady ? 'terpasang' : 'siap aktif'}), PBKDF2-SHA256 Email, & Mode Tamu.`),
       el('li', {}, `Same-origin CSRF guard, cookie HttpOnly SameSite=Lax, Content Security Policy ketat, & sanitasi HTML PVMBG aktif.`),
-      el('li', {}, `Larangan prakiraan/ubah status resmi PVMBG: Terpenuhi (model atenuasi & rute diberi label Estimasi Pendamping).`)
+      el('li', {}, `Larangan prakiraan/ubah status resmi PVMBG: Terpenuhi (perkiraan guncangan & rute diberi label Estimasi Pendamping).`)
     )
   );
 

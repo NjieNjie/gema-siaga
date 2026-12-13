@@ -134,7 +134,7 @@ export class HazardMapController {
       weight: 2,
       fillColor: '#0f5c6e',
       fillOpacity: 0.95,
-    }).bindTooltip('Titik lokasi diperiksa');
+    }).bindTooltip('Lokasi Anda');
     userMarker.addTo(this.routeLayerGroup);
 
     const tesMarker = L.circleMarker([safeZone.lat, safeZone.lng], {
@@ -143,7 +143,7 @@ export class HazardMapController {
       weight: 2,
       fillColor: '#0c5a2e',
       fillOpacity: 0.95,
-    }).bindTooltip(`${safeZone.name} (Elevasi ~${safeZone.elevationM} mdpl)`);
+    }).bindTooltip(`${safeZone.name} (ketinggian ~${safeZone.elevationM} meter)`);
     tesMarker.addTo(this.routeLayerGroup);
 
     const polyline = L.polyline(pathCoords, {
@@ -208,7 +208,7 @@ export class HazardMapController {
       );
 
       if (dataMode === 'demo') {
-        checkbox.title = 'Layer WMS membutuhkan koneksi langsung ke server PVMBG';
+        checkbox.title = 'Lapisan peta ini membutuhkan koneksi langsung ke server PVMBG';
       }
 
       listContainer.appendChild(row);
