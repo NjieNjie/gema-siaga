@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: gema-siaga
+    runtime: node
+    plan: free
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATA_MODE
+        value: auto
+      - key: MAGMA_APP_ID
+        sync: false
+      - key: MAGMA_SECRET_KEY
+        sync: false
+      - key: MAGMA_ACCESS_TOKEN
+        sync: false
+      - key: MAGMA_TOKEN_EXPIRES_AT
+        sync: false

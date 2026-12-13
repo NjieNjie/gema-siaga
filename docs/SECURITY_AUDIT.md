@@ -1,0 +1,71 @@
+# Laporan Keamanan & Audit Dependensi — GEMA-SIAGA
+
+Dokumen ini disusun untuk memenuhi **Ketentuan Teknis dan Keamanan MAGMA API Hackathon 2026 Bagian 7 (Persyaratan Keamanan Hasil Karya) dan Bagian 5 (Larangan Pengujian Keamanan)**.
+
+> **Kepatuhan Bagian 5:** Tidak ada pemindaian kerentanan, *fuzzing*, maupun pengujian penetrasi apa pun yang diarahkan ke server PVMBG / `vsi.esdm.go.id`. Seluruh pengujian keamanan hanya dilakukan terhadap kode sumber lokal dan server GEMA-SIAGA sendiri dalam mode simulasi offline.
+
+---
+
+## 1. Kontrol Keamanan yang Diimplementasikan
+
+1. **Perlindungan Kredensial & Token (Bagian 2 & 7.1):**
+   - `MAGMA_APP_ID` dan `MAGMA_SECRET_KEY` hanya dibaca di sisi server (`server/config.js`) dari environment variable atau berkas `.env` yang dikecualikan di `.gitignore`.
+   - Tidak ada kredensial maupun Bearer token dalam kode sumber, berkas riwayat Git, respons `/api/system/status`, maupun kode frontend.
+   - Token yang diperoleh disimpan secara atomik pada berkas lokal `.cache/magma-token.json` dengan izin akses `0600`.
+2. **Perlindungan Batas Penggunaan API (Bagian 3):**
+   - Permintaan login dibatasi secara ketat **maksimal 1 kali per jam** (`LOGIN_COOLDOWN_MS = 3600000`) menggunakan *single-flight mutex* dan pengawasan header `Retry-After`.
+   - Anggaran permintaan keluar dibatasi pada **40 permintaan/menit** (di bawah batas resmi 60/menit), dengan cache respons 60–180 detik dan interval pembaruan antarmuka otomatis 60 detik (jauh di atas batas minimum 3 detik).
+   - Mendeteksi respons HTML F5 WAF (`Request Rejected`) untuk mencegah kegagalan parsing JSON dan mencatat *Support ID* untuk diagnostik.
+3. **Header Keamanan HTTP & Anti-XSS (Bagian 7.2–7.4):**
+   - `Content-Security-Policy` ketat (`default-src 'self'; script-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'`).
+   - `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy`, `Cross-Origin-Opener-Policy: same-origin`, serta `Strict-Transport-Security` saat dijalankan di balik HTTPS.
+   - Seluruh narasi HTML dari API resmi disanitasi di server (`server/sanitizer.js`) dan dirender ulang di browser melalui `DOMParser` dengan *tag allowlist* ketat tanpa menggunakan `innerHTML` pada data eksternal.
+   - Tidak menyediakan endpoint unggah berkas maupun panel admin tanpa autentikasi.
+4. **Validasi Masukan & Whitelist Proxy WMS:**
+   - Koordinat lokasi divalidasi ketat dalam kotak batas Indonesia (`lat -11.5..6.5`, `lng 94.5..141.5`).
+   - Proxy `/api/wms` hanya menerima operasi `GetMap` dan `GetLegendGraphic` pada daftar layer resmi `pmbgi:*` yang disetujui panitia; permintaan `GetCapabilities` atau layer di luar daftar langsung ditolak dengan `HTTP 403`.
+
+---
+
+## 2. Hasil Pemindaian Kerentanan Dependensi (`npm audit`)
+
+Dijalankan pada 13 Desember 2026 terhadap paket terpasang (`package-lock.json`):
+
+```text
+$ npm audit
+found 0 vulnerabilities
+```
+
+Seluruh 150 paket dalam pohon dependensi bersih dari kerentanan kategori *low*, *moderate*, *high*, maupun *critical*.
+
+---
+
+## 3. Hasil Pengujian Keamanan & Fungsionalitas Otomatis (`npm test`)
+
+Dijalankan menggunakan Node.js built-in test runner (`node --test tests/*.test.mjs`):
+
+```text
+$ npm test
+✔ haversineKm computes expected Indonesia coastal distance
+✔ estimatePgaAndMmi obeys attenuation physics
+✔ buildAttenuationProfile marks derived model disclaimer and produces curve + vulnerability rows
+✔ selectSafeZone matches curated Padang TES and provides adaptive inland point elsewhere
+✔ computeEvacuationRoute uses OSRM when available and falls back cleanly when offline
+✔ parseExpiredAt handles YYYY-MM-DD and full datetime formats to 00:00 UTC next day
+✔ parseRetryAfterMs supports integer seconds
+✔ detectWafRejection extracts Support ID from F5 HTML rejection body
+✔ MagmaGateway caches token, enforces 1-hour login cooldown, and never leaks secrets in status
+✔ MagmaGateway handles WAF 403 HTML cleanly and falls back transparently in auto mode
+✔ sanitizeOfficialHtml strips scripts, event handlers, and unsafe tags while preserving safe formatting
+✔ stripHtmlToText produces clean plain text
+✔ validateIndonesiaCoords accepts Indonesia coordinates and rejects out-of-range or NaN inputs
+✔ validateDateIso checks calendar correctness
+✔ validateIdentifier rejects path traversal and invalid characters
+✔ WMS validation enforces official pmbgi whitelist and forbids GetCapabilities
+✔ sanitizeCredentialValue trims whitespace, newlines, and accidental Postman braces
+✔ API enforces security headers and mandatory PVMBG attribution
+✔ Location assessment validates Indonesia bounds and computes evacuation route
+✔ WMS proxy rejects GetCapabilities and unapproved layers with 403
+✔ System status masks credentials and never exposes secret keys
+ℹ tests 21 | pass 21 | fail 0
+```

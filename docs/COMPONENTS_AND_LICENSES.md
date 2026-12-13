@@ -1,0 +1,47 @@
+# Daftar Komponen Perangkat Lunak, Dataset, dan Lisensi
+
+Dokumen ini disusun untuk memenuhi **Peraturan MAGMA API Hackathon 2026 Bagian 6.5 dan Ketentuan Teknis & Keamanan Bagian 10** mengenai keterbukaan komponen perangkat lunak berbasis *open source*.
+
+---
+
+## 1. Dependensi Runtime Aplikasi
+
+Seluruh dependensi runtime menggunakan lisensi *open source* permisif (MIT, BSD-2-Clause, ISC, OFL-1.1) tanpa komponen *proprietary* berbayar.
+
+| Nama Komponen | Versi Terpasang | Jenis | Sumber Resmi | Lisensi | Kegunaan dalam Aplikasi |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `node` (Node.js) | `>= 20.0.0` (diuji pada `v24.3.0`) | Runtime | https://nodejs.org | MIT | Lingkungan eksekusi backend server |
+| `express` | `5.3.0` | Framework Backend | https://expressjs.com | MIT | Server HTTP, routing API, middleware keamanan & validasi |
+| `compression` | `1.8.2` | Middleware HTTP | https://github.com/expressjs/compression | MIT | Kompresi Gzip/Deflate respons API dan aset statis |
+| `leaflet` | `1.9.4` | Library Peta Frontend | https://leafletjs.com | BSD-2-Clause | Peta interaktif, marker episenter, lingkar MMI, & layer WMS PVMBG |
+| `lucide` | `0.511.0` | Library Ikon SVG | https://lucide.dev | ISC | Ikon antarmuka vektor seragam (18px, stroke 1.5) |
+| `@fontsource/ibm-plex-sans` | `5.3.1` | Paket Tipografi Lokal | https://github.com/fontsource/fontsource | OFL-1.1 | Font antarmuka lokal (tanpa ketergantungan CDN eksternal) |
+| `@fontsource/ibm-plex-mono` | `5.3.2` | Paket Tipografi Lokal | https://github.com/fontsource/fontsource | OFL-1.1 | Font monospasi dengan angka tabular untuk metrik gempa & rute |
+
+---
+
+## 2. Dependensi Pembangunan & Pengujian (*Dev Dependencies*)
+
+| Nama Komponen | Versi Terpasang | Sumber Resmi | Lisensi | Kegunaan |
+| :--- | :--- | :--- | :--- | :--- |
+| `vite` | `6.4.6` | https://vite.dev | MIT | Bundler frontend (hanya saat build/dev, tidak dipakai di runtime produksi) |
+| `node:test` & `node:assert` | Bawaan Node.js | https://nodejs.org | MIT | Pengujian otomatis unit, keamanan, dan integrasi API |
+
+---
+
+## 3. Layanan Peta Dasar, Routing, dan Dataset Terbuka
+
+| Layanan / Dataset | Sumber | Lisensi | Keterangan & Alternatif |
+| :--- | :--- | :--- | :--- |
+| **MAGMA Indonesia API v2 & WMS** | PVMBG – Badan Geologi, ESDM (`https://vsi.esdm.go.id/data`) | Data Resmi Penyelenggara Hackathon | Sumber utama data gempa, gunung api, gerakan tanah, lokasi bahaya, CAP, dan layer WMS |
+| **OpenStreetMap & CARTO Basemaps** | OpenStreetMap contributors / CARTO (`basemaps.cartocdn.com`) | ODbL / CC-BY | Peta dasar interaktif; dapat ditukar kapan saja ke tile server OSM lokal |
+| **OSRM Public Routing Engine** | Project OSRM (`router.project-osrm.org`) | BSD-2-Clause | Menghitung jalur jalan kaki evakuasi tsunami berbasis data OSM; dilengkapi fallback koridor geodetik lokal apabila offline |
+| **Referensi Formula Atenuasi** | Fukushima & Tanaka (1990); Wald dkk. (1999) | Publikasi Ilmiah Terbuka | Digunakan khusus untuk estimasi pendamping guncangan lokal (PGA/MMI) |
+
+---
+
+## 4. Keterbukaan Penggunaan Asisten Kecerdasan Artifisial (Bagian 9.2)
+
+- **Alat bantu AI yang digunakan:** Google Antigravity (asisten pengembang berbasis AI).
+- **Kegunaan:** Membantu perancangan arsitektur *gateway* caching API MAGMA, penulisan kode backend/frontend, implementasi standar UI *modern-web-guidance* dan *unslop*, penulisan 21 kasus uji otomatis, serta penyusunan dokumentasi teknis.
+- **Pertanggungjawaban:** Seluruh kode sumber, keamanan, kepatuhan lisensi, dan verifikasi hasil akhir diperiksa dan menjadi tanggung jawab penuh tim **last game**.
