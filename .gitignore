@@ -1,0 +1,16 @@
+# Local secrets and runtime cache (NEVER commit)
+.env
+.env.*
+!.env.example
+.cache/
+.magma-token.json
+
+# Dependencies and build output
+node_modules/
+dist/
+coverage/
+
+# Logs and OS files
+*.log
+npm-debug.log*
+.DS_Store

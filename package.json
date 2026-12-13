@@ -1,0 +1,31 @@
+{
+  "name": "gema-siaga",
+  "version": "1.0.0",
+  "description": "GEMA-SIAGA: Sistem Cerdas Analisis Dampak Gempa dan Navigasi Evakuasi Tsunami Berbasis Data MAGMA",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "dev:server": "node --watch server/index.js",
+    "build": "vite build",
+    "start": "node server/index.js",
+    "test": "node --test tests/*.test.mjs",
+    "magma:check": "node scripts/magma-check.mjs",
+    "security:audit": "npm audit --omit=dev"
+  },
+  "dependencies": {
+    "@fontsource/ibm-plex-mono": "^5.2.5",
+    "@fontsource/ibm-plex-sans": "^5.2.5",
+    "compression": "^1.8.0",
+    "express": "^5.1.0",
+    "leaflet": "^1.9.4",
+    "lucide": "^0.511.0"
+  },
+  "devDependencies": {
+    "vite": "^6.3.5"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
