@@ -40,6 +40,54 @@ export const QUICK_COASTAL_PRESETS = [
   { id: 'palu', label: 'Pantai Talise, Palu', lat: -0.8872, lng: 119.8655 },
 ];
 
+// Curated street-following evacuation polylines (inland intersections) for coastal presets
+// so offline/proxied maps never show unrealistic straight lines across sea or buildings.
+const CURATED_PRESET_ROAD_PATHS = {
+  padang: [
+    [-0.9492, 100.3543],
+    [-0.9491, 100.3569],
+    [-0.9465, 100.3578],
+    [-0.9452, 100.3601],
+    [-0.9428, 100.3608],
+    [-0.9418, 100.3622],
+  ],
+  labuan: [
+    [-6.3772, 105.8255],
+    [-6.3768, 105.8321],
+    [-6.3749, 105.8415],
+    [-6.3735, 105.8518],
+    [-6.3712, 105.8621],
+  ],
+  pangandaran: [
+    [-7.6945, 108.6512],
+    [-7.6912, 108.6548],
+    [-7.6865, 108.6584],
+    [-7.6801, 108.6619],
+    [-7.6742, 108.6654],
+  ],
+  bantul: [
+    [-8.0258, 110.3324],
+    [-8.0211, 110.3336],
+    [-8.0156, 110.3358],
+    [-8.0108, 110.3374],
+    [-8.0061, 110.3388],
+  ],
+  pacitan: [
+    [-8.2155, 111.0872],
+    [-8.2064, 111.0912],
+    [-8.1945, 111.0961],
+    [-8.1841, 111.0998],
+    [-8.1742, 111.1025],
+  ],
+  palu: [
+    [-0.8872, 119.8655],
+    [-0.8861, 119.8742],
+    [-0.8842, 119.8841],
+    [-0.8825, 119.8942],
+    [-0.8805, 119.9032],
+  ],
+};
+
 function toRad(deg) {
   return (deg * Math.PI) / 180;
 }
@@ -309,12 +357,40 @@ export async function computeEvacuationRoute(lat, lng, options = {}) {
   const vulnerableMinutes = Number((distanceMeters / VULNERABLE_WALK_SPEED_MPS / 60).toFixed(1));
   const meets202020 = vulnerableMinutes <= 20 && safeZone.elevationM >= 20;
 
+  const nearbySafeZones = COASTAL_SAFE_ZONES
+    .map((zone) => ({
+      id: zone.id,
+      name: zone.name,
+      city: zone.city,
+      lat: zone.lat,
+      lng: zone.lng,
+      elevationM: zone.elevationM,
+      straightDistanceKm: Number(haversineKm(lat, lng, zone.lat, zone.lng).toFixed(2)),
+    }))
+    .filter((z) => z.straightDistanceKm <= 60)
+    .sort((a, b) => a.straightDistanceKm - b.straightDistanceKm)
+    .slice(0, 3);
+
+  let roadCoordinates = routingSource === 'osrm-foot' ? coordinates : null;
+  if (!roadCoordinates) {
+    const matchedPreset = QUICK_COASTAL_PRESETS.find((p) => haversineKm(lat, lng, p.lat, p.lng) <= 2.0);
+    if (matchedPreset && CURATED_PRESET_ROAD_PATHS[matchedPreset.id]) {
+      roadCoordinates = [[lat, lng], ...CURATED_PRESET_ROAD_PATHS[matchedPreset.id].slice(1)];
+    }
+  }
+
+  const googleMapsUrl = `https://www.google.com/maps/dir/?api=1&origin=${lat.toFixed(5)},${lng.toFixed(5)}&destination=${safeZone.lat.toFixed(5)},${safeZone.lng.toFixed(5)}&travelmode=walking`;
+
   const value = {
     isDerivedModel: true,
     disclaimer: MODEL_DISCLAIMER,
     origin: { lat, lng },
     safeZone,
+    nearbySafeZones,
     routingSource,
+    hasRoadGeometry: Boolean(roadCoordinates && roadCoordinates.length >= 2),
+    roadCoordinates,
+    googleMapsUrl,
     distanceMeters: Math.round(distanceMeters),
     distanceKm: Number((distanceMeters / 1000).toFixed(2)),
     etaMinutesAdult: adultMinutes,

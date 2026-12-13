@@ -108,3 +108,10 @@ export function submitUxMetrics(payload) {
     body: JSON.stringify(payload),
   });
 }
+
+export function sendChatMessage({ message, history = [], context = {} }) {
+  return fetchJson('/api/chat', {
+    method: 'POST',
+    body: JSON.stringify({ message, history, context }),
+  });
+}

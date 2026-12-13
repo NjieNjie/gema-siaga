@@ -97,18 +97,30 @@ export class HazardMapController {
     }
 
     if (activeEvent && attenuation?.radiiKm) {
-      // Draw outer-to-inner concentric estimated MMI contours (derived model).
+      // Render layered radial intensity heatmap zones (soft translucent fills, no harsh dashed borders).
+      const heatPalette = [
+        { match: 'VI+', fill: '#e03131', fillOpacity: 0.22, label: 'Area Guncangan Kuat' },
+        { match: 'V', fill: '#f76707', fillOpacity: 0.16, label: 'Area Guncangan Sedang' },
+        { match: 'IV', fill: '#f59f00', fillOpacity: 0.12, label: 'Area Guncangan Ringan' },
+        { match: 'III', fill: '#1098ad', fillOpacity: 0.08, label: 'Area Guncangan Lemah' },
+      ];
       const ordered = [...attenuation.radiiKm].sort((a, b) => b.radiusKm - a.radiusKm);
       for (const ring of ordered) {
+        const style = heatPalette.find((h) => ring.label?.includes(h.match)) || {
+          fill: ring.color || '#0f5c6e',
+          fillOpacity: 0.1,
+          label: 'Area Perkiraan Getaran',
+        };
         L.circle([activeEvent.latitude, activeEvent.longitude], {
           radius: ring.radiusKm * 1000,
-          color: ring.color,
-          weight: 1.25,
-          dashArray: '4 4',
-          fillColor: ring.color,
-          fillOpacity: 0.06,
-          interactive: false,
-        }).addTo(this.mmiLayerGroup);
+          color: style.fill,
+          weight: 0.8,
+          opacity: 0.35,
+          fillColor: style.fill,
+          fillOpacity: style.fillOpacity,
+        })
+          .bindTooltip(`${style.label} (~${ring.radiusKm} km)`)
+          .addTo(this.mmiLayerGroup);
       }
       const size = this.map.getSize();
       if (this.routeLayerGroup.getLayers().length === 0) {
@@ -123,36 +135,61 @@ export class HazardMapController {
 
   renderEvacuationAssessment(assessment) {
     this.routeLayerGroup.clearLayers();
-    if (!assessment?.coordinates || !assessment?.evacuationRoute) return;
+    if (!assessment?.coordinates) return;
 
-    const { coordinates, evacuationRoute } = assessment;
-    const { safeZone, coordinates: pathCoords, routingSource } = evacuationRoute;
+    const { coordinates, evacuationRoute, isOverWater } = assessment;
 
     const userMarker = L.circleMarker([coordinates.lat, coordinates.lng], {
       radius: 8,
       color: '#ffffff',
-      weight: 2,
-      fillColor: '#0f5c6e',
-      fillOpacity: 0.95,
-    }).bindTooltip('Lokasi Anda');
+      weight: 2.5,
+      fillColor: isOverWater ? '#1c7ed6' : '#0f5c6e',
+      fillOpacity: 0.96,
+    }).bindTooltip(isOverWater ? 'Titik berada di perairan / laut' : 'Lokasi Anda');
     userMarker.addTo(this.routeLayerGroup);
 
+    if (isOverWater || !evacuationRoute?.safeZone) {
+      const size = this.map.getSize();
+      if (size.x > 0 && size.y > 0) {
+        this.map.setView([coordinates.lat, coordinates.lng], 11);
+      } else {
+        this.pendingView = { type: 'point', latlng: [coordinates.lat, coordinates.lng], zoom: 11 };
+      }
+      return;
+    }
+
+    const { safeZone, nearbySafeZones, hasRoadGeometry, roadCoordinates } = evacuationRoute;
+
+    for (const alt of (nearbySafeZones || []).slice(1, 3)) {
+      L.circleMarker([alt.lat, alt.lng], {
+        radius: 6,
+        color: '#0c5a2e',
+        weight: 2,
+        fillColor: '#ffffff',
+        fillOpacity: 0.9,
+      })
+        .bindTooltip(`Alternatif aman: ${alt.name} (~${alt.elevationM} m)`)
+        .addTo(this.routeLayerGroup);
+    }
+
     const tesMarker = L.circleMarker([safeZone.lat, safeZone.lng], {
-      radius: 8,
+      radius: 9,
       color: '#ffffff',
-      weight: 2,
+      weight: 2.5,
       fillColor: '#0c5a2e',
-      fillOpacity: 0.95,
+      fillOpacity: 0.96,
     }).bindTooltip(`${safeZone.name} (ketinggian ~${safeZone.elevationM} meter)`);
     tesMarker.addTo(this.routeLayerGroup);
 
-    const polyline = L.polyline(pathCoords, {
-      color: '#0f5c6e',
-      weight: 3.5,
-      opacity: 0.9,
-      dashArray: routingSource === 'fallback-geodetic' ? '6 6' : null,
-    });
-    polyline.addTo(this.routeLayerGroup);
+    if (hasRoadGeometry && Array.isArray(roadCoordinates) && roadCoordinates.length >= 2) {
+      L.polyline(roadCoordinates, {
+        color: '#0f5c6e',
+        weight: 4.5,
+        opacity: 0.92,
+      })
+        .bindTooltip('Rute jalan kaki menuju tempat aman terdekat')
+        .addTo(this.routeLayerGroup);
+    }
 
     const bounds = L.latLngBounds([
       [coordinates.lat, coordinates.lng],
@@ -167,7 +204,7 @@ export class HazardMapController {
     }
   }
 
-  renderWmsControls(listContainer, layers, dataMode) {
+  renderWmsControls(listContainer, layers, dataMode, renderIcon) {
     listContainer.replaceChildren();
     const now = new Date();
     const monthlyLayer = `pmbgi:prakiraan_${now.getFullYear()}_${now.getMonth() + 1}`;
@@ -175,22 +212,28 @@ export class HazardMapController {
       ...(layers || []),
       {
         layer: monthlyLayer,
-        title: `Prakiraan Gerakan Tanah (${now.getMonth() + 1}/${now.getFullYear()})`,
+        title: `Info Longsor (${now.getMonth() + 1}/${now.getFullYear()})`,
         category: 'Gerakan Tanah',
-        description: 'Overlay kerentanan gerakan tanah bulanan resmi PVMBG.',
+        icon: 'Mountain',
+        tone: 'earth',
+        description: 'Wilayah yang perlu waspada longsor bulan ini.',
       },
     ];
 
     for (const item of fullList) {
       const checkbox = el('input', {
         type: 'checkbox',
+        className: 'layer-toggle-input',
         value: item.layer,
-        onchange: (e) => this.toggleWmsLayer(item.layer, e.target.checked, legendImg),
+        onchange: (e) => {
+          row.classList.toggle('is-checked', e.target.checked);
+          this.toggleWmsLayer(item.layer, e.target.checked, legendImg);
+        },
       });
 
       const legendImg = el('img', {
         className: 'wms-legend-img',
-        alt: `Legenda ${item.title}`,
+        alt: `Keterangan warna ${item.title}`,
         hidden: true,
         loading: 'lazy',
       });
@@ -199,11 +242,24 @@ export class HazardMapController {
         legendImg.hidden = true;
       });
 
+      const iconNode = typeof renderIcon === 'function' ? renderIcon(item.icon || 'Layers') : null;
+      const iconBadge = el('span', { className: `layer-icon-box tone-${item.tone || 'ocean'}` }, iconNode);
+
       const row = el(
-        'div',
-        { className: 'wms-layer-item' },
-        el('label', { className: 'wms-layer-check' }, checkbox, el('span', {}, item.title)),
-        el('span', { className: 'list-card-meta' }, `${item.category} · ${item.layer}`),
+        'label',
+        { className: 'layer-card' },
+        el(
+          'div',
+          { className: 'layer-card-main' },
+          iconBadge,
+          el(
+            'div',
+            { className: 'layer-card-copy' },
+            el('strong', { className: 'layer-card-title' }, item.title),
+            el('span', { className: 'layer-card-desc' }, item.description || item.category)
+          ),
+          checkbox
+        ),
         legendImg
       );
 

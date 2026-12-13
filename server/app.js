@@ -47,6 +47,7 @@ import {
   validateWmsLayer,
   validateWmsRequest,
 } from './sanitizer.js';
+import { answerDisasterChat, validateChatPayload } from './chatAssistant.js';
 import {
   createDefaultUxAggregate,
   formatUxAggregatePublic,
@@ -397,6 +398,31 @@ export function createApp(options = {}) {
     return res.status(200).json({ ok: true, aggregate: formatUxAggregatePublic(next) });
   });
 
+  app.post('/api/chat', assessLimiter, async (req, res, next) => {
+    if (!requireSameOrigin(req, res)) return;
+    try {
+      const { message, history, context } = validateChatPayload(req.body);
+      const [eqRes, mhRes] = await Promise.all([
+        gateway.getEarthquakes({ page: 1 }).catch(() => ({})),
+        gateway.getMultihazardSnapshot(false).catch(() => ({})),
+      ]);
+      const chatResult = await answerDisasterChat({
+        message,
+        history,
+        context,
+        liveContext: {
+          latestEvent: eqRes.latest || DEMO_EARTHQUAKES[0],
+          multihazard: mhRes || {},
+        },
+        env: { ...(options.env || process.env), AI: options.aiBinding },
+        fetchImpl: options.chatFetchImpl,
+      });
+      return res.status(200).json(chatResult);
+    } catch (err) {
+      return next(err);
+    }
+  });
+
   app.get('/api/health', (_req, res) => {
     res.json({
       ok: true,
@@ -555,8 +581,13 @@ export function createApp(options = {}) {
         };
       }
 
+      const isOverWater = Boolean(
+        hazardResult.mode === 'live' && !hazardResult.hazard?.kab_kota && !hazardResult.hazard?.provinsi
+      );
+
       return res.json({
         coordinates: { lat, lng },
+        isOverWater,
         hazard: hazardResult.hazard,
         localShaking,
         evacuationRoute,

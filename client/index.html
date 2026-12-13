@@ -36,7 +36,11 @@
 
         <nav class="nav-group" aria-label="Utama">
           <span class="nav-label">Menu utama</span>
-          <button type="button" class="nav-item is-active" data-view="map" aria-current="page">
+          <button type="button" class="nav-item is-active" data-view="dashboard" aria-current="page">
+            <span class="nav-icon" data-lucide="LayoutGrid"></span>
+            <span>Dashboard</span>
+          </button>
+          <button type="button" class="nav-item" data-view="map">
             <span class="nav-icon" data-lucide="Map"></span>
             <span>Peta &amp; Dampak</span>
           </button>
@@ -44,25 +48,21 @@
             <span class="nav-icon" data-lucide="Mountain"></span>
             <span>Info Multi-Bencana</span>
           </button>
-          <button type="button" class="nav-item" data-view="evacuation">
-            <span class="nav-icon" data-lucide="Compass"></span>
-            <span>Panduan Selamat</span>
-          </button>
           <button type="button" class="nav-item" data-view="compliance">
-            <span class="nav-icon" data-lucide="ShieldCheck"></span>
-            <span>Info Data &amp; Keamanan</span>
+            <span class="nav-icon" data-lucide="Settings"></span>
+            <span>Pengaturan &amp; Info Data</span>
           </button>
         </nav>
 
         <div class="nav-group nav-actions">
           <span class="nav-label">Panduan &amp; Aksi</span>
+          <button type="button" class="nav-item nav-item-danger" id="btn-open-guide">
+            <span class="nav-icon" data-lucide="ShieldAlert"></span>
+            <span>Panduan Selamat</span>
+          </button>
           <button type="button" class="nav-item" id="btn-open-tour" hidden>
             <span class="nav-icon" data-lucide="BookOpen"></span>
             <span>Mulai tur panduan</span>
-          </button>
-          <button type="button" class="nav-item nav-item-danger" id="btn-open-emergency">
-            <span class="nav-icon" data-lucide="AlertTriangle"></span>
-            <span>Panduan darurat</span>
           </button>
           <button type="button" class="nav-item" id="btn-toggle-theme">
             <span class="nav-icon" id="theme-icon" data-lucide="Moon"></span>
@@ -84,23 +84,14 @@
 
         <header class="topbar">
           <div class="topbar-left">
-            <h1 class="page-title" id="active-view-title">Peta Gempa &amp; Evakuasi Tsunami</h1>
+            <h1 class="page-title" id="active-view-title">Dashboard GEMA-SIAGA</h1>
           </div>
           <div class="topbar-right">
-            <div class="status-chip" id="mode-chip" aria-live="polite">
-              <span class="status-dot" id="mode-dot" aria-hidden="true"></span>
-              <span id="mode-text">Memeriksa data...</span>
-            </div>
-            <span class="meta-mono" id="updated-at-text">Diperbarui: -</span>
-            <button type="button" class="btn btn-secondary" id="btn-refresh">
-              <span class="btn-icon" data-lucide="RefreshCw"></span>
-              <span id="refresh-label">Perbarui</span>
-            </button>
             <button type="button" class="btn btn-secondary account-pill" id="btn-open-auth">
               <span class="btn-icon" data-lucide="User"></span>
               <span class="account-pill-text">
                 <strong id="auth-pill-label">Tamu · Masuk</strong>
-                <span id="auth-pill-sub">Simpan lokasi via Gmail</span>
+                <span id="auth-pill-sub">Masuk Google atau Email</span>
               </span>
             </button>
           </div>
@@ -109,8 +100,26 @@
         <div class="notice-bar" id="global-notice" role="status" aria-live="polite" hidden></div>
 
         <main id="main-content" class="main-content" tabindex="-1">
+          <!-- View 0: Dashboard Portal (Terinspirasi myITS Portal) -->
+          <section class="view-section" id="view-dashboard" aria-labelledby="active-view-title">
+            <div class="dashboard-stack">
+              <div class="panel dashboard-hero" id="dashboard-hero"></div>
+              <div class="dashboard-kpi-grid" id="dashboard-kpi-grid"></div>
+              <section class="panel" aria-label="Menu cepat layanan GEMA-SIAGA">
+                <div class="panel-header">
+                  <div>
+                    <h2 class="panel-title">Layanan &amp; Menu Cepat</h2>
+                    <p class="panel-subtitle">Pilih layanan yang ingin Anda akses — dirancang ringkas agar mudah dipakai siapa saja.</p>
+                  </div>
+                </div>
+                <div class="portal-app-grid" id="portal-launcher-grid"></div>
+              </section>
+              <div class="dashboard-quick-row" id="dashboard-quick-row"></div>
+            </div>
+          </section>
+
           <!-- View 1: Peta & Dampak -->
-          <section class="view-section" id="view-map" data-map-mode="default" aria-labelledby="active-view-title">
+          <section class="view-section" id="view-map" data-map-mode="default" aria-labelledby="active-view-title" hidden>
             <div class="map-workspace" id="map-workspace">
               <div class="panel map-panel" id="map-panel">
                 <div class="panel-header map-panel-header">
@@ -168,8 +177,8 @@
 
                 <div class="map-legend-strip">
                   <span class="legend-item"><i class="swatch swatch-eq"></i> Pusat gempa terpilih</span>
-                  <span class="legend-item"><i class="swatch swatch-mmi"></i> Area perkiraan getaran</span>
-                  <span class="legend-item"><i class="swatch swatch-user"></i> Titik lokasi Anda</span>
+                  <span class="legend-item"><i class="swatch swatch-heat"></i> Zona perkiraan kekuatan getaran</span>
+                  <span class="legend-item"><i class="swatch swatch-user"></i> Lokasi Anda</span>
                   <span class="legend-item"><i class="swatch swatch-tes"></i> Tempat aman evakuasi</span>
                 </div>
               </div>
@@ -280,19 +289,11 @@
                       <button type="button" class="btn btn-secondary" id="btn-pick-from-tab">
                         <span>Klik di Peta</span>
                       </button>
-                      <button type="button" class="btn btn-secondary" id="btn-save-location" hidden>
-                        <span>Simpan Lokasi</span>
-                      </button>
                     </div>
 
                     <div class="preset-wrap">
                       <span class="section-mini-title">Contoh cepat wilayah pesisir</span>
                       <div id="coastal-presets" class="preset-chips"></div>
-                    </div>
-
-                    <div class="preset-wrap" id="saved-locations-wrap" hidden>
-                      <span class="section-mini-title">Lokasi tersimpan Anda</span>
-                      <div id="saved-locations-chips" class="preset-chips"></div>
                     </div>
 
                     <form class="coord-form" id="coord-form">
@@ -373,74 +374,7 @@
             </div>
           </section>
 
-          <!-- View 3: Panduan Evakuasi -->
-          <section class="view-section" id="view-evacuation" hidden>
-            <div class="evac-grid">
-              <article class="panel">
-                <div class="panel-header">
-                  <div>
-                    <h2 class="panel-title">Protokol Evakuasi Tsunami 20-20-20</h2>
-                    <p class="panel-subtitle">
-                      Panduan penyelamatan mandiri ketika terjadi guncangan gempa kuat di wilayah pesisir.
-                    </p>
-                  </div>
-                </div>
-                <div class="protocol-cards">
-                  <div class="protocol-step">
-                    <span class="mono-step">01 · 20 detik</span>
-                    <h3>Kenali tanda alam langsung</h3>
-                    <p>Jika gempa terasa kuat atau berlangsung lebih dari 20 detik di pantai hingga sulit berdiri, jangan menunggu pengumuman tambahan.</p>
-                  </div>
-                  <div class="protocol-step">
-                    <span class="mono-step">02 · 20 menit</span>
-                    <h3>Segera evakuasi menjauhi pantai</h3>
-                    <p>Berjalan cepat atau berlari menuju jalur evakuasi tsunami darat terdekat. Hindari menggunakan mobil pribadi karena berisiko macet.</p>
-                  </div>
-                  <div class="protocol-step">
-                    <span class="mono-step">03 · 20 meter</span>
-                    <h3>Capai ketinggian aman</h3>
-                    <p>Tuju dataran tinggi atau tempat aman di dataran tinggi (minimal setinggi 20 meter dari permukaan laut) sampai kondisi resmi dinyatakan aman.</p>
-                  </div>
-                </div>
-              </article>
-
-              <article class="panel">
-                <div class="panel-header">
-                  <div>
-                    <h2 class="panel-title">Checklist Tas Siaga Bencana</h2>
-                    <p class="panel-subtitle" id="checklist-progress">0 dari 8 perlengkapan ditandai</p>
-                  </div>
-                </div>
-                <div id="bag-checklist" class="checklist-list"></div>
-              </article>
-
-              <article class="panel">
-                <div class="panel-header">
-                  <h2 class="panel-title">Kanal Darurat &amp; Rujukan Resmi Nasional</h2>
-                </div>
-                <div class="emergency-contacts">
-                  <a class="contact-card" href="tel:112">
-                    <strong>112</strong>
-                    <span>Layanan darurat terpadu nasional</span>
-                  </a>
-                  <a class="contact-card" href="tel:115">
-                    <strong>115</strong>
-                    <span>BASARNAS (Pencarian &amp; Pertolongan)</span>
-                  </a>
-                  <a class="contact-card" href="tel:117">
-                    <strong>117</strong>
-                    <span>Pusdalops BNPB</span>
-                  </a>
-                  <a class="contact-card" href="https://magma.esdm.go.id/" target="_blank" rel="noopener noreferrer">
-                    <strong>MAGMA Indonesia</strong>
-                    <span>Portal resmi PVMBG Kementerian ESDM</span>
-                  </a>
-                </div>
-              </article>
-            </div>
-          </section>
-
-          <!-- View 4: Info Data & Keamanan -->
+          <!-- View 3: Pengaturan & Info Data -->
           <section class="view-section" id="view-compliance" hidden>
             <div class="compliance-grid" id="compliance-content"></div>
           </section>
@@ -451,7 +385,7 @@
             Sumber data kebencanaan resmi: <strong>MAGMA Indonesia, PVMBG</strong> · Aplikasi ini bukan kanal peringatan resmi PVMBG.
           </p>
           <p>
-            Peta dasar terbuka © OpenStreetMap contributors · Rute jalan kaki terbuka oleh OSRM · Tim last game (v2).
+            Peta dasar terbuka © OpenStreetMap contributors · Tim last game · MAGMA API Hackathon 2026.
           </p>
         </footer>
       </div>
@@ -460,49 +394,96 @@
     <!-- Full-screen Spotlight Guided Tour Overlay (Authenticated Users Only) -->
     <div id="tour-overlay" class="tour-overlay" role="dialog" aria-modal="true" aria-label="Panduan interaktif GEMA-SIAGA" hidden></div>
 
-    <!-- Native Dialog: Akun & Google OAuth -->
-    <dialog id="auth-dialog" class="modal-dialog" aria-labelledby="auth-dialog-title">
-      <div class="dialog-head">
-        <div>
-          <span class="mono-badge">Autentikasi Opsional · Akses Darurat Terbuka</span>
-          <h2 id="auth-dialog-title">Akun GEMA-SIAGA (Google OAuth, Email, atau Tamu)</h2>
-        </div>
+    <!-- Floating Chatbot Widget Container (PMI-Inspired) -->
+    <div id="chat-widget-root" class="chat-widget-root"></div>
+
+    <!-- Native Dialog: Akun & Login (Gaya MyEBSCO) -->
+    <dialog id="auth-dialog" class="modal-dialog auth-modal" aria-label="Masuk ke GEMA-SIAGA">
+      <div class="auth-modal-topbar">
         <button type="button" class="icon-btn" id="btn-close-auth" aria-label="Tutup dialog akun">
           <span data-lucide="X"></span>
         </button>
       </div>
-      <div class="dialog-body" id="auth-dialog-body"></div>
+      <div class="dialog-body auth-modal-body" id="auth-dialog-body"></div>
     </dialog>
 
-    <!-- Native Dialog: Panduan Darurat -->
-    <dialog id="emergency-dialog" class="modal-dialog" aria-labelledby="emergency-title">
+    <!-- Native Dialog Pop-up: Panduan Selamat Lengkap -->
+    <dialog id="guide-dialog" class="modal-dialog modal-dialog-wide" aria-labelledby="guide-dialog-title">
       <div class="dialog-head">
         <div>
-          <span class="mono-badge badge-danger">Tindakan penyelamatan cepat</span>
-          <h2 id="emergency-title">Prosedur Keselamatan Gempa &amp; Tsunami</h2>
+          <span class="mono-badge badge-danger">Panduan Keselamatan Warga</span>
+          <h2 id="guide-dialog-title">Panduan Selamat Gempa, Tsunami &amp; Tas Siaga</h2>
         </div>
-        <button type="button" class="icon-btn" id="btn-close-emergency" aria-label="Tutup panduan darurat">
+        <button type="button" class="icon-btn" id="btn-close-guide" aria-label="Tutup panduan selamat">
           <span data-lucide="X"></span>
         </button>
       </div>
       <div class="dialog-body">
-        <ol class="emergency-steps">
-          <li>
-            <strong>Saat gempa berlangsung: Merunduk, berlindung, bertahan</strong>
-            <span>Lindungi kepala dan leher di bawah meja kokoh atau di sisi dinding dalam yang jauh dari kaca serta lemari tinggi.</span>
-          </li>
-          <li>
-            <strong>Setelah guncangan berhenti: Keluar lewat tangga ke ruang terbuka</strong>
-            <span>Jangan gunakan lift. Jauhi bangunan retak, tiang listrik, dan pohon besar.</span>
-          </li>
-          <li>
-            <strong>Jika berada di pesisir: Terapkan aturan 20-20-20</strong>
-            <span>Jika guncangan kuat terasa lebih dari 20 detik, segera menuju titik elevasi aman &gt;= 20 m tanpa menunggu air laut surut.</span>
-          </li>
-        </ol>
-        <div class="emergency-dial-row">
-          <a class="btn btn-danger" href="tel:112">Hubungi Darurat 112</a>
-          <a class="btn btn-secondary" href="tel:115">Hubungi BASARNAS 115</a>
+        <div class="guide-popup-stack">
+          <section>
+            <h3 class="section-mini-title">1. Saat Gempa Bumi Berlangsung</h3>
+            <ol class="emergency-steps">
+              <li>
+                <strong>Merunduk, Berlindung, Bertahan</strong>
+                <span>Lindungi kepala dan leher di bawah meja kokoh atau di sisi dinding dalam yang jauh dari kaca serta lemari tinggi.</span>
+              </li>
+              <li>
+                <strong>Keluar Lewat Tangga Setelah Berhenti</strong>
+                <span>Jangan gunakan lift. Jauhi dinding retak, tiang listrik, dan pohon besar menuju ruang terbuka aman.</span>
+              </li>
+            </ol>
+          </section>
+
+          <section>
+            <h3 class="section-mini-title">2. Aturan Evakuasi Tsunami 20-20-20 di Pantai</h3>
+            <div class="protocol-cards">
+              <div class="protocol-step">
+                <span class="mono-step">01 · 20 detik</span>
+                <h4>Kenali tanda alam langsung</h4>
+                <p>Jika gempa terasa kuat atau berlangsung lebih dari 20 detik hingga sulit berdiri, jangan tunggu pengumuman tambahan.</p>
+              </div>
+              <div class="protocol-step">
+                <span class="mono-step">02 · 20 menit</span>
+                <h4>Segera jauhi garis pantai</h4>
+                <p>Berjalan cepat atau berlari menjauhi pantai lewat jalan evakuasi darat. Hindari mobil pribadi karena rawan macet.</p>
+              </div>
+              <div class="protocol-step">
+                <span class="mono-step">03 · 20 meter</span>
+                <h4>Capai ketinggian aman</h4>
+                <p>Tuju dataran tinggi atau gedung beton kokoh minimal setinggi 20 meter sampai dinyatakan aman oleh PVMBG/BMKG.</p>
+              </div>
+            </div>
+          </section>
+
+          <section>
+            <div class="list-card-head">
+              <h3 class="section-mini-title">3. Checklist Tas Siaga Bencana</h3>
+              <span class="meta-mono" id="checklist-progress">0 dari 8 perlengkapan ditandai</span>
+            </div>
+            <div id="bag-checklist" class="checklist-list"></div>
+          </section>
+
+          <section>
+            <h3 class="section-mini-title">4. Nomor Darurat &amp; Rujukan Resmi</h3>
+            <div class="emergency-contacts">
+              <a class="contact-card" href="tel:112">
+                <strong>112</strong>
+                <span>Darurat Terpadu Nasional</span>
+              </a>
+              <a class="contact-card" href="tel:115">
+                <strong>115</strong>
+                <span>BASARNAS (Pencarian &amp; Pertolongan)</span>
+              </a>
+              <a class="contact-card" href="tel:117">
+                <strong>117</strong>
+                <span>Pusdalops BNPB</span>
+              </a>
+              <a class="contact-card" href="https://magma.esdm.go.id/" target="_blank" rel="noopener noreferrer">
+                <strong>MAGMA Indonesia</strong>
+                <span>Portal Resmi PVMBG KESDM</span>
+              </a>
+            </div>
+          </section>
         </div>
       </div>
     </dialog>

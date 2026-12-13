@@ -16,6 +16,7 @@ import {
   verifySessionToken,
 } from '../server/authCore.js';
 import { OFFICIAL_DISCLAIMER, OFFICIAL_SOURCE, WMS_LAYER_CATALOG, sanitizeCredentialValue } from '../server/constants.js';
+import { answerDisasterChat, validateChatPayload } from '../server/chatAssistant.js';
 import { DEMO_EARTHQUAKES, HISTORICAL_SCENARIOS } from '../server/demoData.js';
 import {
   COASTAL_SAFE_ZONES,
@@ -74,6 +75,7 @@ const ALLOWED_POST_PATHS = new Set([
   '/api/auth/profile',
   '/api/auth/logout',
   '/api/ux-metrics',
+  '/api/chat',
 ]);
 
 async function readLimitedJsonBody(request) {
@@ -376,6 +378,30 @@ export function createWorkerHandler(deps = {}) {
           }
         }
 
+        if (path === '/api/chat' && request.method === 'POST') {
+          if (!checkSameOrigin()) return jsonResponse({ error: 'Permintaan lintas origin tidak diizinkan.' }, 403);
+          const body = await readLimitedJsonBody(request);
+          const { message, history, context } = validateChatPayload(body);
+
+          const [eqRes, mhRes] = await Promise.all([
+            gateway.getEarthquakes({ page: 1 }).catch(() => ({})),
+            gateway.getMultihazardSnapshot(false).catch(() => ({})),
+          ]);
+
+          const chatResult = await answerDisasterChat({
+            message,
+            history,
+            context,
+            liveContext: {
+              latestEvent: eqRes.latest || DEMO_EARTHQUAKES[0],
+              multihazard: mhRes || {},
+            },
+            env,
+            fetchImpl: deps.chatFetchImpl || deps.fetchImpl,
+          });
+          return jsonResponse(chatResult);
+        }
+
         if (path === '/api/system/status') {
           const gwStatus = await gateway.getGatewayStatus();
           return jsonResponse({
@@ -510,8 +536,13 @@ export function createWorkerHandler(deps = {}) {
             };
           }
 
+          const isOverWater = Boolean(
+            hazardResult.mode === 'live' && !hazardResult.hazard?.kab_kota && !hazardResult.hazard?.provinsi
+          );
+
           return jsonResponse({
             coordinates: { lat, lng },
+            isOverWater,
             hazard: hazardResult.hazard,
             localShaking,
             evacuationRoute,

@@ -47,14 +47,18 @@ Seluruh bahan wajib pengumpulan sesuai **Bagian 6 Peraturan MAGMA API Hackathon 
   - Menghitung perkiraan Peak Ground Acceleration (Fukushima & Tanaka, 1990) dan skala MMI (Wald dkk., 1999) pada jarak 0–350 km dalam bentuk lingkar peta, grafik kurva SVG interaktif, waktu tiba gelombang P/S referensi, serta matriks kerentanan 3 tipologi bangunan Indonesia.
 - **Cek Zona Resmi (`my-location`) & Navigasi Evakuasi Tsunami:**
   - Memeriksa koordinat pengguna melalui endpoint publik `/api/public/geohazard/my-location`, lalu menghitung rute jalan kaki ke Titik Evakuasi Sementara (TES) / dataran tinggi terdekat menggunakan layanan terbuka **OSRM** (dengan fallback koridor geodetik offline), dilengkapi estimasi waktu tempuh dewasa vs lansia serta evaluasi standar **20-20-20**.
-- **Antarmuka Atlas Geologi v2.1 (Terinspirasi USGS / GeoNet, Anti-Slop Design & Bahasa Ramah Publik):**
-  - Tipografi **Source Serif 4** (editorial judul/buletin geologi), **Public Sans** (kontrol UI aksesibel `>= 40px`), dan **IBM Plex Mono** (`tabular-nums`), dengan palet kertas kartografi terang & basalt gelap (mode EOC).
-  - Menyediakan switcher mode peta **Default**, **Bioskop** (peta lebar penuh), dan **Layar Penuh** (dengan tombol keluar cepat/`Escape`), serta seluruh grafik guncangan, dampak jenis bangunan, dan petunjuk rute ditulis dengan bahasa Indonesia sehari-hari tanpa rumus atau jargon teknis yang menyulitkan masyarakat awam (`Aman`, `Data Resmi Aktif`, `Info Gempa`, `Cek Lokasi Anda`, `Panduan Selamat`).
-- **Tur Panduan Spotlight (Skippable / Disableable) & Autentikasi 3 Mode (`client/src/tour.js`, `client/src/authUi.js`):**
-  - Panduan interaktif 4 langkah dengan efek sorotan spotlight SVG gelap di atas fitur penting, panah penunjuk bersih, dan pil **Skip** yang dapat menonaktifkan tur otomatis per akun pengguna (serta otomatis disembunyikan untuk **Mode Tamu**).
-  - Mendukung **Google OAuth 2.0 OIDC** (verifikasi JWKS RS256 di server), **Registrasi/Masuk Akun Email** (PBKDF2-SHA256 + cookie `HttpOnly`), dan **Mode Tamu** tanpa login agar akses darurat tidak terhambat.
-- **Pemantauan Multi-Bencana PVMBG & Panduan Kesiapsiagaan:**
-  - Menampilkan status aktivitas gunung api (Level I–IV), VEN & VONA terkini, tanggapan gerakan tanah per provinsi, siaran pers, umpan publik CAP Atom, checklist Tas Siaga Bencana, serta tombol cepat darurat (`112`, `115`, `117`).
+- **Dashboard Portal Terpadu (Terinspirasi myITS Portal) & Pop-up Panduan Selamat:**
+  - Laman awal berisi ringkasan langsung kejadian terbaru, 4 kartu status cepat, dan menu peluncur visual layanan (`Peta & Zona Rawan`, `Cek Lokasi & Rute Aman`, `Info Gunung Api & Longsor`, `Panduan Selamat & Tas Siaga`, `Tanya Asisten Bencana`, dan `Pengaturan & Info Data`).
+  - **Panduan Selamat** dibuka sebagai jendela pop-up lengkap berisi langkah penyelamatan gempa, aturan 20-20-20, checklist Tas Siaga Bencana, serta tombol darurat (`112`, `115`, `117`).
+- **Peta Heatmap Guncangan, Rute Jalan Nyata & Lapisan Berikon:**
+  - Zona getaran gempa divisualisasikan sebagai lapisan heatmap radial bertingkat yang ramah awam.
+  - Rute evakuasi tidak lagi menggambar garis putus-putus lurus di atas laut maupun bangunan: titik di laut otomatis dideteksi, rute jalan kaki ditampilkan mengikuti jalur jalan serta dilengkapi tombol **Buka Rute di Google Maps**.
+  - Lapisan peta resmi PVMBG disajikan lewat kartu berikon warna tematik (`Rawan Gempa`, `Rawan Tsunami`, `Potensi Tsunami`, `Rawan Gunung Api`, `Batas Aman Gunung`, `Rawan Longsor`) tanpa kode teknis `pmbgi:...`.
+- **Asisten Chat Bencana Interaktif (`free-llm-api-resources` + Cloudflare Workers AI):**
+  - Widget chatbot mengambang di pojok kanan bawah (`server/chatAssistant.js`, `client/src/chatWidget.js`) dengan integrasi **Cloudflare Workers AI** (`env.AI`), dukungan API LLM gratis kompatibel OpenAI (Groq/OpenRouter), serta responder berbasis data langsung MAGMA Indonesia yang tetap mematuhi larangan prakiraan gempa.
+- **Antarmuka Login Bersih (Terinspirasi MyEBSCO) & Streaming Topbar Tanpa Gangguan:**
+  - Modal masuk/daftar menampilkan formulir terpusat dengan ikon lihat kata sandi, **Google Sign-In**, opsi **Lanjut sebagai Tamu**, serta tombol **Keluar (Kembali ke Mode Tamu)**.
+  - Status aliran data (*Data Resmi Aktif*, waktu pembaruan terakhir, dan sinkronisasi manual opsional) dirapikan ke menu **Pengaturan & Info Data** karena aplikasi berjalan dengan pembaruan streaming otomatis.
 
 ---
 

@@ -1,3 +1,4 @@
+import { Eye, EyeOff } from 'lucide';
 import {
   fetchAuthConfig,
   fetchAuthMe,
@@ -7,7 +8,7 @@ import {
   registerAccount,
   saveUserProfile,
 } from './api.js';
-import { el } from './dom.js';
+import { createLucideSvg, el } from './dom.js';
 
 let gsiLoadedPromise = null;
 
@@ -20,7 +21,7 @@ function ensureGoogleScriptLoaded() {
     script.async = true;
     script.defer = true;
     script.onload = () => resolve();
-    script.onerror = () => reject(new Error('Gagal memuat Google Identity Services.'));
+    script.onerror = () => reject(new Error('Gagal memuat Google Sign-In.'));
     document.head.appendChild(script);
   });
   return gsiLoadedPromise;
@@ -38,6 +39,7 @@ export function initAuthController({ onAuthChange, onTrackAccount }) {
     mode: 'guest',
     user: null,
     activeTab: 'login',
+    showPassword: false,
     errorMsg: '',
     infoMsg: '',
   };
@@ -47,189 +49,191 @@ export function initAuthController({ onAuthChange, onTrackAccount }) {
     const subEl = document.getElementById('auth-pill-sub');
     if (labelEl) {
       labelEl.textContent = authState.authenticated
-        ? authState.user?.name || authState.user?.email || 'Akun aktif'
-        : 'Mode Tamu · Masuk';
+        ? authState.user?.name || authState.user?.email || 'Akun Aktif'
+        : 'Tamu · Masuk';
     }
     if (subEl) {
-      subEl.textContent = authState.authenticated
-        ? authState.mode === 'google'
-          ? 'Google OAuth'
-          : 'Akun Email'
-        : 'Masuk Gmail / Daftar';
+      subEl.textContent = authState.authenticated ? 'Akun Aktif · Keluar' : 'Masuk Google atau Email';
     }
+  }
+
+  async function switchToGuestMode() {
+    await logoutAccount().catch(() => {});
+    authState.authenticated = false;
+    authState.mode = 'guest';
+    authState.user = null;
+    authState.infoMsg = '';
+    authState.errorMsg = '';
+    updateAccountTriggers();
+    if (typeof onAuthChange === 'function') onAuthChange(authState);
+    dialog?.close();
   }
 
   async function renderDialogBody() {
     if (!bodyEl) return;
     bodyEl.replaceChildren();
 
+    // Authenticated view: crisp clean profile summary + Logout to Guest Mode button
     if (authState.authenticated && authState.user) {
-      const logoutBtn = el(
-        'button',
-        {
-          type: 'button',
-          className: 'btn btn-secondary',
-          onclick: async () => {
-            await logoutAccount().catch(() => {});
-            authState.authenticated = false;
-            authState.mode = 'guest';
-            authState.user = null;
-            authState.infoMsg = 'Anda kini menggunakan Mode Tamu.';
-            updateAccountTriggers();
-            if (typeof onAuthChange === 'function') onAuthChange(authState);
-            renderDialogBody();
-          },
-        },
-        'Keluar (Beralih ke Mode Tamu)'
+      const initial = String(authState.user.name || authState.user.email || 'U')
+        .trim()
+        .charAt(0)
+        .toUpperCase();
+
+      const headerBlock = el(
+        'div',
+        { className: 'auth-header' },
+        el('h2', { className: 'auth-title' }, 'Akun GEMA-SIAGA Anda'),
+        el('p', { className: 'auth-subtitle' }, 'Checklist Tas Siaga tersinkron aman ke akun ini.')
       );
 
-      bodyEl.appendChild(
+      const profileCard = el(
+        'div',
+        { className: 'auth-card' },
         el(
           'div',
-          { className: 'stack-list' },
+          { className: 'auth-profile-head' },
+          el('div', { className: 'auth-avatar' }, initial),
           el(
             'div',
-            { className: 'result-block' },
+            { className: 'auth-profile-meta' },
+            el('strong', {}, authState.user.name || 'Pengguna GEMA-SIAGA'),
+            el('span', {}, authState.user.email),
             el(
-              'div',
-              { className: 'list-card-head' },
-              el('strong', {}, authState.user.name),
-              el('span', { className: 'mono-badge badge-safe' }, authState.mode === 'google' ? 'Google OAuth' : 'Akun Email')
-            ),
-            el('div', { className: 'meta-mono' }, authState.user.email),
-            el(
-              'p',
-              { className: 'section-mini-note' },
-              `Lokasi tersimpan tersinkron ke server: ${(authState.user.savedLocations || []).length} titik.`
+              'span',
+              { className: 'mono-badge badge-safe' },
+              authState.mode === 'google' ? 'Terhubung Google' : 'Akun Email'
             )
-          ),
-          el('div', { className: 'btn-row' }, logoutBtn)
+          )
+        ),
+        el(
+          'button',
+          {
+            type: 'button',
+            className: 'btn btn-secondary auth-logout-btn',
+            id: 'btn-logout-guest',
+            onclick: switchToGuestMode,
+          },
+          'Keluar (Kembali ke Mode Tamu)'
+        ),
+        el(
+          'button',
+          {
+            type: 'button',
+            className: 'auth-link-btn auth-center-link',
+            onclick: () => dialog?.close(),
+          },
+          'Tutup jendela'
         )
       );
+
+      bodyEl.append(headerBlock, profileCard);
       return;
     }
 
-    // Tabs: Login / Register
-    const tabBar = el(
+    const isRegister = authState.activeTab === 'register';
+
+    // Centered MyEBSCO-inspired title & toggle line
+    const headerBlock = el(
       'div',
-      { className: 'auth-tabs', role: 'tablist' },
+      { className: 'auth-header' },
+      el('h2', { className: 'auth-title', id: 'auth-dialog-title' }, isRegister ? 'Buat Akun GEMA-SIAGA' : 'Masuk ke GEMA-SIAGA'),
       el(
-        'button',
-        {
-          type: 'button',
-          className: `tab-btn${authState.activeTab === 'login' ? ' is-active' : ''}`,
-          onclick: () => {
-            authState.activeTab = 'login';
-            authState.errorMsg = '';
-            renderDialogBody();
+        'p',
+        { className: 'auth-subtitle' },
+        isRegister ? 'Sudah punya akun? ' : 'Belum punya akun? ',
+        el(
+          'button',
+          {
+            type: 'button',
+            className: 'auth-link-btn',
+            id: 'btn-auth-switch-mode',
+            onclick: () => {
+              authState.activeTab = isRegister ? 'login' : 'register';
+              authState.errorMsg = '';
+              authState.infoMsg = '';
+              renderDialogBody();
+            },
           },
-        },
-        'Masuk Email / Gmail'
-      ),
-      el(
-        'button',
-        {
-          type: 'button',
-          className: `tab-btn${authState.activeTab === 'register' ? ' is-active' : ''}`,
-          onclick: () => {
-            authState.activeTab = 'register';
-            authState.errorMsg = '';
-            renderDialogBody();
-          },
-        },
-        'Buat Akun Baru'
+          isRegister ? 'Masuk di sini' : 'Buat akun baru'
+        )
       )
     );
 
-    // Section 1: Google OAuth 2.0 (Real GSI or setup guide)
-    const googleSlot = el('div', { className: 'google-btn-wrap', id: 'google-gsi-container' });
-    const googleBox = el(
-      'div',
-      { className: 'result-block' },
-      el(
-        'div',
-        { className: 'list-card-head' },
-        el('strong', {}, 'Masuk Cepat dengan Akun Google (OAuth 2.0)'),
-        el(
-          'span',
-          { className: `mono-badge ${authState.config.googleEnabled ? 'badge-safe' : 'badge-warn'}` },
-          authState.config.googleEnabled ? 'OAuth Aktif' : 'Menunggu Client ID'
-        )
-      ),
-      authState.config.googleEnabled
-        ? el(
-            'div',
-            { className: 'stack-list' },
-            el('p', { className: 'section-mini-note' }, 'Gunakan akun Gmail Anda untuk menyinkronkan lokasi pemantauan dan tas siaga secara aman.'),
-            googleSlot
-          )
-        : el(
-            'div',
-            { className: 'stack-list' },
-            el(
-              'p',
-              { className: 'section-mini-note' },
-              'Verifikasi token Google OIDC (JWKS RS256) sudah aktif di server. Agar tombol popup Gmail muncul, admin cukup memasang variabel GOOGLE_CLIENT_ID.'
-            ),
-            el(
-              'details',
-              { className: 'google-guide-box' },
-              el('summary', {}, 'Lihat panduan 3 menit mengaktifkan Login Google Gmail'),
-              el(
-                'ol',
-                { className: 'step-list' },
-                el('li', {}, 'Buka Google Cloud Console > APIs & Services > Credentials > Create OAuth Client ID (Web application).'),
-                el('li', {}, 'Isi Authorized JavaScript Origins dengan URL aplikasi Anda (mis. http://localhost:3000 dan https://gema-siaga.panjiaji90.workers.dev).'),
-                el('li', {}, 'Salin Client ID ke GOOGLE_CLIENT_ID pada .env atau Cloudflare Workers env, lalu deploy ulang.')
-              )
-            )
-          )
-    );
-
-    // Section 2: Email/Password form
     const nameInput = el('input', {
       type: 'text',
       id: 'auth-name',
-      placeholder: 'Nama lengkap (min 2 karakter)',
+      className: 'auth-input',
+      placeholder: 'Contoh: Budi Santoso',
       maxlength: '60',
-      required: authState.activeTab === 'register',
+      required: isRegister,
     });
+
     const emailInput = el('input', {
       type: 'email',
       id: 'auth-email',
+      className: 'auth-input',
       placeholder: 'nama@gmail.com',
       maxlength: '120',
       required: true,
     });
+
     const passInput = el('input', {
-      type: 'password',
+      type: authState.showPassword ? 'text' : 'password',
       id: 'auth-password',
+      className: 'auth-input auth-input-password',
       placeholder: 'Minimal 8 karakter',
       minlength: '8',
       maxlength: '128',
       required: true,
     });
 
+    const eyeBtn = el(
+      'button',
+      {
+        type: 'button',
+        className: 'password-toggle-btn',
+        id: 'btn-toggle-password',
+        'aria-label': authState.showPassword ? 'Sembunyikan kata sandi' : 'Lihat kata sandi',
+        onclick: () => {
+          authState.showPassword = !authState.showPassword;
+          passInput.type = authState.showPassword ? 'text' : 'password';
+          eyeBtn.replaceChildren(createLucideSvg(authState.showPassword ? EyeOff : Eye, 18));
+        },
+      },
+      createLucideSvg(authState.showPassword ? EyeOff : Eye, 18)
+    );
+
+    const googleSlot = el('div', { className: 'auth-google-slot', id: 'google-gsi-container' });
+    if (!authState.config.googleEnabled || !authState.config.googleClientId) {
+      googleSlot.appendChild(
+        el(
+          'div',
+          { className: 'auth-google-fallback-note' },
+          'Login Google menunggu konfigurasi Client ID.'
+        )
+      );
+    }
+
     const authForm = el(
       'form',
       {
-        className: 'stack-list',
+        className: 'auth-form',
         onsubmit: async (e) => {
           e.preventDefault();
           authState.errorMsg = '';
           authState.infoMsg = '';
           try {
-            const payload =
-              authState.activeTab === 'register'
-                ? await registerAccount({
-                    name: nameInput.value.trim(),
-                    email: emailInput.value.trim(),
-                    password: passInput.value,
-                  })
-                : await loginAccount({
-                    email: emailInput.value.trim(),
-                    password: passInput.value,
-                  });
+            const payload = isRegister
+              ? await registerAccount({
+                  name: nameInput.value.trim(),
+                  email: emailInput.value.trim(),
+                  password: passInput.value,
+                })
+              : await loginAccount({
+                  email: emailInput.value.trim(),
+                  password: passInput.value,
+                });
             authState.authenticated = true;
             authState.mode = payload.mode || 'email';
             authState.user = payload.user;
@@ -243,50 +247,52 @@ export function initAuthController({ onAuthChange, onTrackAccount }) {
           }
         },
       },
-      authState.activeTab === 'register'
-        ? el('div', { className: 'form-field' }, el('label', { for: 'auth-name' }, 'Nama tampilan'), nameInput)
+      isRegister
+        ? el('div', { className: 'auth-field' }, el('label', { for: 'auth-name' }, 'Nama lengkap'), nameInput)
         : null,
-      el('div', { className: 'form-field' }, el('label', { for: 'auth-email' }, 'Alamat email'), emailInput),
-      el('div', { className: 'form-field' }, el('label', { for: 'auth-password' }, 'Kata sandi'), passInput),
+      el('div', { className: 'auth-field' }, el('label', { for: 'auth-email' }, 'Alamat email'), emailInput),
+      el(
+        'div',
+        { className: 'auth-field' },
+        el('label', { for: 'auth-password' }, 'Kata sandi'),
+        el('div', { className: 'password-input-wrap' }, passInput, eyeBtn)
+      ),
+      el(
+        'div',
+        { className: 'auth-guest-row' },
+        el(
+          'button',
+          {
+            type: 'button',
+            className: 'auth-link-btn',
+            id: 'btn-continue-guest',
+            onclick: () => {
+              authState.mode = 'guest';
+              updateAccountTriggers();
+              dialog.close();
+            },
+          },
+          'Lanjut sebagai Tamu (Tanpa Login)'
+        )
+      ),
       el(
         'button',
-        { type: 'submit', className: 'btn btn-primary', id: 'btn-auth-submit' },
-        authState.activeTab === 'register' ? 'Buat Akun Sekarang' : 'Masuk dengan Email'
+        { type: 'submit', className: 'auth-submit-btn', id: 'btn-auth-submit' },
+        isRegister ? 'Buat akun' : 'Masuk'
       )
     );
 
-    // Section 3: Sign as Guest button
-    const guestBtn = el(
-      'button',
-      {
-        type: 'button',
-        className: 'btn btn-secondary',
-        id: 'btn-continue-guest',
-        onclick: () => {
-          authState.mode = 'guest';
-          if (typeof onTrackAccount === 'function') onTrackAccount();
-          updateAccountTriggers();
-          dialog.close();
-        },
-      },
-      'Lanjut sebagai Tamu (Tanpa Login)'
+    const card = el(
+      'div',
+      { className: 'auth-card' },
+      authState.errorMsg ? el('div', { className: 'attribution-box badge-danger' }, authState.errorMsg) : null,
+      authState.infoMsg ? el('div', { className: 'attribution-box badge-safe' }, authState.infoMsg) : null,
+      authForm,
+      el('div', { className: 'auth-divider' }, el('span', {}, 'atau')),
+      googleSlot
     );
 
-    bodyEl.append(
-      ...[
-        authState.errorMsg ? el('div', { className: 'attribution-box badge-danger' }, authState.errorMsg) : null,
-        authState.infoMsg ? el('div', { className: 'attribution-box badge-safe' }, authState.infoMsg) : null,
-        googleBox,
-        tabBar,
-        authForm,
-        el(
-          'div',
-          { className: 'guest-footer' },
-          el('p', { className: 'section-mini-note' }, 'Akses darurat kebencanaan tetap terbuka 100% bagi pengguna tamu.'),
-          guestBtn
-        ),
-      ].filter(Boolean)
-    );
+    bodyEl.append(headerBlock, card);
 
     if (authState.config.googleEnabled && authState.config.googleClientId) {
       ensureGoogleScriptLoaded()
@@ -316,11 +322,11 @@ export function initAuthController({ onAuthChange, onTrackAccount }) {
             size: 'large',
             text: 'signin_with',
             locale: 'id',
-            width: 300,
+            width: 320,
           });
         })
         .catch(() => {
-          googleSlot.textContent = 'Skrip Google Sign-In terblokir jaringan; gunakan login email atau Mode Tamu.';
+          googleSlot.textContent = 'Google Sign-In sedang tidak terjangkau; silakan masuk dengan email atau Mode Tamu.';
         });
     }
   }
@@ -358,9 +364,9 @@ export function initAuthController({ onAuthChange, onTrackAccount }) {
       renderDialogBody();
       dialog?.showModal();
     },
-    async syncProfile({ savedLocations, checklist }) {
+    async syncProfile({ checklist }) {
       if (!authState.authenticated) return null;
-      const res = await saveUserProfile({ savedLocations, checklist });
+      const res = await saveUserProfile({ checklist });
       if (res?.user) {
         authState.user = res.user;
       }

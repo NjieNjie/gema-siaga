@@ -6,32 +6,32 @@ const TOUR_SEEN_SESSION_KEY = 'gema_tour_seen_v2';
 
 const TOUR_STEPS = [
   {
-    title: 'Tampilkan Peta Bahaya Resmi',
-    summary: 'Aktifkan peta daerah rawan gempa, tsunami, gunung api, dan longsor resmi PVMBG.',
+    title: 'Menu Cepat Portal GEMA-SIAGA',
+    summary: 'Akses peta dampak, cek titik evakuasi, info gunung api, asisten AI, atau panduan selamat langsung dari beranda.',
+    view: 'dashboard',
+    tab: null,
+    selector: '#portal-launcher-grid',
+  },
+  {
+    title: 'Tampilkan Lapisan Peta Rawan',
+    summary: 'Nyalakan peta zona rawan gempa, tsunami, gunung api, dan longsor dengan ikon sederhana.',
     view: 'map',
     tab: 'official',
     selector: '#btn-toggle-layers',
   },
   {
-    title: 'Perluas Peta ke Mode Bioskop / Penuh',
-    summary: 'Pilih tampilan Bioskop atau Layar Penuh agar membaca jalur evakuasi dan sebaran gempa lebih leluasa.',
+    title: 'Ubah Ukuran Peta (Bioskop / Penuh)',
+    summary: 'Perluas peta menjadi tampilan Bioskop atau Layar Penuh agar rute evakuasi terlihat lebih jelas.',
     view: 'map',
     tab: 'official',
     selector: '.map-mode-group',
   },
   {
-    title: 'Info Gempa & Cek Lokasi Anda',
-    summary: 'Lihat penjelasan gempa terbaru, latihan sejarah, atau cek titik lokasi Anda untuk rute jalan kaki ke tempat aman.',
-    view: 'map',
-    tab: 'location',
-    selector: '.tab-bar',
-  },
-  {
-    title: 'Info Gunung Api & Longsor Terkini',
-    summary: 'Pantau status gunung berapi Indonesia, laporan letusan terbaru, dan informasi gerakan tanah resmi PVMBG.',
+    title: 'Tanya Asisten Bencana Kapan Saja',
+    summary: 'Klik Tanya Asisten di sudut kanan bawah untuk bertanya info gempa terbaru atau langkah aman evakuasi.',
     view: 'map',
     tab: null,
-    selector: '[data-view="multihazard"]',
+    selector: '#btn-chat-fab',
   },
 ];
 

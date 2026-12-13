@@ -39,6 +39,7 @@ const workerConfig = {
   env: {
     ASSETS: { type: 'assets' },
     MAGMA_KV: { type: 'kv', id: kvNamespaceId },
+    AI: { type: 'ai' },
     DATA_MODE: { type: 'text', value: 'auto' },
     OSRM_BASE_URL: { type: 'text', value: 'https://router.project-osrm.org' },
     GOOGLE_CLIENT_ID: { type: 'text', value: googleClientId },

@@ -44,21 +44,21 @@ Sesuai **Ketentuan Teknis dan Keamanan Bagian 8**, aplikasi ini **tidak** melaku
 
 ## 3. Penjelasan Fitur & Alur Kerja Pengguna
 
-1. **Peta Gempa & Zona Rawan Indonesia (Mode Default, Bioskop & Layar Penuh):**
-   - Memuat data gempa resmi (`/api/v2/earthquake-tsunami`) dan menampilkannya pada peta Leaflet dengan peta dasar terbuka OpenStreetMap.
-   - Dilengkapi switcher mode tampilan **Default**, **Bioskop** (peta lebar penuh sebaris), dan **Layar Penuh** (beserta tombol keluar `Escape`), serta bahasa Indonesia ramah masyarakat awam (`Aman`, `Waspada Tsunami`, `Data Resmi Aktif`).
-   - Pengguna dapat mengaktifkan **7 lapisan peta resmi WMS PVMBG** (`Zona Rawan Gempa Bumi`, `Zona Rawan Tsunami`, `Peta Potensi Tsunami`, `Zona Rawan Gunung Api`, `Batas Aman Gunung Api`, `Zona Rawan Tanah Longsor`, dan `Prakiraan Gerakan Tanah Bulanan`) lengkap dengan `GetLegendGraphic` via tombol **Lapisan Peta**.
-   - Menampilkan grafik kekuatan guncangan menurut jarak dengan label ramah awam (*Lemah*, *Ringan*, *Kuat*, *Parah*) tanpa persamaan matematika rumit, lingkar perkiraan guncangan pada peta, serta tabel perkiraan dampak untuk 3 jenis bangunan umum Indonesia.
-2. **Riwayat Gempa & Latihan Simulasi Historis (`Riwayat & Latihan`):**
-   - Pengguna dapat mencari gempa bumi terbaru berdasarkan kota/wilayah maupun rentang tanggal (`start_date` – `end_date`), serta memilih 3 latihan sejarah (Mentawai–Padang, Selatan Jawa–Pangandaran, Teluk Palu) dengan penafian jelas bukan ramalan masa depan.
-3. **Cek Lokasi Resmi & Jalur Evakuasi Aman (`Cek Lokasi Anda`):**
-   - Pengguna menekan **Pakai Lokasi Saya (GPS)**, memilih contoh wilayah pesisir, memasukkan koordinat, atau menekan **Cek Titik di Peta**.
-   - Server memvalidasi koordinat Indonesia (`lat -11.5..6.5`, `lng 94.5..141.5`), memanggil `/api/public/geohazard/my-location`, menghitung perkiraan getaran lokal, dan mencari rute pejalan kaki menuju Tempat Evakuasi Sementara (TES) dengan elevasi >= 20 mdpl.
-4. **Info Multi-Bencana PVMBG (`Info Multi-Bencana`):**
-   - Menampilkan kartu ringkasan jumlah gunung api per level (Awas/Siaga/Waspada/Normal), daftar gunung api beserta tanggal berlaku status, laporan letusan terkini (VEN), VONA terkini, tanggapan gerakan tanah yang dapat difilter per provinsi, siaran pers PVMBG, dan umpan CAP Atom.
-5. **Panduan Selamat, Tur Spotlight & Akun Opsional (`Panduan Selamat`):**
-   - Menyajikan protokol tsunami 20-20-20, checklist Tas Siaga Bencana, panggilan cepat darurat (`112`, `115`, `117`), dan panduan **Tur Spotlight SVG 4 Langkah** untuk pengguna login (dapat dilewati atau dinonaktifkan kapan saja; otomatis dilewati pada **Mode Tamu**).
-   - Mendukung 3 mode akun opsional (**Google OAuth 2.0 OIDC** via JWKS RS256, **Email/Kata Sandi** PBKDF2-SHA256, atau **Mode Tamu** langsung) untuk menyinkronkan lokasi tersimpan & tas siaga.
+1. **Beranda Dashboard Portal (`Dashboard`, terinspirasi myITS Portal):**
+   - Menyajikan ringkasan cepat gempa terkini, status tsunami, jumlah gunung api Siaga/Awas, progres Tas Siaga, serta 6 kartu layanan interaktif dan pintasan wilayah pesisir agar masyarakat awam langsung menemukan fitur yang dibutuhkan.
+2. **Peta Heatmap Guncangan & Lapisan Peta Berikon (`Peta & Dampak`, Default / Bioskop / Layar Penuh):**
+   - Memuat data gempa resmi (`/api/v2/earthquake-tsunami`) dengan heatmap intensitas getaran radial (*Area Guncangan Kuat/Sedang/Ringan/Lemah*), mode tampilan **Default**, **Bioskop**, dan **Layar Penuh**, grafik kekuatan getaran (*Lemah* hingga *Parah*), serta tabel perkiraan dampak untuk 3 jenis bangunan umum.
+   - Tombol **Lapisan Peta** menampilkan 7 lapisan resmi PVMBG melalui kartu berikon ramah awam (**Rawan Gempa**, **Rawan Tsunami**, **Potensi Tsunami**, **Rawan Gunung Api**, **Batas Aman Gunung**, **Rawan Longsor**, dan **Info Longsor Bulan Ini**).
+3. **Cek Lokasi Resmi, Deteksi Laut & Jalur Jalan Kaki + Google Maps (`Cek Lokasi Anda`):**
+   - Memvalidasi koordinat Indonesia, mendeteksi titik perairan/laut (tidak menggambar garis evakuasi palsu di atas laut), menampilkan hingga 3 titik tempat aman terdekat di sekitar pengguna, menggambar jalur jalan kaki pada jalan nyata, dan menyediakan tombol **Buka Rute di Google Maps**.
+4. **Asisten Chat Bencana Interaktif (`Tanya Asisten`, terinspirasi PMI Careers & `free-llm-api-resources`):**
+   - Endpoint `POST /api/chat` terhubung dengan **Cloudflare Workers AI** (`env.AI`), kompatibel dengan API LLM gratis (Groq/OpenRouter), serta dilengkapi responder berbasis data MAGMA Indonesia PVMBG sehingga tetap akurat dan selalu menolak meramal gempa masa depan.
+5. **Info Multi-Bencana & Pop-up Panduan Selamat:**
+   - **Info Multi-Bencana** menampilkan status gunung api Level I–IV, letusan terbaru, info abu penerbangan, laporan gerakan tanah per provinsi, dan pengumuman PVMBG dengan istilah yang mudah dipahami masyarakat.
+   - **Panduan Selamat** tampil dalam pop-up modal berisi langkah gempa, aturan tsunami 20-20-20, checklist Tas Siaga Bencana, dan nomor darurat (`112`, `115`, `117`).
+6. **Autentikasi Bersih (Gaya MyEBSCO) & Pengaturan Streaming Data (`Pengaturan & Info Data`):**
+   - Mendukung **Google OAuth 2.0 OIDC**, **Email/Kata Sandi** (dengan tombol tampilkan sandi), **Mode Tamu** tanpa login, dan tombol **Keluar (Kembali ke Mode Tamu)**.
+   - Status aliran data streaming (*Data Resmi Aktif*, waktu pembaruan terakhir, serta tombol sinkronisasi manual opsional) ditempatkan di **Pengaturan & Info Data** agar bilah atas tetap bersih.
 
 ---
 

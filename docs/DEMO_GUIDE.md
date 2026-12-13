@@ -6,24 +6,21 @@ Dokumen ini merupakan panduan demonstrasi interaktif dan naskah video singkat se
 
 ## Alur Demonstrasi 6 Langkah (Total ~2 Menit)
 
-1. **[0:00–0:20] Pembukaan, Mode Tampilan Peta & Atribusi Resmi (`Peta & Dampak`)**
-   - Tunjukkan layar utama GEMA-SIAGA: peta interaktif Indonesia, episenter gempa terpilih, status ramah masyarakat (`Aman` / `Waspada Tsunami`), sumber resmi **MAGMA Indonesia, PVMBG**, waktu pembaruan, dan penafian *"Aplikasi ini bukan kanal peringatan resmi PVMBG"*.
-   - Sorot bilah status di kanan atas (`Data Resmi Aktif`, `Data Tersimpan (Cache)`, atau `Mode Latihan / Cadangan`) serta coba pengalih tampilan peta **Default → Bioskop → Layar Penuh**.
+1. **[0:00–0:20] Beranda Portal GEMA-SIAGA (`Dashboard`)**
+   - Tunjukkan laman utama bergaya portal cepat (*terinspirasi myITS Portal*): 4 indikator terkini (Gempa Terbaru, Status Tsunami `Aman` / `Waspada`, Gunung Api Siaga/Awas, Kesiapan Tas Siaga), 6 kartu peluncur layanan, serta atribusi wajib **MAGMA Indonesia, PVMBG** dan *"Aplikasi ini bukan kanal peringatan resmi PVMBG"*.
 
-2. **[0:20–0:45] Analisis Guncangan & Dampak Bangunan (`Info Gempa` & `Riwayat & Latihan`)**
-   - Pilih kejadian gempa terbaru atau buka tab **Riwayat & Latihan** dan pilih **Latihan simulasi kejadian terdahulu** (mis. Mentawai–Padang).
-   - Tunjukkan lingkar perkiraan guncangan pada peta, grafik kekuatan getaran menurut jarak (dengan label sehari-hari *Lemah* hingga *Parah* tanpa rumus teknis), dan tabel perkiraan dampak jenis bangunan Indonesia.
+2. **[0:20–0:45] Peta Heatmap Guncangan & Mode Tampilan (`Peta & Dampak`)**
+   - Buka **Peta & Dampak**, tunjukkan mode **Default → Bioskop → Layar Penuh** (`Escape`), area heatmap getaran radial yang ramah masyarakat awam, grafik kekuatan getaran (*Lemah* hingga *Parah*), serta tabel perkiraan dampak jenis bangunan tanpa istilah teknis.
 
-3. **[0:45–1:10] Cek Zona Resmi (`my-location`) & Jalur Evakuasi Aman Terdekat (`Cek Lokasi Anda`)**
-   - Buka tab **Cek Lokasi Anda**, klik contoh cepat **Pantai Padang** (atau tekan **Cek Titik di Peta**).
-   - Tunjukkan hasil status resmi PVMBG (Tsunami, Gempa, Risiko Longsor, Gunung Api), perkiraan getaran lokal, serta rute jalan kaki menuju **TES Shelter Darussalam / Jl. Khatib Sulaiman** lengkap dengan waktu tempuh dewasa vs lansia/anak dan evaluasi standar **20-20-20**.
+3. **[0:45–1:10] Cek Lokasi, Lapisan Peta Berikon & Google Maps (`Cek Lokasi Anda`)**
+   - Klik **Lapisan Peta** untuk memperlihatkan pilihan berikon warna bersih (**Rawan Gempa**, **Rawan Tsunami**, **Rawan Longsor**, dll.) lalu aktifkan **Rawan Tsunami**.
+   - Buka tab **Cek Lokasi Anda** dan klik **Pantai Padang**: tunjukkan jalur rute jalan kaki nyata menuju **Shelter Darussalam**, tombol **Buka Rute di Google Maps**, serta uji klik titik di laut untuk melihat deteksi otomatis perairan tanpa garis putus-putus palsu.
 
-4. **[1:10–1:30] Lapisan Peta Resmi PVMBG (`Lapisan Peta`)**
-   - Klik tombol **Lapisan Peta** di atas peta dan aktifkan `Zona Rawan Tsunami` atau `Zona Rawan Tanah Longsor` untuk menampilkan overlay geospasial PVMBG beserta legendanya.
+4. **[1:10–1:30] Asisten Chat Bencana Interaktif (`Tanya Asisten`)**
+   - Klik tombol mengambang **Tanya Asisten** di kanan bawah dan pilih salah satu pertanyaan cepat (mis. *"Gempa terbaru hari ini?"* atau *"Prediksi kapan gempa berikutnya?"*) untuk membuktikan jawaban ramah awam berbasis data MAGMA Indonesia (Cloudflare Workers AI / LLM gratis) yang tetap menolak meramal gempa.
 
-5. **[1:30–1:45] Info Multi-Bencana & Panduan Selamat**
-   - Pindah ke halaman **Info Multi-Bencana** untuk menunjukkan status Level I–IV gunung api Indonesia, laporan VEN/VONA, dan tanggapan gerakan tanah per provinsi.
-   - Pindah singkat ke **Panduan Selamat** untuk memperlihatkan protokol 20-20-20, checklist Tas Siaga Bencana, dan tombol darurat `112` / `115` / `117`.
+5. **[1:30–1:45] Pop-up Panduan Selamat & Info Multi-Bencana**
+   - Klik **Panduan Selamat** di menu samping untuk membuka jendela pop-up keselamatan gempa, aturan 20-20-20, checklist Tas Siaga Bencana, dan nomor darurat `112` / `115` / `117`. Buka singkat **Info Multi-Bencana**.
 
-6. **[1:45–2:00] Akun Opsional, Tur Spotlight & Info Data (`Info Data & Keamanan`)**
-   - Tunjukkan login **Google OIDC / Email** atau **Mode Tamu** tanpa login agar tidak menghambat kondisi darurat, serta buka **Info Data & Keamanan** untuk membuktikan perlindungan kredensial dan 28 uji otomatis (termasuk uji keamanan OWASP lokal).
+6. **[1:45–2:00] Akun MyEBSCO-Style & Pengaturan Streaming (`Pengaturan & Info Data`)**
+   - Klik tombol akun di kanan atas untuk melihat modal login terpusat (Email + ikon lihat sandi, Google Sign-In, Mode Tamu, dan tombol Logout ke Tamu). Buka **Pengaturan & Info Data** untuk melihat status aliran data streaming otomatis PVMBG dan ringkasan keamanan.
