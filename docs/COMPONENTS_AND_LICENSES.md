@@ -38,10 +38,13 @@ Seluruh dependensi runtime menggunakan lisensi *open source* permisif (MIT, BSD-
 | **OSRM Public Routing Engine** | Project OSRM (`router.project-osrm.org`) | BSD-2-Clause | Menghitung jalur jalan kaki evakuasi tsunami berbasis data OSM; dilengkapi fallback koridor geodetik lokal apabila offline |
 | **Referensi Formula Atenuasi** | Fukushima & Tanaka (1990); Wald dkk. (1999) | Publikasi Ilmiah Terbuka | Digunakan khusus untuk estimasi pendamping guncangan lokal (PGA/MMI) |
 
+### Catatan Kepatuhan Runtime Terbuka (Ketentuan Teknis Bagian 10.5)
+Untuk demonstrasi daring HTTPS publik di internet bagi dewan juri, aplikasi ini menyediakan adaptor **Cloudflare Workers + Workers KV** (`worker/index.js`, `worker/magmaKvGateway.js`) yang memanggil modul logika terbuka yang sama dengan server Node.js. Sebagai **alternatif *open source* yang siap dijalankan dan dipelihara penuh oleh PVMBG**, proyek ini menyertakan runtime mandiri 100% *open source* berbasis **Node.js + Express + file-cache lokal** (`server/`) lengkap dengan `Dockerfile` tanpa ketergantungan layanan cloud *proprietary* apa pun.
+
 ---
 
 ## 4. Keterbukaan Penggunaan Asisten Kecerdasan Artifisial (Bagian 9.2)
 
 - **Alat bantu AI yang digunakan:** Google Antigravity (asisten pengembang berbasis AI).
-- **Kegunaan:** Membantu perancangan arsitektur *gateway* caching API MAGMA, penulisan kode backend/frontend, implementasi standar UI *modern-web-guidance* dan *unslop*, penulisan 21 kasus uji otomatis, serta penyusunan dokumentasi teknis.
+- **Kegunaan:** Membantu perancangan arsitektur *gateway* caching API MAGMA, adaptor Workers KV, penulisan kode backend/frontend, implementasi standar UI *modern-web-guidance* dan *unslop*, penulisan 23 kasus uji otomatis, serta penyusunan dokumentasi teknis.
 - **Pertanggungjawaban:** Seluruh kode sumber, keamanan, kepatuhan lisensi, dan verifikasi hasil akhir diperiksa dan menjadi tanggung jawab penuh tim **last game**.

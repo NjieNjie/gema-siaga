@@ -1,4 +1,4 @@
-import { MODEL_DISCLAIMER } from './config.js';
+import { MODEL_DISCLAIMER } from './constants.js';
 
 const EARTH_RADIUS_KM = 6371;
 const CURVE_DISTANCES_KM = [0, 10, 20, 35, 50, 75, 100, 130, 165, 200, 250, 300, 350];

@@ -67,5 +67,7 @@ $ npm test
 ✔ Location assessment validates Indonesia bounds and computes evacuation route
 ✔ WMS proxy rejects GetCapabilities and unapproved layers with 403
 ✔ System status masks credentials and never exposes secret keys
-ℹ tests 21 | pass 21 | fail 0
+✔ Worker handler enforces CSP/security headers, KV token reuse, and 1-hour login cooldown
+✔ Worker handler blocks GetCapabilities and unapproved WMS layers with 403 and validates location bounds
+ℹ tests 23 | pass 23 | fail 0
 ```

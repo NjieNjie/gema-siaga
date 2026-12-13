@@ -1,4 +1,4 @@
-import { ALLOWED_WMS_STATIC_LAYERS } from './config.js';
+import { ALLOWED_WMS_STATIC_LAYERS } from './constants.js';
 
 const ALLOWED_HTML_TAGS = new Set([
   'p',

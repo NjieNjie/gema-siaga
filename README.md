@@ -68,7 +68,7 @@ Seluruh bahan wajib pengumpulan sesuai **Bagian 6 Peraturan MAGMA API Hackathon 
 - **Backend:** Node.js (`>= 20`), Express `5.3.0`, Compression `1.8.2`
 - **Frontend:** Vanilla ES Modules + Vite `6.4.6`, Leaflet `1.9.4`, Lucide `0.511.0`, IBM Plex Sans & IBM Plex Mono (`@fontsource`)
 - **Peta & Routing Terbuka:** OpenStreetMap basemaps (ODbL), OSRM pedestrian routing (BSD-2-Clause)
-- **Pengujian:** Node.js built-in test runner (`node:test`) — 21 pengujian unit, keamanan, dan integrasi API
+- **Pengujian:** Node.js built-in test runner (`node:test`) — 23 pengujian unit, keamanan, Worker KV, dan integrasi API
 
 ---
 
@@ -103,8 +103,11 @@ Buka browser di `http://localhost:3000/`.
 
 ### Perintah Uji & Audit
 ```bash
-# Menjalankan 21 uji otomatis (unit, atenuasi, proteksi gateway, keamanan API)
+# Menjalankan 23 uji otomatis (unit, atenuasi, proteksi gateway, Worker KV, keamanan API)
 npm test
+
+# Membangun bundle Cloudflare Worker
+npm run build:worker
 
 # Memeriksa kerentanan dependensi
 npm audit
@@ -114,7 +117,7 @@ npm audit
 
 ## 6. Deployment Daring (HTTPS Publik)
 
-Proyek ini telah dilengkapi [`Dockerfile`](Dockerfile) dan [`render.yaml`](render.yaml) untuk deployment cepat di Render, Railway, VPS, atau melalui Cloudflare Tunnel. Pastikan mengisi environment variable `MAGMA_APP_ID`, `MAGMA_SECRET_KEY`, dan opsional `MAGMA_ACCESS_TOKEN` di dashboard penyedia cloud (jangan pernah menuliskan kredensial ke repositori Git).
+Proyek ini mendukung deployment ke **Cloudflare Workers + KV** ([`worker/`](worker/)) maupun kontainer/server mandiri via [`Dockerfile`](Dockerfile) dan [`render.yaml`](render.yaml) (Render, Railway, atau VPS). Pastikan mengisi `MAGMA_APP_ID` dan `MAGMA_SECRET_KEY` sebagai *Environment Variable / Worker Secret* (jangan pernah menuliskan kredensial ke repositori Git).
 
 ---
 
