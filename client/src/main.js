@@ -41,6 +41,7 @@ import { initAuthController } from './authUi.js';
 import { initChatWidget } from './chatWidget.js';
 import { createLucideSvg, el, formatTimeDisplay, renderSanitizedHtml } from './dom.js';
 import { HazardMapController } from './mapController.js';
+import { createPosterCarousel } from './posterCarousel.js';
 import { initTourController } from './tour.js';
 import { createUxTracker } from './uxMetrics.js';
 
@@ -180,11 +181,10 @@ function updateTopbarStatus({ mode, stale, updatedAt, source, disclaimer, diagno
 }
 
 function renderDashboard() {
-  const heroEl = document.getElementById('dashboard-hero');
   const kpiEl = document.getElementById('dashboard-kpi-grid');
   const gridEl = document.getElementById('portal-launcher-grid');
   const quickEl = document.getElementById('dashboard-quick-row');
-  if (!heroEl || !kpiEl || !gridEl || !quickEl) return;
+  if (!kpiEl || !gridEl || !quickEl) return;
 
   const latestEq = state.earthquakes[0] || state.activeEvent;
   const volcanoLevels = state.multihazard?.volcanoStatusDate?.latest || [];
@@ -193,45 +193,66 @@ function renderDashboard() {
     .reduce((acc, g) => acc + Number(g.jumlah || 0), 0);
   const checkedBagCount = Object.values(state.checklist || {}).filter(Boolean).length;
 
-  heroEl.replaceChildren(
-    el(
-      'div',
-      { className: 'dashboard-hero-copy' },
-      el('span', { className: 'mono-badge badge-safe' }, 'Portal Siap Siaga Masyarakat · Data MAGMA PVMBG'),
-      el('h2', { className: 'dashboard-hero-title' }, 'Selamat datang di Portal GEMA-SIAGA'),
-      el(
-        'p',
-        { className: 'panel-subtitle' },
-        latestEq
-          ? `Pantauan gempa terbaru: ${latestEq.lokasi || latestEq.judul} (M ${Number(latestEq.magnitude).toFixed(1)}, status ${latestEq.berpotensi_tsunami ? 'Waspada Tsunami' : 'Aman'}).`
-          : 'Pantau informasi gempa, zona bahaya resmi PVMBG, rute evakuasi aman, dan panduan keselamatan dalam satu beranda.'
-      )
-    ),
-    el(
-      'div',
-      { className: 'dashboard-hero-actions' },
-      el(
-        'button',
-        {
-          type: 'button',
-          className: 'btn btn-primary',
-          onclick: () => switchView('map'),
-        },
-        createLucideSvg(MapIcon, 16),
-        el('span', {}, 'Buka Peta & Jalur Aman')
-      ),
-      el(
-        'button',
-        {
-          type: 'button',
-          className: 'btn btn-secondary',
-          onclick: () => openGuideDialog(),
-        },
-        createLucideSvg(ShieldAlert, 16),
-        el('span', {}, 'Panduan Selamat')
-      )
-    )
-  );
+  const latestNewsImg =
+    state.multihazard?.latestVen?.foto ||
+    state.multihazard?.pressReleases?.[0]?.thumbnail ||
+    '/posters/poster-multibencana.jpg';
+
+  posterCarousel?.updateSlides([
+    {
+      id: 'live-news',
+      imageUrl: latestNewsImg,
+      fallbackImage: '/posters/poster-multibencana.jpg',
+      badge: 'Berita & Pantauan Terkini',
+      title: latestEq
+        ? `Gempa M ${Number(latestEq.magnitude).toFixed(1)} · ${latestEq.lokasi || latestEq.kota_terdekat || latestEq.judul}`
+        : 'Pantauan Gempa & Gunung Api Resmi PVMBG',
+      subtitle: latestEq
+        ? `Status tsunami: ${latestEq.berpotensi_tsunami ? 'Waspada Tsunami — ikuti arahan resmi' : 'Aman (tidak berpotensi tsunami)'}${volcanoLevels.length ? ` · ${highVolcanoCount} gunung api Siaga/Awas.` : '.'}`
+        : 'Data geologi terkini langsung dari MAGMA Indonesia untuk keselamatan masyarakat.',
+      ctaLabel: 'Lihat Peta & Dampak',
+      onCta: () => switchView('map'),
+    },
+    {
+      id: 'edu-tsunami',
+      imageUrl: '/posters/poster-tsunami.jpg',
+      badge: 'Edukasi Keselamatan Pesisir',
+      title: 'Ingat Aturan Emas 20-20-20 Saat di Pantai',
+      subtitle: 'Jika gempa kuat terasa lebih dari 20 detik, segera jauhi pantai dalam 20 menit menuju tempat aman setinggi minimal 20 meter.',
+      ctaLabel: 'Cek Jalur Aman Saya',
+      onCta: () => {
+        switchView('map');
+        switchTab('location');
+      },
+    },
+    {
+      id: 'edu-gempa',
+      imageUrl: '/posters/poster-gempa.jpg',
+      badge: 'Panduan Cepat Gempa Bumi',
+      title: 'Merunduk, Berlindung, Bertahan',
+      subtitle: 'Lindungi kepala di bawah meja kokoh, jauhi kaca dan lift, lalu keluar lewat tangga menuju area terbuka saat getaran berhenti.',
+      ctaLabel: 'Buka Panduan Selamat',
+      onCta: () => openGuideDialog(),
+    },
+    {
+      id: 'edu-tas-siaga',
+      imageUrl: '/posters/poster-tas-siaga.jpg',
+      badge: 'Kesiapsiagaan Keluarga',
+      title: 'Siapkan Tas Siaga Bencana Sebelum Terlambat',
+      subtitle: 'Pastikan air minum, makanan tahan lama, P3K, senter, dokumen penting kedap air, dan power bank siap dibawa kapan saja.',
+      ctaLabel: 'Isi Checklist Tas Siaga',
+      onCta: () => openGuideDialog(),
+    },
+    {
+      id: 'edu-multihazard',
+      imageUrl: '/posters/poster-multibencana.jpg',
+      badge: 'Portal Info Multi-Bencana',
+      title: 'Ikuti Info Gunung Api & Tanah Longsor Indonesia',
+      subtitle: 'Baca laporan letusan, berita resmi PVMBG, atau tanya langsung Asisten AI GEMA-SIAGA dengan bahasa sederhana.',
+      ctaLabel: 'Buka Info Multi-Bencana',
+      onCta: () => switchView('multihazard'),
+    },
+  ]);
 
   kpiEl.replaceChildren(
     el(
@@ -1429,6 +1450,7 @@ const mapController = new HazardMapController(document.getElementById('hazard-ma
   },
 });
 applyTheme(state.theme);
+const posterCarousel = createPosterCarousel(document.getElementById('dashboard-poster-carousel'));
 renderChecklist();
 renderDashboard();
 updateTaskRibbon(uxTracker.getSnapshot());

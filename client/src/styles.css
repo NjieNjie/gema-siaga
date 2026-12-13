@@ -1941,31 +1941,215 @@ select {
   gap: 20px;
 }
 
-.dashboard-hero {
+/* Auto-Sliding Poster Carousel (myITS-Inspired Animation + ESDM Theme) */
+.poster-carousel-shell {
+  position: relative;
+  border-radius: 12px;
+  border: 1px solid var(--hairline-strong);
+  background-color: #111214;
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+
+.poster-carousel-viewport {
+  width: 100%;
+  overflow: hidden;
+  touch-action: pan-y;
+}
+
+.poster-carousel-track {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  border-left: 4px solid var(--accent);
+  transition: transform 620ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
 }
 
-.dashboard-hero-copy {
-  flex: 1 1 360px;
-  min-width: 0;
+.poster-slide {
+  position: relative;
+  flex: 0 0 100%;
+  min-width: 100%;
+  height: clamp(250px, 32vw, 340px);
+  overflow: hidden;
+  background-color: #111214;
 }
 
-.dashboard-hero-title {
-  margin: 8px 0 4px;
-  font-family: var(--font-serif);
-  font-size: clamp(1.2rem, 1.05rem + 0.6vw, 1.55rem);
-  font-weight: 700;
+.poster-slide-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
 }
 
-.dashboard-hero-actions {
+.poster-slide-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(17, 18, 20, 0.94) 0%,
+    rgba(17, 18, 20, 0.8) 45%,
+    rgba(17, 18, 20, 0.25) 78%,
+    rgba(17, 18, 20, 0.08) 100%
+  );
+  pointer-events: none;
+}
+
+.poster-slide-content {
+  position: absolute;
+  inset: 0;
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
   gap: 10px;
+  padding: 24px 64px;
+  max-width: 640px;
+  color: #ffffff;
+}
+
+.poster-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background-color: #f7d117;
+  color: #111214;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.poster-slide-title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: clamp(1.18rem, 1rem + 0.8vw, 1.68rem);
+  font-weight: 700;
+  line-height: 1.2;
+  color: #ffffff;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.poster-slide-sub {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.88);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.poster-cta-btn {
+  margin-top: 2px;
+  border: 1px solid #f7d117;
+}
+
+.poster-nav-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(17, 18, 20, 0.72);
+  color: #ffffff;
+  cursor: pointer;
+  backdrop-filter: blur(4px);
+  transition: background-color 150ms var(--ease), color 150ms var(--ease), transform 150ms var(--ease);
+}
+
+.poster-nav-btn:hover {
+  background: #f7d117;
+  color: #111214;
+  border-color: #f7d117;
+}
+
+.poster-nav-btn.is-prev {
+  left: 14px;
+}
+
+.poster-nav-btn.is-next {
+  right: 14px;
+}
+
+.poster-dots {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 12px;
+  z-index: 5;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  pointer-events: auto;
+}
+
+.poster-dot {
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  border-radius: 999px;
+  border: 0;
+  background: rgba(255, 255, 255, 0.42);
+  cursor: pointer;
+  transition: width 260ms var(--ease), background-color 200ms var(--ease);
+}
+
+.poster-dot.is-active {
+  width: 28px;
+  background: #f7d117;
+}
+
+.poster-progress-wrap {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: rgba(255, 255, 255, 0.14);
+  z-index: 5;
+}
+
+.poster-progress-bar {
+  width: 100%;
+  height: 100%;
+  background: #f7d117;
+  transform-origin: left center;
+  transform: scaleX(0);
+}
+
+@media (max-width: 780px) {
+  .poster-slide {
+    height: 290px;
+  }
+
+  .poster-slide-scrim {
+    background: linear-gradient(
+      180deg,
+      rgba(17, 18, 20, 0.28) 0%,
+      rgba(17, 18, 20, 0.85) 52%,
+      rgba(17, 18, 20, 0.96) 100%
+    );
+  }
+
+  .poster-slide-content {
+    justify-content: flex-end;
+    padding: 18px 18px 34px;
+    max-width: 100%;
+  }
+
+  .poster-nav-btn {
+    display: none;
+  }
 }
 
 .dashboard-kpi-grid {
