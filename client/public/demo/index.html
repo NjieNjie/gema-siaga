@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Materi Demonstrasi dan Tutorial Interaktif GEMA-SIAGA — Sistem Cerdas Analisis Dampak Gempa dan Navigasi Evakuasi Tsunami Berbasis Data MAGMA Indonesia, PVMBG."
+    />
+    <title>Demonstrasi Interaktif — GEMA-SIAGA (MAGMA API Hackathon 2026)</title>
+    <link rel="stylesheet" href="/demo/demo.css" />
+  </head>
+  <body>
+    <header class="demo-topbar">
+      <div class="demo-topbar-inner">
+        <a class="demo-brand" href="/" aria-label="Buka aplikasi GEMA-SIAGA">
+          <span class="demo-brand-badge" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 28 28" fill="none">
+              <circle cx="14" cy="14" r="11" stroke="currentColor" stroke-width="2" />
+              <circle cx="14" cy="14" r="6" stroke="currentColor" stroke-width="1.5" />
+              <circle cx="14" cy="14" r="2.25" fill="currentColor" />
+              <path d="M14 1.5V5M14 23V26.5M1.5 14H5M23 14H26.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" />
+            </svg>
+          </span>
+          <span class="demo-brand-copy">
+            <strong>GEMA-SIAGA</strong>
+            <span>Materi Demonstrasi Interaktif · Tim last game</span>
+          </span>
+        </a>
+
+        <div class="demo-topbar-actions">
+          <a class="btn-secondary" href="https://github.com/NjieNjie/gema-siaga" target="_blank" rel="noopener noreferrer">
+            Repositori GitHub
+          </a>
+          <a class="btn-primary" href="/">
+            Buka Aplikasi Live →
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main class="demo-main">
+      <section class="hero-card">
+        <div class="hero-kicker">MAGMA API Hackathon 2026 · PVMBG – Badan Geologi, KESDM</div>
+        <h1>Cara Kerja &amp; Panduan Operasi Interaktif GEMA-SIAGA</h1>
+        <p>
+          <strong>GEMA-SIAGA</strong> adalah aplikasi web kebencanaan berbasis data resmi
+          <strong>MAGMA Indonesia, PVMBG</strong> yang menyajikan peta multi-bencana, perkiraan guncangan lokal,
+          rute jalan kaki evakuasi tsunami (aturan 20-20-20), analitik data gempa, dan asisten AI berbahasa Indonesia untuk masyarakat umum.
+        </p>
+        <div class="hero-links-row">
+          <span class="url-pill">URL Aplikasi: <a href="/">https://gema-siaga.panjiaji90.workers.dev/</a></span>
+          <span class="url-pill">URL Demo ini: <code>https://gema-siaga.panjiaji90.workers.dev/demo/</code></span>
+        </div>
+      </section>
+
+      <!-- Section 1: 6-Chapter Interactive Walkthrough -->
+      <section class="showcase-panel" aria-labelledby="walkthrough-heading">
+        <div class="section-head">
+          <div>
+            <h2 id="walkthrough-heading">1. Pemutar Tutorial Interaktif (6 Bab)</h2>
+            <p class="section-sub">Pilih bab di bawah atau nyalakan Putar Otomatis untuk menelusuri alur operasi lengkap aplikasi.</p>
+          </div>
+          <div class="playback-controls">
+            <button type="button" class="btn-secondary btn-sm" id="btn-prev-chapter" aria-label="Bab sebelumnya">← Sebelumnya</button>
+            <button type="button" class="btn-primary btn-sm" id="btn-autoplay" aria-pressed="false">Putar Otomatis</button>
+            <button type="button" class="btn-secondary btn-sm" id="btn-next-chapter" aria-label="Bab berikutnya">Berikutnya →</button>
+          </div>
+        </div>
+
+        <div class="chapter-pills" id="chapter-pills" role="tablist" aria-label="Daftar bab demonstrasi"></div>
+
+        <div class="autoplay-track" aria-hidden="true">
+          <div class="autoplay-fill" id="autoplay-fill"></div>
+        </div>
+
+        <div class="showcase-grid">
+          <div class="media-stage">
+            <button type="button" class="screenshot-frame" id="btn-zoom-shot" title="Klik untuk memperbesar gambar">
+              <img id="chapter-img" src="/demo/shot-dashboard.jpg" alt="Tampilan Dashboard GEMA-SIAGA" />
+              <span class="zoom-badge">Klik untuk perbesar</span>
+            </button>
+          </div>
+
+          <div class="chapter-detail" id="chapter-detail" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <!-- Section 2: Interactive Exploration Panel (3 Tabs) -->
+      <section class="explore-panel" aria-labelledby="explore-heading">
+        <div class="section-head">
+          <div>
+            <h2 id="explore-heading">2. Eksplorasi Cara Kerja, Checklist Uji &amp; Kepatuhan</h2>
+            <p class="section-sub">Ringkasan arsitektur server-side MAGMA Gateway, langkah pengujian dewan juri, dan postur keamanan.</p>
+          </div>
+          <div class="explore-tabs" role="tablist" aria-label="Tab informasi demonstrasi">
+            <button type="button" role="tab" class="explore-tab is-active" data-explore="arch" aria-selected="true">Cara Kerja Sistem</button>
+            <button type="button" role="tab" class="explore-tab" data-explore="checklist" aria-selected="false">Checklist Uji Coba</button>
+            <button type="button" role="tab" class="explore-tab" data-explore="compliance" aria-selected="false">Keamanan &amp; Kepatuhan</button>
+          </div>
+        </div>
+
+        <!-- Tab 1: Architecture Pipeline -->
+        <div class="explore-pane" id="pane-arch" role="tabpanel">
+          <div class="pipeline-grid">
+            <article class="pipe-card">
+              <span class="pipe-step">01 · Klien Web</span>
+              <h3>Antarmuka Ramah Masyarakat</h3>
+              <p>Single-page app Vite dengan sidebar ciut, pencarian 45 wilayah pesisir, peta Leaflet satelit/jalan, analitik SVG, dan widget chat.</p>
+            </article>
+            <article class="pipe-card">
+              <span class="pipe-step">02 · Cloudflare Workers Gateway</span>
+              <h3>Perlindungan Kredensial &amp; KV Cache</h3>
+              <p><code>App ID</code> &amp; <code>Secret Key</code> tersimpan sebagai secret server-side. Token Bearer disimpan di KV dengan batas login maks 1×/jam &amp; cache 60 detik.</p>
+            </article>
+            <article class="pipe-card">
+              <span class="pipe-step">03 · Layanan Data &amp; AI</span>
+              <h3>MAGMA v2, WMS, OSRM &amp; Free LLM</h3>
+              <p>Proxy ketat whitelist layer WMS PVMBG (blokir <code>GetCapabilities</code>), rute jalan kaki OSRM ke titik aman ≥20m, dan OpenRouter/Workers AI.</p>
+            </article>
+            <article class="pipe-card">
+              <span class="pipe-step">04 · Akuntabilitas Publik</h3>
+              <h3>Tanpa Prakiraan &amp; Atribusi Resmi</h3>
+              <p>Seluruh model guncangan dan rute diberi label pendamping. Asisten AI menolak meramal gempa masa depan dan merujuk ke MAGMA PVMBG.</p>
+            </article>
+          </div>
+        </div>
+
+        <!-- Tab 2: Interactive Judge Tryout Checklist -->
+        <div class="explore-pane" id="pane-checklist" role="tabpanel" hidden>
+          <div class="checklist-header">
+            <strong>Checklist Uji Fitur Langsung oleh Dewan Juri</strong>
+            <span class="progress-badge" id="judge-progress">0 / 6 langkah dicoba</span>
+          </div>
+          <div class="judge-list" id="judge-list"></div>
+          <div class="checklist-actions">
+            <a class="btn-primary btn-sm" href="/">Buka Aplikasi GEMA-SIAGA Sekarang →</a>
+            <button type="button" class="btn-secondary btn-sm" id="btn-reset-checklist">Reset Checklist</button>
+          </div>
+        </div>
+
+        <!-- Tab 3: Security & Compliance Summary -->
+        <div class="explore-pane" id="pane-compliance" role="tabpanel" hidden>
+          <div class="compliance-cards">
+            <div class="comp-item">
+              <strong>Kerahasiaan Kredensial MAGMA</strong>
+              <p>Kredensial tidak pernah dikirim ke browser maupun repositori Git. Seluruh panggilan <code>/api/login/stakeholder</code> berjalan dari server/Worker dengan proteksi jeda 1 jam.</p>
+            </div>
+            <div class="comp-item">
+              <strong>Validasi Keamanan &amp; Pentest OWASP</strong>
+              <p>Memblokir CSRF lintas origin, XSS HTML PVMBG (sanitasi DOMParser), SSRF WMS, path traversal, prototype pollution, dan brute-force rate limiter 429 pada AI Chat &amp; Auth.</p>
+            </div>
+            <div class="comp-item">
+              <strong>Autentikasi Opsional Terenkripsi</strong>
+              <p>Mendukung Google OIDC (verifikasi tanda tangan RS256 JWKS), akun email PBKDF2-SHA256 dengan cookie <code>HttpOnly SameSite=Lax</code>, serta akses instan Mode Tamu.</p>
+            </div>
+            <div class="comp-item">
+              <strong>Hasil Pengujian Otomatis</strong>
+              <p>Seluruh 35/35 unit &amp; integration tests (<code>npm test</code>) lulus tanpa gagal dan audit ketergantungan menunjukkan 0 kerentanan (<code>npm audit</code>).</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="demo-footer">
+      <p>© 2026 GEMA-SIAGA · Tim last game · MAGMA API Hackathon 2026</p>
+      <p>Sumber data resmi: MAGMA Indonesia, PVMBG (Aplikasi ini bukan kanal peringatan resmi PVMBG).</p>
+    </footer>
+
+    <dialog id="zoom-dialog" class="zoom-dialog" aria-labelledby="zoom-title">
+      <div class="zoom-head">
+        <strong id="zoom-title">Pratinjau Layar</strong>
+        <button type="button" class="btn-secondary btn-sm" id="btn-close-zoom" aria-label="Tutup pratinjau">Tutup ✕</button>
+      </div>
+      <div class="zoom-body">
+        <img id="zoom-img" src="/demo/shot-dashboard.jpg" alt="Pratinjau diperbesar" />
+      </div>
+    </dialog>
+
+    <script type="module" src="/demo/demo.js"></script>
+  </body>
+</html>

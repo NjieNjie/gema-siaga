@@ -1,26 +1,31 @@
-# Panduan Demonstrasi Aplikasi (2 Menit) — GEMA-SIAGA
+# Panduan & Materi Demonstrasi Interaktif — GEMA-SIAGA
 
-Dokumen ini merupakan panduan demonstrasi interaktif dan naskah video singkat sesuai **Peraturan MAGMA API Hackathon 2026 Bagian 6.4**. Aplikasi daring dapat dibuka pada **https://gema-siaga.panjiaji90.workers.dev/**, dan di dalam aplikasi web juga tersedia tombol **Tutorial interaktif** pada bilah navigasi kiri yang memandu dewan juri langkah demi langkah.
+**Alamat URL Materi Demonstrasi Interaktif (Publik):**
+**https://gema-siaga.panjiaji90.workers.dev/demo/**
+
+**Alamat URL Aplikasi Utama (Live Production):**
+**https://gema-siaga.panjiaji90.workers.dev/**
+
+Halaman demonstrasi daring `/demo/` memuat panduan interaktif 6 bab disertai tangkapan layar asli, alur cara kerja arsitektur sistem (Edge Gateway + KV Cache + WMS PVMBG + OSRM + Free AI), checklist uji coba langsung bagi dewan juri, dan ringkasan kepatuhan keamanan sesuai **Peraturan MAGMA API Hackathon 2026**.
 
 ---
 
-## Alur Demonstrasi 6 Langkah (Total ~2 Menit)
+## Ringkasan Alur Demonstrasi 6 Bab (~2 Menit)
 
-1. **[0:00–0:20] Beranda Portal GEMA-SIAGA (`Dashboard`)**
-   - Tunjukkan laman utama bergaya portal cepat (*terinspirasi myITS Portal*): 4 indikator terkini (Gempa Terbaru, Status Tsunami `Aman` / `Waspada`, Gunung Api Siaga/Awas, Kesiapan Tas Siaga), 6 kartu peluncur layanan, serta atribusi wajib **MAGMA Indonesia, PVMBG** dan *"Aplikasi ini bukan kanal peringatan resmi PVMBG"*.
+1. **Beranda Portal, Buletin Poster & Cari 45 Wilayah Pesisir (`Dashboard`)**
+   - Slider otomatis berisi 5 buletin & poster edukasi bergaya ESDM (dapat diklik untuk memperbesar poster penuh), 4 tombol **Layanan** utama, dan pencarian interaktif **45 pantai/pesisir** di 5 kepulauan Indonesia (**Sumatera, Jawa, Bali & Nusra, Sulawesi, Maluku & Papua**).
 
-2. **[0:20–0:45] Peta Heatmap Guncangan & Mode Tampilan (`Peta & Dampak`)**
-   - Buka **Peta & Dampak**, tunjukkan mode **Default → Bioskop → Layar Penuh** (`Escape`), area heatmap getaran radial yang ramah masyarakat awam, grafik kekuatan getaran (*Lemah* hingga *Parah*), serta tabel perkiraan dampak jenis bangunan tanpa istilah teknis.
+2. **Peta Satelit Multi-Bencana & Kontrol Pojok Kanan Atas (`Peta & Dampak`)**
+   - Default peta citra satelit (*World Imagery*) dengan opsi **Peta Jalan**, kontrol ukuran peta (**Default**, **Bioskop**, **Layar Penuh**) di pojok kanan atas, **Filter & Lapisan** dengan ikon seragam (**69 gunung api Level I–IV**, **gempa bumi**, **gerakan tanah**, serta layer WMS resmi PVMBG), dan inspektor visual kanan yang menjaga posisi **Grafik Kekuatan Guncangan** serta **Risiko Jenis Bangunan** saat tab **Daftar** dibuka.
 
-3. **[0:45–1:10] Cek Lokasi, Lapisan Peta Berikon & Google Maps (`Cek Lokasi Anda`)**
-   - Klik **Lapisan Peta** untuk memperlihatkan pilihan berikon warna bersih (**Rawan Gempa**, **Rawan Tsunami**, **Rawan Longsor**, dll.) lalu aktifkan **Rawan Tsunami**.
-   - Buka tab **Cek Lokasi Anda** dan klik **Pantai Padang**: tunjukkan jalur rute jalan kaki nyata menuju **Shelter Darussalam**, tombol **Buka Rute di Google Maps**, serta uji klik titik di laut untuk melihat deteksi otomatis perairan tanpa garis putus-putus palsu.
+3. **Cek Keamanan Wilayah & Navigasi Evakuasi Tsunami 20-20-20 (`Lokasi`)**
+   - Klik tombol **Cek Lokasi** di peta, pilih salah satu dari 45 wilayah pesisir, atau pakai GPS untuk menampilkan kartu status **Wilayah** (*Tsunami, Gempa, Longsor, Gunung Api*), perkiraan guncangan setempat, dan jalur jalan kaki OSRM ke titik aman ≥20 mdpl lengkap dengan tombol **Buka Rute di Google Maps**.
 
-4. **[1:10–1:30] Asisten Chat Bencana Interaktif (`Tanya Asisten`)**
-   - Klik tombol mengambang **Tanya Asisten** di kanan bawah dan pilih salah satu pertanyaan cepat (mis. *"Gempa terbaru hari ini?"* atau *"Prediksi kapan gempa berikutnya?"*) untuk membuktikan jawaban ramah awam berbasis data MAGMA Indonesia (Cloudflare Workers AI / LLM gratis) yang tetap menolak meramal gempa.
+4. **Dashboard Analitik Interaktif (`Info Multi-Bencana`)**
+   - Dilengkapi **Analisis Frekuensi & Magnitudo Gempa Bumi** (filter langsung *Semua*, *M ≥ 5.0*, *Dangkal ≤60 km*, hover/klik tanggal menuju peta), **Distribusi Kedalaman & Kekuatan Gempa**, **Proporsi Gunung Api & Sebaran Longsor per Provinsi**, serta feed berita resmi PVMBG.
 
-5. **[1:30–1:45] Pop-up Panduan Selamat & Info Multi-Bencana**
-   - Klik **Panduan Selamat** di menu samping untuk membuka jendela pop-up keselamatan gempa, aturan 20-20-20, checklist Tas Siaga Bencana, dan nomor darurat `112` / `115` / `117`. Buka singkat **Info Multi-Bencana**.
+5. **Asisten AI Cerdas (`Tanya Asisten`)**
+   - Didukung OpenRouter `:free` & Cloudflare Workers AI dengan klarifikasi topik di luar kapabilitas dan template cek lokasi (mis. *"Aku ada di Padang, apakah aku aman?"*) yang memberikan kepastian aman atau opsi titik evakuasi dini, sekaligus mematuhi larangan prakiraan gempa.
 
-6. **[1:45–2:00] Akun MyEBSCO-Style & Pengaturan Streaming (`Pengaturan & Info Data`)**
-   - Klik tombol akun di kanan atas untuk melihat modal login terpusat (Email + ikon lihat sandi, Google Sign-In, Mode Tamu, dan tombol Logout ke Tamu). Buka **Pengaturan & Info Data** untuk melihat status aliran data streaming otomatis PVMBG dan ringkasan keamanan.
+6. **Arsitektur Edge Aman & Pengujian**
+   - Seluruh kredensial API MAGMA & kunci rahasia terlindungi 100% di Cloudflare Workers / Node server (`App ID` + `Secret Key` tidak pernah dikirim ke browser), token di-cache dengan jeda login 1×/jam, sanitasi HTML, proteksi CSRF/XSS/SSRF/DoS (`35/35` unit test lulus, `npm audit` `0 vulnerabilities`), serta dukungan Google OIDC, akun Email PBKDF2-SHA256, dan Mode Tamu.
