@@ -99,7 +99,6 @@
             <section class="view-section" id="view-dashboard" aria-label="Dashboard Portal">
               <div class="dashboard-stack">
                 <div class="poster-carousel-shell" id="dashboard-poster-carousel" aria-roledescription="carousel" aria-label="Sorotan Informasi dan Edukasi Kebencanaan"></div>
-                <div class="dashboard-kpi-grid" id="dashboard-kpi-grid"></div>
                 <section class="panel" aria-label="Menu layanan GEMA-SIAGA">
                   <div class="panel-header">
                     <h2 class="panel-title">Layanan</h2>
@@ -113,7 +112,8 @@
             <!-- View 1: Peta & Dampak -->
             <section class="view-section" id="view-map" data-map-mode="default" aria-label="Peta Gempa dan Zona Rawan" hidden>
               <div class="map-workspace" id="map-workspace">
-                <div class="panel map-panel" id="map-panel">
+                <div class="map-main-col">
+                  <div class="panel map-panel" id="map-panel">
                   <div class="map-stage">
                     <div id="hazard-map" class="hazard-map" aria-label="Peta interaktif Indonesia"></div>
 
@@ -207,6 +207,7 @@
                     </div>
                     <div id="vulnerability-cards" class="vuln-visual-grid"></div>
                   </article>
+                </div>
                 </div>
 
                 <aside class="panel inspector-panel" aria-label="Panel informasi gempa dan rute evakuasi">

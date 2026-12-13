@@ -270,17 +270,15 @@ function openPosterModal(slide) {
 }
 
 function renderDashboard() {
-  const kpiEl = document.getElementById('dashboard-kpi-grid');
   const gridEl = document.getElementById('portal-launcher-grid');
   const quickEl = document.getElementById('dashboard-quick-row');
-  if (!kpiEl || !gridEl || !quickEl) return;
+  if (!gridEl || !quickEl) return;
 
   const latestEq = state.earthquakes[0] || state.activeEvent;
   const volcanoLevels = state.multihazard?.volcanoStatusDate?.latest || [];
   const highVolcanoCount = volcanoLevels
     .filter((g) => Number(g.level) >= 3)
     .reduce((acc, g) => acc + Number(g.jumlah || 0), 0);
-  const gmCount = state.multihazard?.groundMovements?.length || 0;
 
   const latestNewsImg =
     state.multihazard?.latestVen?.foto ||
@@ -393,37 +391,6 @@ function renderDashboard() {
 
   posterCarousel?.updateSlides(slides);
 
-  kpiEl.replaceChildren(
-    el(
-      'div',
-      { className: 'panel dashboard-kpi' },
-      el('span', { className: 'stat-card-label' }, 'Gempa Terbaru'),
-      el('div', { className: 'stat-card-num' }, latestEq ? `M ${Number(latestEq.magnitude).toFixed(1)}` : '-'),
-      el('span', { className: 'list-card-meta' }, latestEq ? latestEq.lokasi || latestEq.kota_terdekat || '-' : 'Memuat...')
-    ),
-    el(
-      'div',
-      { className: 'panel dashboard-kpi' },
-      el('span', { className: 'stat-card-label' }, 'Status Tsunami'),
-      el('div', { className: 'stat-card-num' }, latestEq ? (latestEq.berpotensi_tsunami ? 'Waspada' : 'Aman') : '-'),
-      el('span', { className: 'list-card-meta' }, latestEq?.berpotensi_tsunami ? 'Ikuti arahan evakuasi' : 'Tidak berpotensi tsunami')
-    ),
-    el(
-      'div',
-      { className: 'panel dashboard-kpi' },
-      el('span', { className: 'stat-card-label' }, 'Gunung Api Siaga / Awas'),
-      el('div', { className: 'stat-card-num' }, volcanoLevels.length ? `${highVolcanoCount} Gunung` : '...'),
-      el('span', { className: 'list-card-meta' }, 'Pantauan PVMBG Indonesia')
-    ),
-    el(
-      'div',
-      { className: 'panel dashboard-kpi' },
-      el('span', { className: 'stat-card-label' }, 'Gerakan Tanah'),
-      el('div', { className: 'stat-card-num' }, state.multihazard ? `${gmCount} Laporan` : '...'),
-      el('span', { className: 'list-card-meta' }, 'Tanggapan tanggap darurat')
-    )
-  );
-
   const portalApps = [
     {
       title: 'Peta & Zona Rawan',
@@ -478,42 +445,6 @@ function renderDashboard() {
     );
   }
 
-  const recentEqPanel = el(
-    'article',
-    { className: 'panel' },
-    el(
-      'div',
-      { className: 'panel-header' },
-      el('h3', { className: 'panel-title' }, 'Gempa Bumi Terbaru'),
-      el('button', { type: 'button', className: 'btn btn-secondary btn-sm', onclick: () => switchView('map') }, 'Buka Peta')
-    ),
-    el(
-      'div',
-      { className: 'stack-list' },
-      ...(state.earthquakes.slice(0, 3).map((eq) =>
-        el(
-          'button',
-          {
-            type: 'button',
-            className: 'eq-compact-row',
-            onclick: () => {
-              selectEarthquake(eq.id, true);
-              switchView('map');
-            },
-          },
-          el('span', { className: `eq-mag-pill${eq.magnitude >= 6 ? ' is-high' : eq.magnitude >= 5 ? ' is-mid' : ''}` }, `${Number(eq.magnitude).toFixed(1)}`),
-          el(
-            'div',
-            { className: 'eq-compact-info' },
-            el('strong', {}, eq.lokasi || eq.kota_terdekat || eq.judul),
-            el('span', {}, `${eq.kedalaman} km · ${eq.local_datetime || '-'}`)
-          ),
-          el('span', { className: eq.berpotensi_tsunami ? 'mono-badge badge-danger' : 'mono-badge badge-safe' }, eq.berpotensi_tsunami ? 'Waspada' : 'Aman')
-        )
-      ))
-    )
-  );
-
   const quickCoastalPanel = el(
     'article',
     { className: 'panel' },
@@ -539,7 +470,7 @@ function renderDashboard() {
     )
   );
 
-  quickEl.replaceChildren(recentEqPanel, quickCoastalPanel);
+  quickEl.replaceChildren(quickCoastalPanel);
 }
 
 function renderVulnerabilityCards(attenuation) {
@@ -1173,12 +1104,12 @@ function renderMagmaHazardFilters() {
   const eqCount = state.earthquakes?.length || 0;
 
   const filterDefs = [
-    { key: 'volcano_4', label: 'Gunung Api · Awas (IV)', color: '#dc2626', count: countByLevel(4) },
-    { key: 'volcano_3', label: 'Gunung Api · Siaga (III)', color: '#ea580c', count: countByLevel(3) },
-    { key: 'volcano_2', label: 'Gunung Api · Waspada (II)', color: '#eab308', count: countByLevel(2) },
-    { key: 'volcano_1', label: 'Gunung Api · Normal (I)', color: '#16a34a', count: countByLevel(1) },
-    { key: 'earthquakes', label: 'Gempa Bumi', color: '#e03131', count: eqCount },
-    { key: 'landslides', label: 'Gerakan Tanah', color: '#c2410c', count: gmCount },
+    { key: 'volcano_4', label: 'Gunung Api · Awas (IV)', color: '#dc2626', fg: '#ffffff', icon: Flame, count: countByLevel(4) },
+    { key: 'volcano_3', label: 'Gunung Api · Siaga (III)', color: '#ea580c', fg: '#ffffff', icon: Flame, count: countByLevel(3) },
+    { key: 'volcano_2', label: 'Gunung Api · Waspada (II)', color: '#eab308', fg: '#111214', icon: Flame, count: countByLevel(2) },
+    { key: 'volcano_1', label: 'Gunung Api · Normal (I)', color: '#16a34a', fg: '#ffffff', icon: Flame, count: countByLevel(1) },
+    { key: 'earthquakes', label: 'Gempa Bumi', color: '#e03131', fg: '#ffffff', icon: Activity, count: eqCount },
+    { key: 'landslides', label: 'Gerakan Tanah', color: '#c2410c', fg: '#ffffff', icon: Mountain, count: gmCount },
   ];
 
   host.replaceChildren(
@@ -1193,7 +1124,7 @@ function renderMagmaHazardFilters() {
       return el(
         'label',
         { className: 'magma-filter-row' },
-        el('span', { className: 'magma-filter-dot', style: `background:${f.color};` }),
+        el('span', { className: 'magma-filter-badge', style: `background:${f.color};color:${f.fg};` }, createLucideSvg(f.icon, 12)),
         el('span', { className: 'magma-filter-label' }, f.label),
         el('span', { className: 'magma-filter-count meta-mono' }, String(f.count)),
         input

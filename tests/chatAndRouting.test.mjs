@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createApp } from '../server/app.js';
+import { buildGroundedFallbackReply } from '../server/chatAssistant.js';
 import { computeEvacuationRoute } from '../server/impactEngine.js';
 import { createWorkerHandler } from '../worker/index.js';
 
@@ -66,9 +67,59 @@ test('Express POST /api/chat answers latest earthquake, refuses future forecasti
     assert.equal(predRes.status, 200);
     const predJson = await predRes.json();
     assert.match(predJson.reply, /belum ada ilmu|tidak dapat|meramalkan/i);
+
+    const outRes = await fetch(`${baseUrl}/api/chat`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Origin: baseUrl },
+      body: JSON.stringify({ message: 'Resep nasi goreng paling enak apa?' }),
+    });
+    assert.equal(outRes.status, 200);
+    const outJson = await outRes.json();
+    assert.equal(outJson.reply.includes('Halo! Saya Asisten GEMA-SIAGA'), false);
+    assert.match(outJson.reply, /bukan merupakan kapabilitas saya|di luar kapabilitas/i);
+    assert.match(outJson.reply, /Gempa Bumi.*Gunung Api.*Lokasi/is);
   } finally {
     await new Promise((resolve) => server.close(resolve));
   }
+});
+
+test('Chat assistant provides concise safe verdicts for safe cities and multi-option early evacuation for at-risk locations', () => {
+  const sampleLive = {
+    latestEvent: {
+      judul: 'Gempa Maluku',
+      lokasi: 'MELONGUANE-SULUT',
+      magnitude: 5.4,
+      kedalaman: 10,
+      latitude: 3.12,
+      longitude: 126.57,
+      berpotensi_tsunami: false,
+    },
+    multihazard: {
+      volcanoStatusDate: {
+        latest: [
+          {
+            level: 3,
+            status: 'Level III (Siaga)',
+            jumlah: 3,
+            daftar_gunungapi: [{ name: 'Semeru' }, { name: 'Merapi' }, { name: 'Awu' }],
+          },
+        ],
+      },
+      groundMovements: [],
+    },
+  };
+
+  const safeReply = buildGroundedFallbackReply('Aku ada di Bandung, apakah aku aman?', sampleLive, {});
+  assert.match(safeReply, /Bandung.*terpantau Aman/i);
+
+  const coastalReply = buildGroundedFallbackReply('Aku ada di Padang, apakah aku aman?', sampleLive, {});
+  assert.match(coastalReply, /Opsi 1/);
+  assert.match(coastalReply, /Opsi 2/);
+  assert.match(coastalReply, /Shelter Evakuasi Tsunami Darussalam|Bukit Gado-Gado/i);
+
+  const volcanoReply = buildGroundedFallbackReply('Aku ada di Lumajang, apakah aku aman?', sampleLive, {});
+  assert.match(volcanoReply, /Semeru/i);
+  assert.match(volcanoReply, /Opsi 1/);
 });
 
 test('Worker POST /api/chat integrates Cloudflare Workers AI binding cleanly and rejects cross-origin calls', async () => {
@@ -120,7 +171,8 @@ test('POST /api/chat supports OpenRouter :free model and enforces anti-brute-for
     chatFetchImpl: async (url, init) => {
       assert.equal(url, 'https://openrouter.ai/api/v1/chat/completions');
       const parsedBody = JSON.parse(init.body);
-      assert.ok(parsedBody.model.endsWith(':free'));
+      assert.ok(parsedBody.model.endsWith(':free') || parsedBody.model === 'openrouter/free');
+      assert.equal(parsedBody.reasoning?.effort, 'none');
       return new Response(
         JSON.stringify({
           choices: [{ message: { content: 'Berdasarkan MAGMA PVMBG, status gempa terkini aman.' } }],

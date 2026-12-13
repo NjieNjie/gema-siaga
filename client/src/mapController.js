@@ -21,10 +21,13 @@ const VOLCANO_LEVEL_STYLES = {
 };
 
 const VOLCANO_SVG_SHAPE =
-  '<svg viewBox="0 0 24 24" width="60%" height="60%" fill="currentColor" aria-hidden="true"><path d="M12 3l8 16H4L12 3zm0 4.2L8.6 15h6.8L12 7.2z"/></svg>';
+  '<svg viewBox="0 0 24 24" width="66%" height="66%" fill="currentColor" aria-hidden="true"><path d="M12 3c.7 0 1.4.4 1.8 1-.3.8-1 1.4-1.8 1.4S10.5 4.8 10.2 4c.4-.6 1.1-1 1.8-1zm-2.4 5h4.8l5.6 11H4l5.6-11zm1.3 2.3L8.2 16h7.6l-2.7-5.7h-2.2z"/></svg>';
 
 const LANDSLIDE_SVG_SHAPE =
-  '<svg viewBox="0 0 24 24" width="62%" height="62%" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19h16M4 19L10 7l4 6 3-3 3 9"/></svg>';
+  '<svg viewBox="0 0 24 24" width="66%" height="66%" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 19h18M4 19V7l7 5 3 4 5 3"/><circle cx="15.5" cy="7.5" r="1.6" fill="currentColor" stroke="none"/><circle cx="19" cy="11" r="1.4" fill="currentColor" stroke="none"/></svg>';
+
+const EARTHQUAKE_SVG_SHAPE =
+  '<svg viewBox="0 0 24 24" width="66%" height="66%" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="2 12 6.5 12 9 5.5 12.5 18.5 15.5 9.5 17.8 12 22 12"/></svg>';
 
 function makePinIcon(shapeHtml, bgColor, fgColor, borderColor, size, pulse = false) {
   return L.divIcon({
@@ -270,14 +273,16 @@ export class HazardMapController {
       const isSelected = eq.id === activeId;
       if (isSelected) activeEvent = eq;
 
-      const radius = Math.max(7, Math.min(18, (eq.magnitude || 4) * 2.2));
-      const marker = L.circleMarker([eq.latitude, eq.longitude], {
-        radius,
-        color: isSelected ? '#f7d117' : '#ffffff',
-        weight: isSelected ? 3 : 1.75,
-        fillColor: '#e03131',
-        fillOpacity: isSelected ? 0.92 : 0.65,
-      });
+      const pinPx = Math.round(Math.max(20, Math.min(34, (eq.magnitude || 4) * 4.4)));
+      const icon = makePinIcon(
+        EARTHQUAKE_SVG_SHAPE,
+        '#e03131',
+        '#ffffff',
+        isSelected ? '#f7d117' : '#ffffff',
+        pinPx,
+        isSelected
+      );
+      const marker = L.marker([eq.latitude, eq.longitude], { icon, zIndexOffset: isSelected ? 600 : 200 });
 
       marker.bindTooltip(`Gempa M ${eq.magnitude.toFixed(1)} · ${eq.lokasi || eq.judul}`, {
         direction: 'top',

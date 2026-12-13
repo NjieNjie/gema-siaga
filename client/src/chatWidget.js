@@ -3,10 +3,10 @@ import { sendChatMessage } from './api.js';
 import { createLucideSvg, el } from './dom.js';
 
 const STARTER_CHIPS = [
+  'Aku ada di Padang, apakah aku aman?',
   'Gempa terbaru hari ini?',
   'Gunung api apa yang Siaga/Awas?',
   'Bagaimana cara evakuasi 20-20-20?',
-  'Apa saja isi Tas Siaga Bencana?',
 ];
 
 /**
@@ -36,6 +36,16 @@ export function initChatWidget({ getContext }) {
   let panelEl = null;
   let fabBtn = null;
 
+  function formatInlineStrong(line) {
+    const parts = String(line).split(/(\*\*[^*]+\*\*)/g);
+    return parts.filter(Boolean).map((part) => {
+      if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
+        return el('strong', {}, part.slice(2, -2));
+      }
+      return part;
+    });
+  }
+
   function appendMessageNode(msg) {
     const bubble = el('div', {
       className: msg.role === 'user' ? 'chat-bubble chat-bubble-user' : 'chat-bubble chat-bubble-bot',
@@ -43,7 +53,7 @@ export function initChatWidget({ getContext }) {
     const lines = String(msg.content || '').split('\n');
     for (const line of lines) {
       if (!line.trim()) continue;
-      bubble.appendChild(el('p', {}, line));
+      bubble.appendChild(el('p', {}, ...formatInlineStrong(line)));
     }
     if (msg.providerNote) {
       bubble.appendChild(el('span', { className: 'chat-bubble-meta' }, msg.providerNote));
