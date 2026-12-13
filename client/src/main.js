@@ -26,6 +26,7 @@ import {
   Mountain,
   Navigation,
   RectangleHorizontal,
+  Search,
   Shield,
   ShieldCheck,
   SlidersHorizontal,
@@ -46,6 +47,7 @@ import {
   fetchSystemStatus,
 } from './api.js';
 import { renderAttenuationChart } from './attenuationChart.js';
+import { renderMultihazardAnalytics } from './analyticsDashboard.js';
 import { initAuthController } from './authUi.js';
 import { initChatWidget } from './chatWidget.js';
 import { createLucideSvg, el, formatTimeDisplay, renderSanitizedHtml } from './dom.js';
@@ -81,6 +83,7 @@ const ICON_MAP = {
   Mountain,
   Navigation,
   RectangleHorizontal,
+  Search,
   Shield,
   ShieldCheck,
   SlidersHorizontal,
@@ -259,10 +262,12 @@ function openPosterModal(slide) {
   );
 
   bodyEl.replaceChildren(
-    el('div', { className: 'poster-lightbox-media' }, img),
-    slide.subtitle ? el('p', { className: 'poster-lightbox-caption' }, slide.subtitle) : null,
-    highlightsEl,
-    actionsRow
+    ...[
+      el('div', { className: 'poster-lightbox-media' }, img),
+      slide.subtitle ? el('p', { className: 'poster-lightbox-caption' }, slide.subtitle) : null,
+      highlightsEl,
+      actionsRow,
+    ].filter(Boolean)
   );
 
   posterCarousel?.setExternalPause(true);
@@ -445,32 +450,117 @@ function renderDashboard() {
     );
   }
 
+  const coastalPickerHost = el('div', { className: 'coastal-picker-box' });
+  renderCoastalPicker(coastalPickerHost, state.presets, {
+    showIslandTabs: true,
+    onSelect: (p) => {
+      switchView('map');
+      switchTab('location');
+      runLocationCheck(p.lat, p.lng);
+    },
+  });
+
   const quickCoastalPanel = el(
     'article',
     { className: 'panel' },
     el('div', { className: 'panel-header' }, el('h3', { className: 'panel-title' }, 'Cek Cepat Wilayah Pesisir')),
-    el(
-      'div',
-      { className: 'preset-chips' },
-      ...(state.presets.map((p) =>
+    coastalPickerHost
+  );
+
+  quickEl.replaceChildren(quickCoastalPanel);
+}
+
+function renderCoastalPicker(containerEl, presets = [], { showIslandTabs = false, compact = false, onSelect } = {}) {
+  if (!containerEl) return;
+  let query = '';
+  let activeIsland = 'Semua';
+
+  const countPill = el('span', { className: 'mono-badge' }, `${presets.length} pesisir`);
+  const searchInput = el('input', {
+    type: 'search',
+    className: 'coastal-search-input',
+    placeholder: 'Cari pantai, kota, atau provinsi...',
+    'aria-label': 'Cari wilayah pesisir Indonesia',
+    oninput: (e) => {
+      query = e.target.value.trim().toLowerCase();
+      updateGrid();
+    },
+  });
+
+  const gridWrap = el('div', { className: compact ? 'coastal-chip-grid is-compact' : 'coastal-chip-grid' });
+
+  const islands = ['Semua', 'Sumatera', 'Jawa', 'Bali & Nusra', 'Sulawesi', 'Maluku & Papua'];
+  const islandTabs = showIslandTabs
+    ? el(
+        'div',
+        { className: 'coastal-island-tabs', role: 'group', 'aria-label': 'Filter kepulauan pesisir' },
+        ...islands.map((isl) =>
+          el(
+            'button',
+            {
+              type: 'button',
+              className: `coastal-island-pill${isl === activeIsland ? ' is-active' : ''}`,
+              onclick: (e) => {
+                activeIsland = isl;
+                for (const b of e.currentTarget.parentElement.querySelectorAll('.coastal-island-pill')) {
+                  b.classList.toggle('is-active', b === e.currentTarget);
+                }
+                updateGrid();
+              },
+            },
+            isl
+          )
+        )
+      )
+    : null;
+
+  function updateGrid() {
+    const filtered = (presets || []).filter((p) => {
+      if (showIslandTabs && activeIsland !== 'Semua' && p.island !== activeIsland) return false;
+      if (!query) return true;
+      const hay = `${p.label || ''} ${p.region || ''} ${p.island || ''}`.toLowerCase();
+      return hay.includes(query);
+    });
+
+    countPill.textContent = query || activeIsland !== 'Semua' ? `${filtered.length} / ${presets.length}` : `${presets.length} pesisir`;
+
+    if (filtered.length === 0) {
+      gridWrap.replaceChildren(el('div', { className: 'empty-box' }, 'Tidak ada wilayah pesisir yang cocok.'));
+      return;
+    }
+
+    gridWrap.replaceChildren(
+      ...filtered.map((p) =>
         el(
           'button',
           {
             type: 'button',
-            className: 'preset-btn',
+            className: 'preset-btn coastal-chip',
             onclick: () => {
-              switchView('map');
-              switchTab('location');
-              runLocationCheck(p.lat, p.lng);
+              if (typeof onSelect === 'function') onSelect(p);
             },
           },
-          p.label
+          el('strong', { className: 'coastal-chip-name' }, p.label),
+          p.region ? el('span', { className: 'coastal-chip-region' }, p.region) : null
         )
-      ))
-    )
-  );
+      )
+    );
+  }
 
-  quickEl.replaceChildren(quickCoastalPanel);
+  containerEl.replaceChildren(
+    ...[
+      el(
+        'div',
+        { className: 'coastal-search-row' },
+        el('span', { className: 'coastal-search-icon', 'aria-hidden': 'true' }, createLucideSvg(Search, 15)),
+        searchInput,
+        countPill
+      ),
+      islandTabs,
+      gridWrap,
+    ].filter(Boolean)
+  );
+  updateGrid();
 }
 
 function renderVulnerabilityCards(attenuation) {
@@ -501,21 +591,25 @@ function renderVulnerabilityCards(attenuation) {
       el(
         'div',
         { className: 'vuln-card' },
+        el('span', { className: 'vuln-card-icon' }, createLucideSvg(IconComp, 18)),
         el(
           'div',
-          { className: 'vuln-card-top' },
-          el('span', { className: 'vuln-card-icon' }, createLucideSvg(IconComp, 18)),
+          { className: 'vuln-card-copy' },
           el('strong', { className: 'vuln-card-name' }, shortTitles[idx] || item.structureType),
-          el('span', { className: badgeClass }, item.susceptibility)
+          el('span', { className: 'vuln-card-tip' }, shortTip)
         ),
         el(
           'div',
-          { className: 'vuln-risk-meter', 'aria-hidden': 'true' },
-          el('span', { className: level >= 1 ? `is-on tone-${level}` : '' }),
-          el('span', { className: level >= 2 ? `is-on tone-${level}` : '' }),
-          el('span', { className: level >= 3 ? `is-on tone-${level}` : '' })
-        ),
-        el('span', { className: 'vuln-card-tip' }, shortTip)
+          { className: 'vuln-card-status' },
+          el('span', { className: badgeClass }, item.susceptibility),
+          el(
+            'div',
+            { className: 'vuln-risk-meter', 'aria-hidden': 'true' },
+            el('span', { className: level >= 1 ? `is-on tone-${level}` : '' }),
+            el('span', { className: level >= 2 ? `is-on tone-${level}` : '' }),
+            el('span', { className: level >= 3 ? `is-on tone-${level}` : '' })
+          )
+        )
       )
     );
   });
@@ -1161,6 +1255,32 @@ function buildSocialNewsCard({ badge, badgeClass = 'mono-badge', title, meta, ex
   );
 }
 
+function syncMultihazardAnalytics(mhData = state.multihazard) {
+  const host = document.getElementById('mh-analytics-root');
+  if (!host || !mhData) return;
+  renderMultihazardAnalytics(host, {
+    earthquakes: state.earthquakes,
+    multihazard: mhData,
+    onSelectEarthquake: (id) => {
+      selectEarthquake(id, true);
+      switchView('map');
+    },
+    onFilterVolcanoLevel: (lvl) => {
+      const sel = document.getElementById('volcano-level-filter');
+      if (sel) {
+        sel.value = String(lvl);
+        renderVolcanoList();
+      }
+    },
+    onFilterProvince: (provName) => {
+      const filtered = (state.multihazard?.groundMovements || []).filter(
+        (gm) => String(gm.provinsi || '').trim().toLowerCase() === String(provName || '').trim().toLowerCase()
+      );
+      renderGroundMovementList(filtered);
+    },
+  });
+}
+
 function renderMultihazard(data) {
   state.multihazard = data;
   const statStrip = document.getElementById('volcano-stat-strip');
@@ -1170,8 +1290,18 @@ function renderMultihazard(data) {
     for (const lvl of [...levels].sort((a, b) => b.level - a.level)) {
       statStrip.appendChild(
         el(
-          'div',
-          { className: 'stat-card' },
+          'button',
+          {
+            type: 'button',
+            className: `stat-card stat-card-btn is-lvl-${lvl.level}`,
+            onclick: () => {
+              const sel = document.getElementById('volcano-level-filter');
+              if (sel) {
+                sel.value = String(lvl.level);
+                renderVolcanoList();
+              }
+            },
+          },
           el('div', { className: 'stat-card-label' }, lvl.status),
           el('div', { className: 'stat-card-num' }, String(lvl.jumlah ?? 0))
         )
@@ -1179,6 +1309,7 @@ function renderMultihazard(data) {
     }
   }
 
+  syncMultihazardAnalytics(data);
   renderVolcanoList();
 
   const venVona = document.getElementById('ven-vona-cards');
@@ -1484,6 +1615,8 @@ async function loadInitialData(forceRefresh = false) {
     );
     if (!state.multihazard) {
       loadMultihazard(false);
+    } else {
+      syncMultihazardAnalytics(state.multihazard);
     }
   } catch (err) {
     uxTracker.recordError();
@@ -1524,22 +1657,11 @@ async function loadMultihazard(forceRefresh = false) {
 }
 
 function renderPresets(presets) {
-  const wrap = document.getElementById('coastal-presets');
-  if (!wrap) return;
-  wrap.replaceChildren();
-  for (const p of presets) {
-    wrap.appendChild(
-      el(
-        'button',
-        {
-          type: 'button',
-          className: 'preset-btn',
-          onclick: () => runLocationCheck(p.lat, p.lng),
-        },
-        p.label
-      )
-    );
-  }
+  renderCoastalPicker(document.getElementById('coastal-presets'), presets, {
+    showIslandTabs: false,
+    compact: true,
+    onSelect: (p) => runLocationCheck(p.lat, p.lng),
+  });
 }
 
 function triggerGpsLocationCheck() {

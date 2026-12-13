@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
+  QUICK_COASTAL_PRESETS,
   buildAttenuationProfile,
   computeEvacuationRoute,
   estimatePgaAndMmi,
@@ -79,4 +80,16 @@ test('computeEvacuationRoute uses OSRM when available and falls back cleanly whe
   });
   assert.equal(mockOsrm.routingSource, 'osrm-foot');
   assert.equal(mockOsrm.distanceMeters, 1400);
+});
+
+test('QUICK_COASTAL_PRESETS covers full Indonesian archipelago with valid bounds', () => {
+  assert.ok(QUICK_COASTAL_PRESETS.length >= 40);
+  const islands = new Set(QUICK_COASTAL_PRESETS.map((p) => p.island));
+  for (const required of ['Sumatera', 'Jawa', 'Bali & Nusra', 'Sulawesi', 'Maluku & Papua']) {
+    assert.ok(islands.has(required), `Missing island group: ${required}`);
+  }
+  for (const p of QUICK_COASTAL_PRESETS) {
+    assert.ok(p.lat >= -11.5 && p.lat <= 6.5, `Invalid lat for ${p.id}`);
+    assert.ok(p.lng >= 94.5 && p.lng <= 141.5, `Invalid lng for ${p.id}`);
+  }
 });

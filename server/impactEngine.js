@@ -32,12 +32,60 @@ export const COASTAL_SAFE_ZONES = [
 ];
 
 export const QUICK_COASTAL_PRESETS = [
-  { id: 'padang', label: 'Pantai Padang', lat: -0.9492, lng: 100.3543 },
-  { id: 'labuan', label: 'Pantai Labuan, Banten', lat: -6.3772, lng: 105.8255 },
-  { id: 'pangandaran', label: 'Pantai Barat Pangandaran', lat: -7.6945, lng: 108.6512 },
-  { id: 'bantul', label: 'Pantai Parangtritis, Bantul', lat: -8.0258, lng: 110.3324 },
-  { id: 'pacitan', label: 'Teluk Pacitan', lat: -8.2155, lng: 111.0872 },
-  { id: 'palu', label: 'Pantai Talise, Palu', lat: -0.8872, lng: 119.8655 },
+  // Sumatera
+  { id: 'banda-aceh', label: 'Pantai Ulee Lheue, Banda Aceh', region: 'Aceh', island: 'Sumatera', lat: 5.5612, lng: 95.2852 },
+  { id: 'meulaboh', label: 'Pantai Meulaboh', region: 'Aceh Barat', island: 'Sumatera', lat: 4.1365, lng: 96.1285 },
+  { id: 'sibolga', label: 'Teluk Sibolga', region: 'Sumatera Utara', island: 'Sumatera', lat: 1.7427, lng: 98.7792 },
+  { id: 'nias', label: 'Pantai Gunungsitoli, Nias', region: 'Sumatera Utara', island: 'Sumatera', lat: 1.2833, lng: 97.6167 },
+  { id: 'pariaman', label: 'Pantai Gandoriah, Pariaman', region: 'Sumatera Barat', island: 'Sumatera', lat: -0.6254, lng: 100.1172 },
+  { id: 'padang', label: 'Pantai Padang', region: 'Sumatera Barat', island: 'Sumatera', lat: -0.9492, lng: 100.3543 },
+  { id: 'mentawai', label: 'Tuapejat, Mentawai', region: 'Sumatera Barat', island: 'Sumatera', lat: -2.0252, lng: 99.5892 },
+  { id: 'bengkulu', label: 'Pantai Panjang, Bengkulu', region: 'Bengkulu', island: 'Sumatera', lat: -3.8167, lng: 102.2667 },
+  { id: 'krui', label: 'Pantai Krui', region: 'Pesisir Barat, Lampung', island: 'Sumatera', lat: -5.1912, lng: 103.9308 },
+  { id: 'kalianda', label: 'Pantai Kalianda', region: 'Lampung Selatan', island: 'Sumatera', lat: -5.7445, lng: 105.5925 },
+
+  // Jawa
+  { id: 'anyer', label: 'Pantai Anyer', region: 'Serang, Banten', island: 'Jawa', lat: -6.0715, lng: 105.8852 },
+  { id: 'labuan', label: 'Pantai Labuan, Banten', region: 'Pandeglang, Banten', island: 'Jawa', lat: -6.3772, lng: 105.8255 },
+  { id: 'palabuhanratu', label: 'Pantai Palabuhanratu', region: 'Sukabumi, Jawa Barat', island: 'Jawa', lat: -6.9875, lng: 106.5482 },
+  { id: 'santolo', label: 'Pantai Santolo', region: 'Garut, Jawa Barat', island: 'Jawa', lat: -7.6675, lng: 107.6882 },
+  { id: 'pangandaran', label: 'Pantai Barat Pangandaran', region: 'Jawa Barat', island: 'Jawa', lat: -7.6945, lng: 108.6512 },
+  { id: 'cilacap', label: 'Pantai Teluk Penyu, Cilacap', region: 'Jawa Tengah', island: 'Jawa', lat: -7.7345, lng: 109.0242 },
+  { id: 'kebumen', label: 'Pantai Karangbolong', region: 'Kebumen, Jawa Tengah', island: 'Jawa', lat: -7.7615, lng: 109.4622 },
+  { id: 'bantul', label: 'Pantai Parangtritis, Bantul', region: 'DI Yogyakarta', island: 'Jawa', lat: -8.0258, lng: 110.3324 },
+  { id: 'gunungkidul', label: 'Pantai Baron, Gunungkidul', region: 'DI Yogyakarta', island: 'Jawa', lat: -8.1288, lng: 110.5488 },
+  { id: 'pacitan', label: 'Teluk Pacitan', region: 'Jawa Timur', island: 'Jawa', lat: -8.2155, lng: 111.0872 },
+  { id: 'jember', label: 'Pantai Papuma / Puger, Jember', region: 'Jawa Timur', island: 'Jawa', lat: -8.4312, lng: 113.5542 },
+  { id: 'banyuwangi', label: 'Pantai Boom / Plengkung, Banyuwangi', region: 'Jawa Timur', island: 'Jawa', lat: -8.2145, lng: 114.3842 },
+
+  // Bali & Nusra
+  { id: 'denpasar', label: 'Pantai Sanur / Kuta, Denpasar', region: 'Bali', island: 'Bali & Nusra', lat: -8.7052, lng: 115.2615 },
+  { id: 'nusadua', label: 'Pantai Nusa Dua', region: 'Badung, Bali', island: 'Bali & Nusra', lat: -8.8005, lng: 115.2315 },
+  { id: 'mataram', label: 'Pantai Senggigi / Ampenan, Lombok', region: 'NTB', island: 'Bali & Nusra', lat: -8.5792, lng: 116.0745 },
+  { id: 'mandalika', label: 'Pantai Kuta Mandalika', region: 'Lombok Tengah, NTB', island: 'Bali & Nusra', lat: -8.8942, lng: 116.2815 },
+  { id: 'bima', label: 'Teluk Bima', region: 'Sumbawa, NTB', island: 'Bali & Nusra', lat: -8.4522, lng: 118.7185 },
+  { id: 'labuan-bajo', label: 'Pesisir Labuan Bajo', region: 'Manggarai Barat, NTT', island: 'Bali & Nusra', lat: -8.4964, lng: 119.8877 },
+  { id: 'maumere', label: 'Pesisir Maumere', region: 'Sikka, NTT', island: 'Bali & Nusra', lat: -8.6199, lng: 122.2111 },
+  { id: 'kupang', label: 'Pantai Lasiana, Kupang', region: 'NTT', island: 'Bali & Nusra', lat: -10.1415, lng: 123.6685 },
+
+  // Sulawesi
+  { id: 'palu', label: 'Pantai Talise, Palu', region: 'Sulawesi Tengah', island: 'Sulawesi', lat: -0.8872, lng: 119.8655 },
+  { id: 'donggala', label: 'Pesisir Donggala', region: 'Sulawesi Tengah', island: 'Sulawesi', lat: -0.6695, lng: 119.7425 },
+  { id: 'mamuju', label: 'Pantai Manakarra, Mamuju', region: 'Sulawesi Barat', island: 'Sulawesi', lat: -2.6775, lng: 118.8842 },
+  { id: 'makassar', label: 'Pantai Losari, Makassar', region: 'Sulawesi Selatan', island: 'Sulawesi', lat: -5.1432, lng: 119.4075 },
+  { id: 'kendari', label: 'Teluk Kendari', region: 'Sulawesi Tenggara', island: 'Sulawesi', lat: -3.9722, lng: 122.5815 },
+  { id: 'gorontalo', label: 'Pesisir Selatan Gorontalo', region: 'Gorontalo', island: 'Sulawesi', lat: 0.5065, lng: 123.0615 },
+  { id: 'manado', label: 'Pantai Malalayang, Manado', region: 'Sulawesi Utara', island: 'Sulawesi', lat: 1.4565, lng: 124.8015 },
+
+  // Maluku & Papua
+  { id: 'tahuna', label: 'Teluk Tahuna, Sangihe', region: 'Sulawesi Utara', island: 'Maluku & Papua', lat: 3.6115, lng: 125.4915 },
+  { id: 'ternate', label: 'Pesisir Ternate', region: 'Maluku Utara', island: 'Maluku & Papua', lat: 0.7895, lng: 127.3865 },
+  { id: 'tobelo', label: 'Pesisir Tobelo', region: 'Halmahera Utara, Maluku Utara', island: 'Maluku & Papua', lat: 1.7315, lng: 128.0085 },
+  { id: 'ambon', label: 'Pantai Natsepa / Teluk Ambon', region: 'Maluku', island: 'Maluku & Papua', lat: -3.6215, lng: 128.2945 },
+  { id: 'saumlaki', label: 'Pesisir Saumlaki', region: 'Tanimbar, Maluku', island: 'Maluku & Papua', lat: -7.9815, lng: 131.2985 },
+  { id: 'sorong', label: 'Pesisir Sorong', region: 'Papua Barat Daya', island: 'Maluku & Papua', lat: -0.8762, lng: 131.2558 },
+  { id: 'manokwari', label: 'Teluk Doreri, Manokwari', region: 'Papua Barat', island: 'Maluku & Papua', lat: -0.8615, lng: 134.0642 },
+  { id: 'biak', label: 'Pesisir Biak', region: 'Papua', island: 'Maluku & Papua', lat: -1.1865, lng: 136.0822 },
 ];
 
 // Curated street-following evacuation polylines (inland intersections) for coastal presets
