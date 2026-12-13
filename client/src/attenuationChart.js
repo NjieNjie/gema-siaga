@@ -157,7 +157,7 @@ export function renderAttenuationChart(container, attenuation, userPoint = null)
         'text',
         {
           x: ux + labelOffset,
-          y: Math.max(pad.top + 14, uy - 8),
+          y: pad.top + 12,
           'text-anchor': labelAnchor,
           fill: 'var(--accent)',
           'font-size': '11',

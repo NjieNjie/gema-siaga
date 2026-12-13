@@ -34,7 +34,7 @@ Seluruh dependensi runtime menggunakan lisensi *open source* permisif (MIT, BSD-
 | Layanan / Dataset | Sumber | Lisensi | Keterangan & Alternatif |
 | :--- | :--- | :--- | :--- |
 | **MAGMA Indonesia API v2 & WMS** | PVMBG – Badan Geologi, ESDM (`https://vsi.esdm.go.id/data`) | Data Resmi Penyelenggara Hackathon | Sumber utama data gempa, gunung api, gerakan tanah, lokasi bahaya, CAP, dan layer WMS |
-| **OpenStreetMap & CARTO Basemaps** | OpenStreetMap contributors / CARTO (`basemaps.cartocdn.com`) | ODbL / CC-BY | Peta dasar interaktif; dapat ditukar kapan saja ke tile server OSM lokal |
+| **OpenStreetMap Basemaps** | OpenStreetMap contributors (`tile.openstreetmap.org`) | ODbL | Peta dasar interaktif terbuka; dapat ditukar kapan saja ke tile server OSM lokal |
 | **OSRM Public Routing Engine** | Project OSRM (`router.project-osrm.org`) | BSD-2-Clause | Menghitung jalur jalan kaki evakuasi tsunami berbasis data OSM; dilengkapi fallback koridor geodetik lokal apabila offline |
 | **Referensi Formula Atenuasi** | Fukushima & Tanaka (1990); Wald dkk. (1999) | Publikasi Ilmiah Terbuka | Digunakan khusus untuk estimasi pendamping guncangan lokal (PGA/MMI) |
 

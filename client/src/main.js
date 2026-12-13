@@ -663,7 +663,7 @@ function renderComplianceView(statusData) {
           el('tr', {}, el('td', {}, 'Leaflet v1.9'), el('td', { className: 'meta-mono' }, 'BSD-2-Clause'), el('td', {}, 'Peta interaktif & overlay WMS PVMBG')),
           el('tr', {}, el('td', {}, 'Lucide'), el('td', { className: 'meta-mono' }, 'ISC'), el('td', {}, 'Ikon vektor antarmuka')),
           el('tr', {}, el('td', {}, 'IBM Plex Sans & Mono'), el('td', { className: 'meta-mono' }, 'OFL-1.1'), el('td', {}, 'Tipografi keterbacaan & angka tabular')),
-          el('tr', {}, el('td', {}, 'OpenStreetMap / CARTO / OSRM'), el('td', { className: 'meta-mono' }, 'ODbL / BSD-2'), el('td', {}, 'Peta dasar terbuka dan rute pejalan kaki'))
+          el('tr', {}, el('td', {}, 'OpenStreetMap & OSRM'), el('td', { className: 'meta-mono' }, 'ODbL / BSD-2'), el('td', {}, 'Peta dasar terbuka dan rute pejalan kaki'))
         )
       )
     )

@@ -67,7 +67,7 @@ Seluruh bahan wajib pengumpulan sesuai **Bagian 6 Peraturan MAGMA API Hackathon 
 
 - **Backend:** Node.js (`>= 20`), Express `5.3.0`, Compression `1.8.2`
 - **Frontend:** Vanilla ES Modules + Vite `6.4.6`, Leaflet `1.9.4`, Lucide `0.511.0`, IBM Plex Sans & IBM Plex Mono (`@fontsource`)
-- **Peta & Routing Terbuka:** OpenStreetMap / CARTO basemaps (ODbL), OSRM pedestrian routing (BSD-2-Clause)
+- **Peta & Routing Terbuka:** OpenStreetMap basemaps (ODbL), OSRM pedestrian routing (BSD-2-Clause)
 - **Pengujian:** Node.js built-in test runner (`node:test`) — 21 pengujian unit, keamanan, dan integrasi API
 
 ---
