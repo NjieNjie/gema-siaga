@@ -10,8 +10,8 @@ const STARTER_CHIPS = [
 ];
 
 /**
- * PMI-Careers-inspired floating assistant widget backed by free-llm-api-resources
- * (Cloudflare Workers AI / Free OpenAI-compatible APIs / grounded MAGMA responder).
+ * Floating assistant widget backed by OpenRouter :free models & Workers AI
+ * with animated open/close transitions, typing dots, and client cooldown guard.
  */
 export function initChatWidget({ getContext }) {
   const root = document.getElementById('chat-widget-root');
@@ -20,6 +20,7 @@ export function initChatWidget({ getContext }) {
   const chatState = {
     open: false,
     sending: false,
+    lastSentAt: 0,
     messages: [
       {
         role: 'assistant',
@@ -58,7 +59,17 @@ export function initChatWidget({ getContext }) {
     }
     if (chatState.sending) {
       messagesEl.appendChild(
-        el('div', { className: 'chat-bubble chat-bubble-bot is-typing' }, el('p', {}, 'Sedang menyiapkan informasi...'))
+        el(
+          'div',
+          { className: 'chat-bubble chat-bubble-bot is-typing', 'aria-label': 'Asisten sedang mengetik' },
+          el(
+            'div',
+            { className: 'chat-typing-dots' },
+            el('span', {}),
+            el('span', {}),
+            el('span', {})
+          )
+        )
       );
     }
     messagesEl.scrollTop = messagesEl.scrollHeight;
@@ -67,6 +78,12 @@ export function initChatWidget({ getContext }) {
   async function handleSend(text) {
     const clean = String(text || '').trim();
     if (!clean || chatState.sending) return;
+
+    const now = Date.now();
+    if (now - chatState.lastSentAt < 1800) {
+      return;
+    }
+    chatState.lastSentAt = now;
 
     const history = chatState.messages.slice(-6).map((m) => ({
       role: m.role,
@@ -85,12 +102,12 @@ export function initChatWidget({ getContext }) {
       chatState.messages.push({
         role: 'assistant',
         content: res.reply || 'Maaf, belum ada informasi yang dapat ditampilkan.',
-        providerNote: res.groundedSource ? `Berdasarkan data ${res.groundedSource}` : '',
+        providerNote: res.groundedSource ? `Sumber: ${res.groundedSource}` : '',
       });
     } catch (err) {
       chatState.messages.push({
         role: 'assistant',
-        content: `Maaf, asisten sedang sibuk (${err.message}). Silakan coba lagi atau periksa panel Info Gempa & Panduan Selamat.`,
+        content: `Maaf, asisten sedang sibuk (${err.message}). Silakan tunggu sebentar lalu coba lagi.`,
       });
     } finally {
       chatState.sending = false;
@@ -124,7 +141,7 @@ export function initChatWidget({ getContext }) {
       className: 'chat-input',
       id: 'chat-input-field',
       placeholder: 'Tanya seputar gempa, tsunami, atau evakuasi...',
-      maxlength: '480',
+      maxlength: '380',
       'aria-label': 'Tulis pertanyaan untuk Asisten GEMA-SIAGA',
     });
 
@@ -170,7 +187,7 @@ export function initChatWidget({ getContext }) {
         className: 'chat-panel',
         id: 'chat-panel',
         'aria-label': 'Asisten Informasi Bencana GEMA-SIAGA',
-        hidden: true,
+        'aria-hidden': 'true',
       },
       el(
         'header',
@@ -178,7 +195,7 @@ export function initChatWidget({ getContext }) {
         el(
           'div',
           { className: 'chat-header-title' },
-          createLucideSvg(Sparkles, 18),
+          el('span', { className: 'chat-header-spark' }, createLucideSvg(Sparkles, 18)),
           el(
             'div',
             {},
@@ -213,13 +230,16 @@ export function initChatWidget({ getContext }) {
 
   function setOpen(nextOpen) {
     chatState.open = Boolean(nextOpen);
-    if (panelEl) panelEl.hidden = !chatState.open;
+    if (panelEl) {
+      panelEl.classList.toggle('is-open', chatState.open);
+      panelEl.setAttribute('aria-hidden', String(!chatState.open));
+    }
     if (fabBtn) {
       fabBtn.setAttribute('aria-expanded', String(chatState.open));
-      fabBtn.hidden = chatState.open;
+      fabBtn.classList.toggle('is-hidden', chatState.open);
     }
     if (chatState.open && inputEl) {
-      setTimeout(() => inputEl.focus(), 60);
+      setTimeout(() => inputEl.focus(), 140);
     }
   }
 

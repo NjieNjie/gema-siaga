@@ -14,12 +14,17 @@ export function validateChatPayload(body) {
   if (!body || typeof body !== 'object' || Array.isArray(body)) {
     throw Object.assign(new Error('Format permintaan chat tidak valid.'), { status: 400 });
   }
-  const rawMessage = typeof body.message === 'string' ? body.message.trim() : '';
+  const rawMessage = typeof body.message === 'string'
+    ? body.message.replace(/[\u0000-\u001f\u007f]/g, ' ').trim()
+    : '';
   if (!rawMessage) {
     throw Object.assign(new Error('Pertanyaan tidak boleh kosong.'), { status: 400 });
   }
-  if (rawMessage.length > 500) {
-    throw Object.assign(new Error('Pertanyaan terlalu panjang (maksimal 500 karakter).'), { status: 400 });
+  if (rawMessage.length > 400) {
+    throw Object.assign(new Error('Pertanyaan terlalu panjang (maksimal 400 karakter).'), { status: 400 });
+  }
+  if (/(.)\1{25,}/.test(rawMessage)) {
+    throw Object.assign(new Error('Pesan terdeteksi sebagai spam berulang.'), { status: 400 });
   }
 
   const history = [];
@@ -27,7 +32,9 @@ export function validateChatPayload(body) {
     for (const turn of body.history.slice(-6)) {
       if (!turn || typeof turn !== 'object') continue;
       const role = turn.role === 'assistant' ? 'assistant' : turn.role === 'user' ? 'user' : null;
-      const content = typeof turn.content === 'string' ? turn.content.trim().slice(0, 400) : '';
+      const content = typeof turn.content === 'string'
+        ? turn.content.replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, 400)
+        : '';
       if (role && content) {
         history.push({ role, content });
       }
@@ -228,7 +235,51 @@ export async function answerDisasterChat({
     { role: 'user', content: message },
   ];
 
-  // 1. Cloudflare Workers AI binding (free 10,000 neurons/day tier)
+  // 1. OpenRouter free-only models (no paid fallback)
+  if (env?.OPENROUTER_API_KEY && typeof fetchImpl === 'function') {
+    const freeModels = [
+      'google/gemma-3-12b-it:free',
+      'meta-llama/llama-3.3-70b-instruct:free',
+      'google/gemma-3-4b-it:free',
+    ];
+    for (const model of freeModels) {
+      try {
+        const response = await fetchImpl('https://openrouter.ai/api/v1/chat/completions', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${env.OPENROUTER_API_KEY}`,
+            'HTTP-Referer': 'https://gema-siaga.panjiaji90.workers.dev',
+            'X-Title': 'GEMA-SIAGA',
+          },
+          body: JSON.stringify({
+            model,
+            messages,
+            max_tokens: 360,
+            temperature: 0.3,
+          }),
+          signal: AbortSignal.timeout(9000),
+        });
+        if (response.ok) {
+          const json = await response.json();
+          const reply = extractAiText(json);
+          if (reply) {
+            return {
+              reply,
+              provider: `openrouter-free:${model}`,
+              groundedSource: OFFICIAL_SOURCE,
+              disclaimer: `Jawaban asisten berbasis data ${OFFICIAL_SOURCE}. ${OFFICIAL_DISCLAIMER}`,
+              suggestions: CHAT_SUGGESTIONS,
+            };
+          }
+        }
+      } catch {
+        // Try next free OpenRouter model cleanly.
+      }
+    }
+  }
+
+  // 2. Cloudflare Workers AI binding (free 10,000 neurons/day tier)
   if (env?.AI && typeof env.AI.run === 'function') {
     for (const model of ['@cf/aisingapore/gemma-sea-lion-v4-27b-it', '@cf/meta/llama-3.1-8b-instruct']) {
       try {

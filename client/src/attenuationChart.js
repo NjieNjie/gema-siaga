@@ -141,7 +141,7 @@ export function renderAttenuationChart(container, attenuation, userPoint = null)
         y1: pad.top,
         x2: ux,
         y2: pad.top + plotH,
-        stroke: 'var(--accent)',
+        stroke: 'var(--link-color)',
         'stroke-width': '1.5',
         'stroke-dasharray': '4 3',
       })
@@ -152,7 +152,7 @@ export function renderAttenuationChart(container, attenuation, userPoint = null)
         cy: uy,
         r: '5',
         fill: 'var(--accent)',
-        stroke: 'var(--bg-card)',
+        stroke: 'var(--ink-primary)',
         'stroke-width': '2',
       })
     );
@@ -165,7 +165,7 @@ export function renderAttenuationChart(container, attenuation, userPoint = null)
           x: ux + labelOffset,
           y: pad.top + 12,
           'text-anchor': labelAnchor,
-          fill: 'var(--accent)',
+          fill: 'var(--link-color)',
           'font-size': '11',
           'font-weight': '600',
           'font-family': 'IBM Plex Mono, monospace',

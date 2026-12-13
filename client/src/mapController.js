@@ -31,9 +31,20 @@ export class HazardMapController {
     this.wmsOverlays = new Map();
     this.wmsOpacity = 0.65;
     this.pickMode = false;
+    this.isDragging = false;
+    this.lastFlownEventId = null;
     this.pendingView = null;
 
+    this.map.on('dragstart', () => {
+      this.isDragging = true;
+    });
+    this.map.on('dragend', () => {
+      setTimeout(() => {
+        this.isDragging = false;
+      }, 220);
+    });
     this.map.on('click', (event) => {
+      if (!this.pickMode || this.isDragging) return;
       if (typeof this.onMapPick === 'function') {
         const { lat, lng } = event.latlng;
         this.setPickMode(false);
@@ -123,7 +134,8 @@ export class HazardMapController {
           .addTo(this.mmiLayerGroup);
       }
       const size = this.map.getSize();
-      if (this.routeLayerGroup.getLayers().length === 0) {
+      if (this.routeLayerGroup.getLayers().length === 0 && activeEvent.id !== this.lastFlownEventId) {
+        this.lastFlownEventId = activeEvent.id;
         if (size.x > 0 && size.y > 0) {
           this.map.flyTo([activeEvent.latitude, activeEvent.longitude], 7, { duration: 0.55 });
         } else {
@@ -221,25 +233,25 @@ export class HazardMapController {
     ];
 
     for (const item of fullList) {
+      const legendImg = el('img', {
+        className: 'wms-legend-img',
+        alt: `Keterangan warna ${item.title}`,
+        loading: 'lazy',
+      });
+      const legendBox = el('div', { className: 'wms-legend-box', hidden: true }, legendImg);
+
+      legendImg.addEventListener('error', () => {
+        legendBox.hidden = true;
+      });
+
       const checkbox = el('input', {
         type: 'checkbox',
         className: 'layer-toggle-input',
         value: item.layer,
         onchange: (e) => {
           row.classList.toggle('is-checked', e.target.checked);
-          this.toggleWmsLayer(item.layer, e.target.checked, legendImg);
+          this.toggleWmsLayer(item.layer, e.target.checked, legendBox, legendImg);
         },
-      });
-
-      const legendImg = el('img', {
-        className: 'wms-legend-img',
-        alt: `Keterangan warna ${item.title}`,
-        hidden: true,
-        loading: 'lazy',
-      });
-
-      legendImg.addEventListener('error', () => {
-        legendImg.hidden = true;
       });
 
       const iconNode = typeof renderIcon === 'function' ? renderIcon(item.icon || 'Layers') : null;
@@ -260,7 +272,7 @@ export class HazardMapController {
           ),
           checkbox
         ),
-        legendImg
+        legendBox
       );
 
       if (dataMode === 'demo') {
@@ -271,7 +283,7 @@ export class HazardMapController {
     }
   }
 
-  toggleWmsLayer(layerName, enabled, legendImgEl) {
+  toggleWmsLayer(layerName, enabled, legendBoxEl, legendImgEl) {
     if (enabled) {
       if (!this.wmsOverlays.has(layerName)) {
         const wms = L.tileLayer.wms('/api/wms', {
@@ -286,9 +298,9 @@ export class HazardMapController {
         wms.addTo(this.map);
         this.wmsOverlays.set(layerName, wms);
       }
-      if (legendImgEl) {
+      if (legendBoxEl && legendImgEl) {
         legendImgEl.src = `/api/wms?service=WMS&version=1.1.1&request=GetLegendGraphic&layer=${encodeURIComponent(layerName)}&format=image/png`;
-        legendImgEl.hidden = false;
+        legendBoxEl.hidden = false;
       }
     } else {
       const existing = this.wmsOverlays.get(layerName);
@@ -296,8 +308,8 @@ export class HazardMapController {
         this.map.removeLayer(existing);
         this.wmsOverlays.delete(layerName);
       }
-      if (legendImgEl) {
-        legendImgEl.hidden = true;
+      if (legendBoxEl) {
+        legendBoxEl.hidden = true;
       }
     }
   }

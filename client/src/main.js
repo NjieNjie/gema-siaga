@@ -23,6 +23,7 @@ import {
   ShieldCheck,
   Sun,
   User,
+  UserRound,
   Waves,
   X,
 } from 'lucide';
@@ -67,14 +68,15 @@ const ICON_MAP = {
   LocateFixed,
   User,
   Waves,
+  UserRound,
   X,
   Check,
 };
 
 const VIEW_TITLES = {
-  dashboard: 'Dashboard GEMA-SIAGA',
-  map: 'Peta Gempa & Evakuasi Tsunami',
-  multihazard: 'Info Gunung Api, Longsor & Bencana Terkini',
+  dashboard: '',
+  map: '',
+  multihazard: 'Info Multi-Bencana',
   compliance: 'Pengaturan & Info Data',
 };
 
@@ -92,8 +94,8 @@ const CHECKLIST_ITEMS = [
 const state = {
   activeView: 'dashboard',
   activeTab: 'official',
-  mapMode: 'default',
-  preFullscreenMode: 'default',
+  mapMode: 'theater',
+  preFullscreenMode: 'theater',
   theme: localStorage.getItem('gema_theme') === 'dark' ? 'dark' : 'light',
   earthquakes: [],
   scenarios: [],
@@ -770,6 +772,91 @@ async function runLocationCheck(lat, lng) {
   }
 }
 
+function openNewsDetailModal({ badge = 'Info Resmi PVMBG', title, subtitle = '', imageUrl = '', sections = [], externalUrl = '' }) {
+  const dialog = document.getElementById('detail-dialog');
+  const badgeEl = document.getElementById('detail-badge');
+  const titleEl = document.getElementById('detail-title');
+  const bodyEl = document.getElementById('detail-body');
+  if (!dialog || !bodyEl) return;
+
+  if (badgeEl) badgeEl.textContent = badge;
+  if (titleEl) titleEl.textContent = title || 'Detail Berita & Laporan';
+
+  bodyEl.replaceChildren();
+  if (imageUrl) {
+    const heroImg = el('img', {
+      src: imageUrl,
+      alt: title || 'Foto dokumentasi PVMBG',
+      className: 'detail-hero-img',
+      loading: 'lazy',
+    });
+    heroImg.addEventListener('error', () => heroImg.remove());
+    bodyEl.appendChild(heroImg);
+  }
+  if (subtitle) {
+    bodyEl.appendChild(el('p', { className: 'meta-mono' }, subtitle));
+  }
+  for (const sec of sections) {
+    if (!sec?.text) continue;
+    bodyEl.appendChild(
+      el(
+        'div',
+        { className: 'result-block', style: 'margin-top:10px;' },
+        sec.heading ? el('strong', {}, sec.heading) : null,
+        el('p', { style: 'margin:4px 0 0;white-space:pre-line;' }, sec.text)
+      )
+    );
+  }
+  if (externalUrl) {
+    bodyEl.appendChild(
+      el(
+        'div',
+        { className: 'btn-row', style: 'margin-top:14px;' },
+        el(
+          'a',
+          {
+            className: 'btn btn-primary btn-sm',
+            href: externalUrl,
+            target: '_blank',
+            rel: 'noopener noreferrer',
+          },
+          createLucideSvg(ExternalLink, 15),
+          el('span', {}, 'Baca Tuntas di Portal PVMBG')
+        )
+      )
+    );
+  }
+  dialog.showModal();
+}
+
+function buildSocialNewsCard({ badge, badgeClass = 'mono-badge', title, meta, excerpt, imageUrl, cta = 'Baca selengkapnya', onClick }) {
+  const mediaEl = imageUrl
+    ? el(
+        'div',
+        { className: 'social-feed-media' },
+        (() => {
+          const img = el('img', { src: imageUrl, alt: title || 'Foto laporan resmi', loading: 'lazy' });
+          img.addEventListener('error', () => mediaEl.remove());
+          return img;
+        })()
+      )
+    : null;
+
+  return el(
+    'button',
+    { type: 'button', className: 'social-feed-card', onclick: onClick },
+    mediaEl,
+    el(
+      'div',
+      { className: 'social-feed-body' },
+      el('div', { className: 'list-card-head' }, el('span', { className: badgeClass }, badge), meta ? el('span', { className: 'list-card-meta meta-mono' }, meta) : null),
+      el('div', { className: 'list-card-title' }, title),
+      excerpt ? el('p', { className: 'social-feed-excerpt' }, excerpt) : null,
+      el('div', { className: 'social-feed-foot' }, el('span', {}, 'MAGMA Indonesia · PVMBG'), el('span', { className: 'social-feed-cta' }, `${cta} ->`))
+    )
+  );
+}
+
 function renderMultihazard(data) {
   state.multihazard = data;
   const statStrip = document.getElementById('volcano-stat-strip');
@@ -794,27 +881,52 @@ function renderMultihazard(data) {
   venVona.replaceChildren();
   if (data.latestVen) {
     const ven = data.latestVen;
+    const venImg = ven.foto || ven.share?.photo || '';
+    const venText = ven.deskripsi?.visual || ven.rekomendasi || '-';
     venVona.appendChild(
-      el(
-        'div',
-        { className: 'result-block' },
-        el('div', { className: 'list-card-head' }, el('strong', {}, `Letusan: ${ven.nama_gunung_api}`), el('span', { className: 'mono-badge' }, ven.tingkat_aktivitas || '-')),
-        el('div', { className: 'list-card-meta meta-mono' }, `${ven.local_datetime || '-'} ${ven.time_zone || ''}`),
-        el('p', { className: 'panel-subtitle' }, ven.deskripsi?.visual || ven.rekomendasi || '-'),
-        el('p', { className: 'section-mini-note' }, `Rekomendasi: ${ven.rekomendasi || '-'}`)
-      )
+      buildSocialNewsCard({
+        badge: `Letusan · ${ven.tingkat_aktivitas || 'Gunung Api'}`,
+        badgeClass: 'mono-badge badge-warn',
+        title: `Gunung ${ven.nama_gunung_api}`,
+        meta: `${ven.local_datetime || '-'} ${ven.time_zone || ''}`,
+        excerpt: venText,
+        imageUrl: venImg,
+        onClick: () =>
+          openNewsDetailModal({
+            badge: `Laporan Letusan · ${ven.tingkat_aktivitas || '-'}`,
+            title: `Gunung ${ven.nama_gunung_api}`,
+            subtitle: `${ven.local_datetime || '-'} ${ven.time_zone || ''} · Pelapor: ${ven.pelapor || 'PVMBG'}`,
+            imageUrl: venImg,
+            sections: [
+              { heading: 'Kronologi & Pengamatan Visual', text: venText },
+              { heading: 'Rekomendasi Keselamatan Masyarakat', text: ven.rekomendasi || '' },
+            ],
+            externalUrl: ven.share?.url || '',
+          }),
+      })
     );
   }
   if (data.latestVona) {
     const vona = data.latestVona;
     venVona.appendChild(
-      el(
-        'div',
-        { className: 'result-block' },
-        el('div', { className: 'list-card-head' }, el('strong', {}, `Info Abu Penerbangan: ${vona.volcano}`), el('span', { className: 'mono-badge badge-warn' }, `Kode ${vona.cu_code || '-'}`)),
-        el('div', { className: 'list-card-meta meta-mono' }, `Notice ${vona.noticenumber} · ${vona.issued || '-'}`),
-        el('p', { className: 'panel-subtitle' }, vona.vas || vona.remarks || '-')
-      )
+      buildSocialNewsCard({
+        badge: `Info Abu · Kode ${vona.cu_code || '-'}`,
+        badgeClass: 'mono-badge badge-warn',
+        title: `Gunung ${vona.volcano} (Info Penerbangan)`,
+        meta: vona.issued || '-',
+        excerpt: vona.vas || vona.remarks || '-',
+        onClick: () =>
+          openNewsDetailModal({
+            badge: `Info Abu Penerbangan · Kode ${vona.cu_code || '-'}`,
+            title: `Gunung ${vona.volcano}`,
+            subtitle: `Nomor: ${vona.noticenumber || '-'} · ${vona.issued || '-'}`,
+            sections: [
+              { heading: 'Ringkasan Awan Abu', text: vona.vas || vona.remarks || '-' },
+              { heading: 'Keterangan Tambahan', text: vona.remarks || '' },
+            ],
+            externalUrl: vona.share?.url || '',
+          }),
+      })
     );
   }
 
@@ -824,22 +936,46 @@ function renderMultihazard(data) {
   pressCap.replaceChildren();
   for (const pr of data.pressReleases || []) {
     pressCap.appendChild(
-      el(
-        'div',
-        { className: 'list-card' },
-        el('div', { className: 'list-card-head' }, el('strong', { className: 'list-card-title' }, pr.title), el('span', { className: 'mono-badge' }, pr.letter_number || 'Laporan')),
-        el('span', { className: 'list-card-meta meta-mono' }, formatTimeDisplay(pr.date))
-      )
+      buildSocialNewsCard({
+        badge: pr.letter_number || 'Berita Resmi',
+        title: pr.title,
+        meta: formatTimeDisplay(pr.date),
+        excerpt: pr.volcano?.name ? `Terkait aktivitas Gunung ${pr.volcano.name} — klik untuk membaca pengumuman resmi.` : 'Klik untuk membaca rincian berita resmi PVMBG.',
+        imageUrl: pr.thumbnail || '',
+        onClick: () =>
+          openNewsDetailModal({
+            badge: pr.letter_number || 'Siaran Pers PVMBG',
+            title: pr.title,
+            subtitle: `${formatTimeDisplay(pr.date)}${pr.author ? ` · ${pr.author}` : ''}`,
+            imageUrl: pr.thumbnail || '',
+            sections: [
+              {
+                heading: 'Informasi Rilis',
+                text: pr.volcano?.name
+                  ? `Informasi resmi terkait kondisi Gunung ${pr.volcano.name}. Klik tombol di bawah untuk membaca naskah lengkap pada situs resmi PVMBG.`
+                  : 'Naskah lengkap tersedia pada portal resmi MAGMA Indonesia, PVMBG.',
+              },
+            ],
+            externalUrl: pr.detail_url || '',
+          }),
+      })
     );
   }
   for (const cap of data.capEntries || []) {
     pressCap.appendChild(
-      el(
-        'div',
-        { className: 'list-card' },
-        el('div', { className: 'list-card-head' }, el('strong', { className: 'list-card-title' }, cap.title), el('span', { className: 'mono-badge' }, 'Info Resmi')),
-        el('span', { className: 'list-card-meta meta-mono' }, formatTimeDisplay(cap.updated))
-      )
+      buildSocialNewsCard({
+        badge: 'Info Resmi',
+        title: cap.title,
+        meta: formatTimeDisplay(cap.updated),
+        excerpt: cap.summary || 'Klik untuk membaca isi pengumuman resmi.',
+        onClick: () =>
+          openNewsDetailModal({
+            badge: 'Info Resmi PVMBG',
+            title: cap.title,
+            subtitle: formatTimeDisplay(cap.updated),
+            sections: [{ heading: 'Isi Informasi', text: cap.summary || cap.title }],
+          }),
+      })
     );
   }
 }
@@ -882,13 +1018,26 @@ function renderGroundMovementList(items) {
   }
   for (const gm of items) {
     gmEl.appendChild(
-      el(
-        'div',
-        { className: 'list-card' },
-        el('div', { className: 'list-card-title' }, gm.judul),
-        el('div', { className: 'list-card-meta meta-mono' }, `${gm.kabupaten_kota || '-'}, ${gm.provinsi || '-'} · ${gm.local_datetime || '-'}`),
-        el('p', { className: 'panel-subtitle' }, gm.deskripsi || gm.rekomendasi || '-')
-      )
+      buildSocialNewsCard({
+        badge: gm.provinsi || 'Gerakan Tanah',
+        title: gm.judul,
+        meta: gm.local_datetime || '-',
+        excerpt: gm.deskripsi || gm.rekomendasi || '-',
+        imageUrl: gm.thumbnail || '',
+        onClick: () =>
+          openNewsDetailModal({
+            badge: 'Laporan Gerakan Tanah PVMBG',
+            title: gm.judul,
+            subtitle: `${gm.kabupaten_kota || '-'}, ${gm.provinsi || '-'} · ${gm.local_datetime || '-'}`,
+            imageUrl: gm.thumbnail || '',
+            sections: [
+              { heading: 'Deskripsi Kejadian / Pemeriksaan', text: gm.deskripsi || '-' },
+              { heading: 'Kondisi Kerentanan', text: gm.kerentanan || '' },
+              { heading: 'Kesimpulan & Rekomendasi', text: gm.rekomendasi || '-' },
+            ],
+            externalUrl: gm.share?.url || '',
+          }),
+      })
     );
   }
 }
@@ -952,7 +1101,7 @@ function syncMapModeButtons() {
 
 function setMapMode(nextMode) {
   const mapPanel = document.getElementById('map-panel');
-  const targetMode = ['default', 'theater', 'fullscreen'].includes(nextMode) ? nextMode : 'default';
+  const targetMode = ['theater', 'fullscreen'].includes(nextMode) ? nextMode : 'theater';
 
   if (targetMode === 'fullscreen' && state.mapMode !== 'fullscreen') {
     state.preFullscreenMode = state.mapMode;
@@ -1121,7 +1270,12 @@ function renderComplianceView(statusData) {
 
 function switchView(viewName, { fromTour = false } = {}) {
   state.activeView = viewName;
-  document.getElementById('active-view-title').textContent = VIEW_TITLES[viewName] || 'GEMA-SIAGA';
+  const titleEl = document.getElementById('active-view-title');
+  const nextTitle = VIEW_TITLES[viewName] ?? '';
+  if (titleEl) {
+    titleEl.textContent = nextTitle;
+    titleEl.hidden = !nextTitle;
+  }
 
   for (const btn of document.querySelectorAll('.nav-item[data-view]')) {
     const active = btn.dataset.view === viewName;
@@ -1371,7 +1525,7 @@ for (const modeBtn of document.querySelectorAll('.map-mode-btn[data-map-mode]'))
   modeBtn.addEventListener('click', () => {
     const requested = modeBtn.dataset.mapMode;
     if (requested === 'fullscreen' && state.mapMode === 'fullscreen') {
-      setMapMode(state.preFullscreenMode || 'default');
+      setMapMode('theater');
     } else {
       setMapMode(requested);
     }
@@ -1381,15 +1535,16 @@ for (const modeBtn of document.querySelectorAll('.map-mode-btn[data-map-mode]'))
 document.addEventListener('fullscreenchange', () => {
   const mapPanel = document.getElementById('map-panel');
   if (!document.fullscreenElement && state.mapMode === 'fullscreen' && mapPanel) {
-    state.mapMode = state.preFullscreenMode || 'default';
+    state.mapMode = 'theater';
     syncMapModeButtons();
+    chatWidget?.setHiddenForFullscreen(false);
     setTimeout(() => mapController.invalidateSize(), 120);
   }
 });
 
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && state.mapMode === 'fullscreen' && !document.fullscreenElement) {
-    setMapMode(state.preFullscreenMode || 'default');
+    setMapMode('theater');
   }
 });
 

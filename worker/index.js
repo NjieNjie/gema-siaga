@@ -51,7 +51,7 @@ const SECURITY_HEADERS = {
     "default-src 'self'",
     "script-src 'self' https://accounts.google.com/gsi/client",
     "style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style",
-    "img-src 'self' data: https://tile.openstreetmap.org https://*.tile.openstreetmap.org https://vsi.esdm.go.id https://lh3.googleusercontent.com",
+    "img-src 'self' data: https://tile.openstreetmap.org https://*.tile.openstreetmap.org https://vsi.esdm.go.id https://*.esdm.go.id https://lh3.googleusercontent.com",
     "font-src 'self'",
     "connect-src 'self' https://accounts.google.com/gsi/",
     "frame-src https://accounts.google.com/gsi/",
@@ -130,6 +130,52 @@ function withSecurityHeaders(response) {
     statusText: response.statusText,
     headers,
   });
+}
+
+const workerChatBuckets = new Map();
+
+async function checkWorkerChatRateLimit(request, env, nowMs = Date.now()) {
+  const rawIp =
+    request.headers.get('cf-connecting-ip') ||
+    request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
+    'unknown';
+  const minWindow = Math.floor(nowMs / 60_000);
+  const hrWindow = Math.floor(nowMs / 3_600_000);
+  const memKey = `${rawIp}:${minWindow}:${hrWindow}`;
+
+  let minCount = (workerChatBuckets.get(`m:${memKey}`) || 0) + 1;
+  let hrCount = (workerChatBuckets.get(`h:${rawIp}:${hrWindow}`) || 0) + 1;
+
+  if (env?.MAGMA_KV && rawIp !== 'unknown') {
+    try {
+      const kvKey = `rl:chat:${rawIp}:${minWindow}`;
+      const kvHrKey = `rl:chathr:${rawIp}:${hrWindow}`;
+      const [mStored, hStored] = await Promise.all([
+        env.MAGMA_KV.get(kvKey),
+        env.MAGMA_KV.get(kvHrKey),
+      ]);
+      minCount = Math.max(minCount, Number(mStored || 0) + 1);
+      hrCount = Math.max(hrCount, Number(hStored || 0) + 1);
+      await Promise.all([
+        env.MAGMA_KV.put(kvKey, String(minCount), { expirationTtl: 120 }),
+        env.MAGMA_KV.put(kvHrKey, String(hrCount), { expirationTtl: 3700 }),
+      ]);
+    } catch {
+      // Fall back to isolate in-memory limiter gracefully.
+    }
+  }
+
+  workerChatBuckets.set(`m:${memKey}`, minCount);
+  workerChatBuckets.set(`h:${rawIp}:${hrWindow}`, hrCount);
+  if (workerChatBuckets.size > 2000) {
+    workerChatBuckets.clear();
+  }
+
+  if (minCount > 8 || hrCount > 30) {
+    const retryAfterSec = minCount > 8 ? 60 : 600;
+    return { allowed: false, retryAfterSec };
+  }
+  return { allowed: true, retryAfterSec: 0 };
 }
 
 export function createWorkerHandler(deps = {}) {
@@ -380,6 +426,16 @@ export function createWorkerHandler(deps = {}) {
 
         if (path === '/api/chat' && request.method === 'POST') {
           if (!checkSameOrigin()) return jsonResponse({ error: 'Permintaan lintas origin tidak diizinkan.' }, 403);
+          if (!deps.disableChatRateLimit) {
+            const rl = await checkWorkerChatRateLimit(request, env, deps.now ? deps.now() : Date.now());
+            if (!rl.allowed) {
+              return jsonResponse(
+                { error: 'Terlalu banyak pesan ke asisten. Silakan tunggu sebentar sebelum bertanya lagi.', retryAfterSec: rl.retryAfterSec },
+                429,
+                { 'Retry-After': String(rl.retryAfterSec) }
+              );
+            }
+          }
           const body = await readLimitedJsonBody(request);
           const { message, history, context } = validateChatPayload(body);
 

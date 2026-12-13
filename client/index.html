@@ -71,22 +71,16 @@
       </aside>
 
       <div class="workspace-column">
-        <div class="gov-bulletin-bar">
-          <span>Informasi Geologi Terbuka untuk Publik · Sumber resmi: <strong>MAGMA Indonesia, PVMBG</strong></span>
-          <span>Bukan kanal peringatan resmi PVMBG</span>
-        </div>
-
         <header class="topbar">
           <div class="topbar-left">
-            <h1 class="page-title" id="active-view-title">Dashboard GEMA-SIAGA</h1>
+            <h1 class="page-title" id="active-view-title" hidden></h1>
           </div>
           <div class="topbar-right">
-            <button type="button" class="btn btn-secondary account-pill" id="btn-open-auth">
-              <span class="btn-icon" data-lucide="User"></span>
-              <span class="account-pill-text">
-                <strong id="auth-pill-label">Tamu · Masuk</strong>
-                <span id="auth-pill-sub">Masuk Google atau Email</span>
+            <button type="button" class="account-btn" id="btn-open-auth" aria-label="Akun atau masuk">
+              <span class="account-avatar-badge" id="auth-avatar-badge">
+                <span data-lucide="UserRound"></span>
               </span>
+              <span class="account-btn-label" id="auth-pill-label">Masuk</span>
             </button>
           </div>
         </header>
@@ -113,23 +107,19 @@
           </section>
 
           <!-- View 1: Peta & Dampak -->
-          <section class="view-section" id="view-map" data-map-mode="default" aria-labelledby="active-view-title" hidden>
+          <section class="view-section" id="view-map" data-map-mode="theater" aria-label="Peta Gempa dan Zona Rawan" hidden>
             <div class="map-workspace" id="map-workspace">
               <div class="panel map-panel" id="map-panel">
                 <div class="panel-header map-panel-header">
                   <div>
                     <h2 class="panel-title">Peta Gempa &amp; Zona Rawan Indonesia</h2>
                     <p class="panel-subtitle" id="map-subtitle">
-                      Klik lokasi mana saja di peta untuk cek zona bahaya resmi dan jalur evakuasi terdekat.
+                      Geser untuk menjelajah peta, atau tekan tombol Cek Titik untuk memeriksa lokasi Anda.
                     </p>
                   </div>
                   <div class="map-header-actions">
                     <div class="map-mode-group" role="group" aria-label="Mode tampilan peta">
-                      <button type="button" class="map-mode-btn is-active" id="btn-mode-default" data-map-mode="default" aria-pressed="true" title="Tampilan peta normal">
-                        <span class="btn-icon" data-lucide="Columns2"></span>
-                        <span>Default</span>
-                      </button>
-                      <button type="button" class="map-mode-btn" id="btn-mode-theater" data-map-mode="theater" aria-pressed="false" title="Tampilan lebar sebaris penuh">
+                      <button type="button" class="map-mode-btn is-active" id="btn-mode-theater" data-map-mode="theater" aria-pressed="true" title="Mode tampilan peta Bioskop">
                         <span class="btn-icon" data-lucide="RectangleHorizontal"></span>
                         <span>Bioskop</span>
                       </button>

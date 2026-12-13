@@ -1,4 +1,4 @@
-import { Eye, EyeOff } from 'lucide';
+import { Eye, EyeOff, UserRound } from 'lucide';
 import {
   fetchAuthConfig,
   fetchAuthMe,
@@ -46,14 +46,20 @@ export function initAuthController({ onAuthChange, onTrackAccount }) {
 
   function updateAccountTriggers() {
     const labelEl = document.getElementById('auth-pill-label');
-    const subEl = document.getElementById('auth-pill-sub');
+    const badgeEl = document.getElementById('auth-avatar-badge');
     if (labelEl) {
       labelEl.textContent = authState.authenticated
-        ? authState.user?.name || authState.user?.email || 'Akun Aktif'
-        : 'Tamu · Masuk';
+        ? authState.user?.name || authState.user?.email || 'Akun'
+        : 'Masuk';
     }
-    if (subEl) {
-      subEl.textContent = authState.authenticated ? 'Akun Aktif · Keluar' : 'Masuk Google atau Email';
+    if (badgeEl) {
+      badgeEl.classList.toggle('is-auth', Boolean(authState.authenticated));
+      if (authState.authenticated && (authState.user?.name || authState.user?.email)) {
+        const ch = String(authState.user.name || authState.user.email).trim().charAt(0).toUpperCase();
+        badgeEl.textContent = ch || 'U';
+      } else {
+        badgeEl.replaceChildren(createLucideSvg(UserRound, 16));
+      }
     }
   }
 
@@ -73,7 +79,6 @@ export function initAuthController({ onAuthChange, onTrackAccount }) {
     if (!bodyEl) return;
     bodyEl.replaceChildren();
 
-    // Authenticated view: crisp clean profile summary + Logout to Guest Mode button
     if (authState.authenticated && authState.user) {
       const initial = String(authState.user.name || authState.user.email || 'U')
         .trim()
@@ -114,7 +119,7 @@ export function initAuthController({ onAuthChange, onTrackAccount }) {
             id: 'btn-logout-guest',
             onclick: switchToGuestMode,
           },
-          'Keluar (Kembali ke Mode Tamu)'
+          'Keluar'
         ),
         el(
           'button',
@@ -133,7 +138,6 @@ export function initAuthController({ onAuthChange, onTrackAccount }) {
 
     const isRegister = authState.activeTab === 'register';
 
-    // Centered MyEBSCO-inspired title & toggle line
     const headerBlock = el(
       'div',
       { className: 'auth-header' },
@@ -207,11 +211,7 @@ export function initAuthController({ onAuthChange, onTrackAccount }) {
     const googleSlot = el('div', { className: 'auth-google-slot', id: 'google-gsi-container' });
     if (!authState.config.googleEnabled || !authState.config.googleClientId) {
       googleSlot.appendChild(
-        el(
-          'div',
-          { className: 'auth-google-fallback-note' },
-          'Login Google menunggu konfigurasi Client ID.'
-        )
+        el('div', { className: 'auth-google-fallback-note' }, 'Login Google siap diaktifkan admin.')
       );
     }
 

@@ -11,23 +11,30 @@
 :root {
   color-scheme: light dark;
 
-  /* Archival Cartographic Paper & Basalt Surfaces (USGS / GeoNet Inspired) */
-  --bg-deep: light-dark(#ece8de, #0f1314);
-  --bg-page: light-dark(#f5f2eb, #14191b);
-  --bg-card: light-dark(#fffefb, #1a2022);
-  --bg-raised: light-dark(#efebe1, #22292b);
+  /* ESDM Official Identity Theme: Yellow (#F7D117), Obsidian Black (#111214), Crisp White (#FFFFFF) */
+  --bg-deep: light-dark(#eaeae4, #0a0b0d);
+  --bg-page: light-dark(#f5f5f2, #0e1013);
+  --bg-card: light-dark(#ffffff, #16181d);
+  --bg-raised: light-dark(#f0efe9, #1f2229);
 
-  --ink-primary: light-dark(#1b2226, #ebe8e0);
-  --ink-secondary: light-dark(#424d54, #b0b6ba);
-  --ink-muted: light-dark(#647078, #8c9499);
+  --ink-primary: light-dark(#111214, #f5f5f2);
+  --ink-secondary: light-dark(#3b4048, #b6bac2);
+  --ink-muted: light-dark(#646973, #8f95a0);
 
-  --hairline: light-dark(rgba(27, 34, 38, 0.12), rgba(235, 232, 224, 0.11));
-  --hairline-strong: light-dark(rgba(27, 34, 38, 0.22), rgba(235, 232, 224, 0.22));
+  --hairline: light-dark(rgba(17, 18, 20, 0.11), rgba(245, 245, 242, 0.11));
+  --hairline-strong: light-dark(rgba(17, 18, 20, 0.2), rgba(245, 245, 242, 0.22));
 
-  /* USGS Pine-Teal Primary + Federal Blue Secondary */
-  --accent: light-dark(#14534a, #5ec2b2);
-  --accent-ink: light-dark(#ffffff, #081513);
-  --accent-soft: light-dark(rgba(20, 83, 74, 0.09), rgba(94, 194, 178, 0.14));
+  --sidebar-bg: light-dark(#111214, #08090a);
+  --sidebar-ink: #f5f5f2;
+  --sidebar-muted: #989ea8;
+  --sidebar-hairline: rgba(255, 255, 255, 0.12);
+
+  /* ESDM Yellow Primary + Dark Contrast Text */
+  --accent: #f7d117;
+  --accent-strong: #111214;
+  --accent-ink: #111214;
+  --accent-soft: light-dark(rgba(247, 209, 23, 0.18), rgba(247, 209, 23, 0.16));
+  --link-color: light-dark(#1a4480, #f7d117);
   --federal-blue: light-dark(#1a4480, #7fb1ff);
 
   --danger: light-dark(#b42318, #f06057);
@@ -83,7 +90,7 @@ body {
 }
 
 a {
-  color: var(--accent);
+  color: var(--link-color);
   text-decoration: none;
 }
 
@@ -147,21 +154,22 @@ pre,
   flex-direction: column;
   gap: 22px;
   padding: 18px 14px;
-  background-color: var(--bg-deep);
-  border-right: 1px solid var(--hairline-strong);
+  background-color: var(--sidebar-bg);
+  color: var(--sidebar-ink);
+  border-right: 1px solid var(--sidebar-hairline);
 }
 
 .brand {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 6px 8px 12px;
-  border-bottom: 1px solid var(--hairline);
+  padding: 6px 8px 14px;
+  border-bottom: 1px solid var(--sidebar-hairline);
 }
 
 .brand-mark {
   flex: none;
-  color: var(--accent);
+  color: #f7d117;
 }
 
 .brand-text {
@@ -176,11 +184,12 @@ pre,
   font-weight: 700;
   line-height: 1.1;
   letter-spacing: -0.01em;
+  color: #ffffff;
 }
 
 .brand-sub {
   font-size: 12px;
-  color: var(--ink-muted);
+  color: var(--sidebar-muted);
 }
 
 .nav-group {
@@ -189,11 +198,16 @@ pre,
   gap: 4px;
 }
 
+.nav-actions {
+  padding-top: 8px;
+  border-top: 1px solid var(--sidebar-hairline);
+}
+
 .nav-label {
   padding: 0 10px 4px;
   font-size: 12px;
   font-weight: 600;
-  color: var(--ink-muted);
+  color: var(--sidebar-muted);
 }
 
 .nav-item {
@@ -205,7 +219,7 @@ pre,
   border: 1px solid transparent;
   border-radius: var(--radius-control);
   background: transparent;
-  color: var(--ink-secondary);
+  color: #e4e6eb;
   font: inherit;
   font-size: 14px;
   font-weight: 500;
@@ -215,25 +229,24 @@ pre,
 }
 
 .nav-item:hover {
-  background-color: var(--bg-raised);
-  color: var(--ink-primary);
+  background-color: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
 }
 
 .nav-item.is-active {
-  background-color: var(--bg-card);
-  color: var(--ink-primary);
-  border-color: var(--hairline-strong);
-  border-left: 3px solid var(--accent);
-  box-shadow: var(--shadow-sm);
-  font-weight: 600;
+  background-color: #f7d117;
+  color: #111214;
+  border-color: #f7d117;
+  box-shadow: none;
+  font-weight: 700;
 }
 
 .nav-item.is-active .nav-icon {
-  color: var(--accent);
+  color: #111214;
 }
 
 .nav-item-danger {
-  color: var(--danger);
+  color: #ff948d;
 }
 
 .nav-icon,
@@ -351,28 +364,50 @@ pre,
   color: var(--ink-muted);
 }
 
-.account-pill {
-  height: auto;
+.account-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
   min-height: 40px;
-  padding: 5px 12px;
-  gap: 8px;
-}
-
-.account-pill-text {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  line-height: 1.2;
-}
-
-.account-pill-text strong {
-  font-size: 12px;
+  padding: 4px 14px 4px 5px;
+  border-radius: 999px;
+  border: 1px solid var(--hairline-strong);
+  background-color: var(--bg-card);
+  color: var(--ink-primary);
+  font: inherit;
+  font-size: 13px;
   font-weight: 600;
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+  transition: border-color 150ms var(--ease), background-color 150ms var(--ease);
 }
 
-.account-pill-text span {
-  font-size: 11px;
-  color: var(--ink-muted);
+.account-btn:hover {
+  border-color: #111214;
+  background-color: var(--bg-raised);
+}
+
+.account-avatar-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background-color: #111214;
+  color: #f7d117;
+  font-size: 13px;
+  font-weight: 700;
+  flex: none;
+}
+
+.account-avatar-badge.is-auth {
+  background-color: #f7d117;
+  color: #111214;
+}
+
+.account-btn-label {
+  line-height: 1.1;
 }
 
 .notice-bar {
@@ -638,12 +673,12 @@ select {
 
 .view-section[data-map-mode='theater'] .map-workspace {
   grid-template-areas:
-    'map map'
+    'map inspector'
     'analysis inspector';
 }
 
 .view-section[data-map-mode='theater'] .hazard-map {
-  height: clamp(460px, 66vh, 640px);
+  height: 450px;
 }
 
 .map-panel.is-map-fullscreen,
@@ -718,8 +753,8 @@ select {
 }
 
 .map-mode-btn.is-active {
-  background-color: var(--bg-card);
-  color: var(--accent);
+  background-color: #111214;
+  color: #f7d117;
   box-shadow: var(--shadow-sm);
 }
 
@@ -827,16 +862,22 @@ select {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 34px;
-  height: 34px;
+  width: 36px;
+  height: 36px;
   border-radius: 10px;
-  flex: none;
+  flex: 0 0 36px;
+}
+
+.layer-icon-box svg {
+  width: 18px;
+  height: 18px;
 }
 
 .portal-app-icon {
   width: 44px;
   height: 44px;
   border-radius: 12px;
+  flex: 0 0 44px;
 }
 
 .tone-danger {
@@ -845,13 +886,13 @@ select {
 }
 
 .tone-ocean {
-  background: rgba(15, 92, 110, 0.12);
-  color: var(--accent);
+  background: rgba(17, 18, 20, 0.08);
+  color: var(--ink-primary);
 }
 
 .tone-warn {
-  background: rgba(184, 107, 0, 0.14);
-  color: var(--warn);
+  background: rgba(247, 209, 23, 0.25);
+  color: #7c5800;
 }
 
 .tone-earth {
@@ -887,17 +928,27 @@ select {
 .layer-toggle-input {
   width: 18px;
   height: 18px;
-  accent-color: var(--accent);
+  accent-color: #111214;
   cursor: pointer;
-  flex: none;
+  flex: 0 0 18px;
+}
+
+.wms-legend-box {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 6px 8px;
+  border-radius: 6px;
+  background: #ffffff;
+  border: 1px solid var(--hairline);
 }
 
 .wms-legend-img {
+  max-height: 84px;
+  width: auto;
   max-width: 100%;
-  height: auto;
-  border-radius: 4px;
-  background: #ffffff;
-  padding: 3px;
+  object-fit: contain;
+  display: block;
 }
 
 .map-legend-strip {
@@ -1445,8 +1496,8 @@ select {
 
 .mono-step {
   font-size: 12px;
-  color: var(--accent);
-  font-weight: 600;
+  color: var(--ink-primary);
+  font-weight: 700;
 }
 
 .protocol-step h3 {
@@ -1501,8 +1552,8 @@ select {
 .contact-card strong {
   font-family: var(--font-mono);
   font-size: 18px;
-  font-weight: 600;
-  color: var(--accent);
+  font-weight: 700;
+  color: var(--ink-primary);
 }
 
 .contact-card span {
@@ -1734,7 +1785,7 @@ select {
 .google-guide-box summary {
   cursor: pointer;
   font-weight: 600;
-  color: var(--accent);
+  color: var(--link-color);
 }
 
 .guest-footer {
@@ -2210,7 +2261,7 @@ select {
   align-self: center;
 }
 
-/* PMI-Careers-Inspired Floating Chatbot Widget */
+/* PMI-Inspired Smooth Animated Chatbot Widget (ESDM Obsidian + Yellow) */
 .chat-widget-root {
   position: fixed;
   right: 22px;
@@ -2225,23 +2276,31 @@ select {
   min-height: 46px;
   padding: 0 18px;
   border-radius: 999px;
-  border: 0;
-  background-color: var(--accent);
-  color: var(--accent-ink);
+  border: 2px solid #111214;
+  background-color: #f7d117;
+  color: #111214;
   font: inherit;
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 700;
   box-shadow: var(--shadow-md);
   cursor: pointer;
-  transition: transform 150ms var(--ease), filter 150ms var(--ease);
+  transition: transform 200ms var(--ease), opacity 180ms var(--ease), box-shadow 200ms var(--ease);
 }
 
 .chat-fab:hover {
   transform: translateY(-2px);
-  filter: brightness(0.94);
+}
+
+.chat-fab.is-hidden {
+  opacity: 0;
+  transform: translateY(10px) scale(0.92);
+  pointer-events: none;
 }
 
 .chat-panel {
+  position: fixed;
+  right: 22px;
+  bottom: 22px;
   width: min(380px, calc(100vw - 28px));
   height: min(520px, calc(100dvh - 80px));
   display: flex;
@@ -2251,6 +2310,19 @@ select {
   background-color: var(--bg-card);
   box-shadow: var(--shadow-md);
   overflow: hidden;
+  opacity: 0;
+  transform: translateY(18px) scale(0.95);
+  transform-origin: bottom right;
+  pointer-events: none;
+  visibility: hidden;
+  transition: opacity 220ms var(--ease), transform 240ms var(--ease), visibility 220ms linear;
+}
+
+.chat-panel.is-open {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+  visibility: visible;
 }
 
 .chat-header {
@@ -2259,8 +2331,14 @@ select {
   justify-content: space-between;
   gap: 10px;
   padding: 12px 14px;
-  background-color: var(--accent);
-  color: var(--accent-ink);
+  background-color: #111214;
+  color: #ffffff;
+  border-bottom: 3px solid #f7d117;
+}
+
+.chat-header-spark {
+  display: inline-flex;
+  color: #f7d117;
 }
 
 .chat-header-title {
@@ -2277,7 +2355,7 @@ select {
 .chat-header-title span {
   display: block;
   font-size: 11px;
-  opacity: 0.88;
+  opacity: 0.86;
 }
 
 .chat-close-btn {
@@ -2300,7 +2378,7 @@ select {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  background-color: var(--bg-canvas);
+  background-color: var(--bg-page);
 }
 
 .chat-bubble {
@@ -2309,6 +2387,52 @@ select {
   border-radius: 12px;
   font-size: 13px;
   line-height: 1.45;
+  animation: chatBubbleIn 220ms var(--ease) both;
+}
+
+@keyframes chatBubbleIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.chat-typing-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 2px;
+}
+
+.chat-typing-dots span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background-color: var(--ink-muted);
+  animation: chatDotBounce 1.1s infinite ease-in-out;
+}
+
+.chat-typing-dots span:nth-child(2) {
+  animation-delay: 0.16s;
+}
+
+.chat-typing-dots span:nth-child(3) {
+  animation-delay: 0.32s;
+}
+
+@keyframes chatDotBounce {
+  0%, 80%, 100% {
+    transform: translateY(0);
+    opacity: 0.45;
+  }
+  40% {
+    transform: translateY(-4px);
+    opacity: 1;
+  }
 }
 
 .chat-bubble p {
@@ -2328,8 +2452,89 @@ select {
 
 .chat-bubble-user {
   align-self: flex-end;
-  background-color: var(--accent);
-  color: var(--accent-ink);
+  background-color: #111214;
+  color: #ffffff;
+}
+
+/* Social-Media Style News Feed Cards (Info Multi-Bencana) */
+.social-feed-card {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  padding: 0;
+  overflow: hidden;
+  border-radius: var(--radius-panel);
+  border: 1px solid var(--hairline-strong);
+  background-color: var(--bg-card);
+  color: var(--ink-primary);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 160ms var(--ease), border-color 160ms var(--ease), box-shadow 160ms var(--ease);
+}
+
+.social-feed-card:hover {
+  transform: translateY(-2px);
+  border-color: #111214;
+  box-shadow: var(--shadow-sm);
+}
+
+.social-feed-media {
+  width: 100%;
+  height: 170px;
+  overflow: hidden;
+  background-color: var(--bg-raised);
+  border-bottom: 1px solid var(--hairline);
+}
+
+.social-feed-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.social-feed-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px;
+}
+
+.social-feed-excerpt {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.48;
+  color: var(--ink-secondary);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.social-feed-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--hairline);
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+
+.social-feed-cta {
+  font-weight: 700;
+  color: var(--link-color);
+}
+
+.detail-hero-img {
+  width: 100%;
+  max-height: 300px;
+  object-fit: cover;
+  border-radius: var(--radius-card);
+  margin-bottom: 14px;
+  border: 1px solid var(--hairline);
 }
 
 .chat-bubble-meta {

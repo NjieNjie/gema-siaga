@@ -114,3 +114,60 @@ test('Worker POST /api/chat integrates Cloudflare Workers AI binding cleanly and
   assert.ok(okJson.provider.startsWith('workers-ai:'));
   assert.match(okJson.reply, /MAGMA PVMBG/);
 });
+
+test('POST /api/chat supports OpenRouter :free model and enforces anti-brute-force 429 rate limits', async () => {
+  const worker = createWorkerHandler({
+    chatFetchImpl: async (url, init) => {
+      assert.equal(url, 'https://openrouter.ai/api/v1/chat/completions');
+      const parsedBody = JSON.parse(init.body);
+      assert.ok(parsedBody.model.endsWith(':free'));
+      return new Response(
+        JSON.stringify({
+          choices: [{ message: { content: 'Berdasarkan MAGMA PVMBG, status gempa terkini aman.' } }],
+        }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } }
+      );
+    },
+  });
+
+  const env = {
+    DATA_MODE: 'demo',
+    MAGMA_KV: createMemoryKv(),
+    OPENROUTER_API_KEY: 'sk-or-test-key',
+  };
+
+  for (let i = 1; i <= 8; i += 1) {
+    const res = await worker.fetch(
+      new Request('https://gema-siaga.example.workers.dev/api/chat', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Origin: 'https://gema-siaga.example.workers.dev',
+          'cf-connecting-ip': '203.0.113.55',
+        },
+        body: JSON.stringify({ message: `Pertanyaan uji ${i}` }),
+      }),
+      env
+    );
+    assert.equal(res.status, 200);
+    if (i === 1) {
+      const json = await res.json();
+      assert.ok(json.provider.startsWith('openrouter-free:'));
+    }
+  }
+
+  const blockedRes = await worker.fetch(
+    new Request('https://gema-siaga.example.workers.dev/api/chat', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Origin: 'https://gema-siaga.example.workers.dev',
+        'cf-connecting-ip': '203.0.113.55',
+      },
+      body: JSON.stringify({ message: 'Permintaan ke-9 harus diblokir rate limiter' }),
+    }),
+    env
+  );
+  assert.equal(blockedRes.status, 429);
+  assert.ok(Number(blockedRes.headers.get('retry-after')) > 0);
+});

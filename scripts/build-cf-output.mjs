@@ -46,6 +46,7 @@ const workerConfig = {
     MAGMA_APP_ID: { type: 'secret' },
     MAGMA_SECRET_KEY: { type: 'secret' },
     SESSION_SECRET: { type: 'secret' },
+    OPENROUTER_API_KEY: { type: 'secret' },
   },
   observability: {
     enabled: true,

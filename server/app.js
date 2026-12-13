@@ -91,7 +91,7 @@ function securityHeadersMiddleware(req, res, next) {
       "default-src 'self'",
       "script-src 'self' https://accounts.google.com/gsi/client",
       "style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style",
-      "img-src 'self' data: https://tile.openstreetmap.org https://*.tile.openstreetmap.org https://vsi.esdm.go.id https://lh3.googleusercontent.com",
+      "img-src 'self' data: https://tile.openstreetmap.org https://*.tile.openstreetmap.org https://vsi.esdm.go.id https://*.esdm.go.id https://lh3.googleusercontent.com",
       "font-src 'self'",
       "connect-src 'self' https://accounts.google.com/gsi/",
       "frame-src https://accounts.google.com/gsi/",
@@ -178,6 +178,16 @@ export function createApp(options = {}) {
     windowMs: 15 * 60_000,
     maxRequests: 40,
     keyPrefix: 'auth',
+  });
+  const chatBurstLimiter = createIpRateLimiter({
+    windowMs: 60_000,
+    maxRequests: 8,
+    keyPrefix: 'chat_min',
+  });
+  const chatHourlyLimiter = createIpRateLimiter({
+    windowMs: 3_600_000,
+    maxRequests: 30,
+    keyPrefix: 'chat_hr',
   });
 
   app.use('/api', apiLimiter);
@@ -398,7 +408,7 @@ export function createApp(options = {}) {
     return res.status(200).json({ ok: true, aggregate: formatUxAggregatePublic(next) });
   });
 
-  app.post('/api/chat', assessLimiter, async (req, res, next) => {
+  app.post('/api/chat', chatBurstLimiter, chatHourlyLimiter, async (req, res, next) => {
     if (!requireSameOrigin(req, res)) return;
     try {
       const { message, history, context } = validateChatPayload(req.body);
