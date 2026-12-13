@@ -235,8 +235,8 @@ export function initAuthController({ onAuthChange, onTrackAccount }) {
             authState.user = payload.user;
             if (typeof onTrackAccount === 'function') onTrackAccount();
             updateAccountTriggers();
-            if (typeof onAuthChange === 'function') onAuthChange(authState);
             dialog.close();
+            if (typeof onAuthChange === 'function') onAuthChange({ ...authState, fromInteractiveLogin: true });
           } catch (err) {
             authState.errorMsg = err.message;
             renderDialogBody();
@@ -303,8 +303,8 @@ export function initAuthController({ onAuthChange, onTrackAccount }) {
                 authState.user = payload.user;
                 if (typeof onTrackAccount === 'function') onTrackAccount();
                 updateAccountTriggers();
-                if (typeof onAuthChange === 'function') onAuthChange(authState);
                 dialog.close();
+                if (typeof onAuthChange === 'function') onAuthChange({ ...authState, fromInteractiveLogin: true });
               } catch (err) {
                 authState.errorMsg = err.message;
                 renderDialogBody();
@@ -316,6 +316,7 @@ export function initAuthController({ onAuthChange, onTrackAccount }) {
             size: 'large',
             text: 'signin_with',
             locale: 'id',
+            width: 300,
           });
         })
         .catch(() => {

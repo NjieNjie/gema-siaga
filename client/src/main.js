@@ -971,10 +971,21 @@ applyTheme(state.theme);
 renderChecklist();
 updateTaskRibbon(uxTracker.getSnapshot());
 
+const tourController = initTourController({
+  onSwitchView: (v, opts) => switchView(v, opts),
+  onSwitchTab: (t) => switchTab(t),
+  onTrackTour: () => uxTracker.trackFeature('guided_tour'),
+});
+
 const authController = initAuthController({
   onTrackAccount: () => uxTracker.trackFeature('account'),
   onAuthChange: (auth) => {
-    if (auth?.authenticated && auth.user) {
+    const isAuth = Boolean(auth?.authenticated && auth?.user);
+    tourController.setAuthenticated(isAuth, {
+      justLoggedIn: Boolean(auth?.fromInteractiveLogin),
+      userId: auth?.user?.id || auth?.user?.email || 'anon',
+    });
+    if (isAuth) {
       if (Array.isArray(auth.user.savedLocations) && auth.user.savedLocations.length > 0) {
         state.savedLocations = auth.user.savedLocations;
         localStorage.setItem(LOCAL_SAVED_KEY, JSON.stringify(state.savedLocations));
@@ -987,12 +998,6 @@ const authController = initAuthController({
       }
     }
   },
-});
-
-initTourController({
-  onSwitchView: (v, opts) => switchView(v, opts),
-  onSwitchTab: (t) => switchTab(t),
-  onTrackTour: () => uxTracker.trackFeature('guided_tour'),
 });
 
 // Bind Navigation & UI Actions

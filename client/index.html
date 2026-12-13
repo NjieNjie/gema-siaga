@@ -60,7 +60,7 @@
 
         <div class="nav-group nav-actions">
           <span class="nav-label">Panduan &amp; Aksi</span>
-          <button type="button" class="nav-item" id="btn-open-tour">
+          <button type="button" class="nav-item" id="btn-open-tour" hidden>
             <span class="nav-icon" data-lucide="BookOpen"></span>
             <span>Mulai tur panduan</span>
           </button>
@@ -113,19 +113,6 @@
         <div class="notice-bar" id="global-notice" role="status" aria-live="polite" hidden></div>
 
         <main id="main-content" class="main-content" tabindex="-1">
-          <!-- First-visit skippable/disableable guided tour banner -->
-          <div class="tour-welcome-bar" id="tour-welcome-bar" hidden>
-            <div class="tour-welcome-copy">
-              <strong>Baru di GEMA-SIAGA?</strong>
-              <span>Ikuti tur interaktif 6 langkah (60 detik) untuk memahami kajian gempa PVMBG, layer WMS, rute evakuasi, dan metrik UX.</span>
-            </div>
-            <div class="btn-row">
-              <button type="button" class="btn btn-primary btn-sm" id="btn-welcome-start-tour">Mulai panduan tur</button>
-              <button type="button" class="btn btn-secondary btn-sm" id="btn-welcome-skip-tour">Lewati</button>
-              <button type="button" class="btn btn-secondary btn-sm" id="btn-welcome-disable-tour">Nonaktifkan otomatis</button>
-            </div>
-          </div>
-
           <!-- View 1: Peta & Dampak -->
           <section class="view-section" id="view-map" aria-labelledby="active-view-title">
             <div class="map-workspace">
@@ -468,8 +455,8 @@
       </div>
     </div>
 
-    <!-- Floating Spotlight Guided Tour Coachmark -->
-    <div id="tour-coachmark" class="tour-coachmark" role="dialog" aria-label="Panduan tur interaktif" hidden></div>
+    <!-- Full-screen Spotlight Guided Tour Overlay (Authenticated Users Only) -->
+    <div id="tour-overlay" class="tour-overlay" role="dialog" aria-modal="true" aria-label="Panduan interaktif GEMA-SIAGA" hidden></div>
 
     <!-- Native Dialog: Akun & Google OAuth -->
     <dialog id="auth-dialog" class="modal-dialog" aria-labelledby="auth-dialog-title">
