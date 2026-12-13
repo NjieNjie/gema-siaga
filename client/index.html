@@ -30,31 +30,27 @@
           </svg>
           <div class="brand-text">
             <span class="brand-name">GEMA-SIAGA</span>
-            <span class="brand-sub">Atlas Geologi · Data MAGMA</span>
+            <span class="brand-sub">Atlas Geologi Terpadu · Data Resmi</span>
           </div>
         </div>
 
         <nav class="nav-group" aria-label="Utama">
-          <span class="nav-label">Ruang kerja</span>
+          <span class="nav-label">Menu utama</span>
           <button type="button" class="nav-item is-active" data-view="map" aria-current="page">
             <span class="nav-icon" data-lucide="Map"></span>
             <span>Peta &amp; Dampak</span>
           </button>
           <button type="button" class="nav-item" data-view="multihazard">
             <span class="nav-icon" data-lucide="Mountain"></span>
-            <span>Multi-Bencana</span>
+            <span>Info Multi-Bencana</span>
           </button>
           <button type="button" class="nav-item" data-view="evacuation">
             <span class="nav-icon" data-lucide="Compass"></span>
-            <span>Panduan Evakuasi</span>
-          </button>
-          <button type="button" class="nav-item" data-view="ux">
-            <span class="nav-icon" data-lucide="BarChart3"></span>
-            <span>Evaluasi UX</span>
+            <span>Panduan Selamat</span>
           </button>
           <button type="button" class="nav-item" data-view="compliance">
             <span class="nav-icon" data-lucide="ShieldCheck"></span>
-            <span>Status &amp; Kepatuhan</span>
+            <span>Info Data &amp; Keamanan</span>
           </button>
         </nav>
 
@@ -82,29 +78,29 @@
 
       <div class="workspace-column">
         <div class="gov-bulletin-bar">
-          <span>Buletin Kesiapsiagaan Geologi Terbuka · Sumber resmi: <strong>MAGMA Indonesia, PVMBG</strong></span>
+          <span>Informasi Geologi Terbuka untuk Publik · Sumber resmi: <strong>MAGMA Indonesia, PVMBG</strong></span>
           <span>Bukan kanal peringatan resmi PVMBG</span>
         </div>
 
         <header class="topbar">
           <div class="topbar-left">
-            <h1 class="page-title" id="active-view-title">Peta &amp; Analisis Dampak Gempa</h1>
+            <h1 class="page-title" id="active-view-title">Peta Gempa &amp; Evakuasi Tsunami</h1>
           </div>
           <div class="topbar-right">
             <div class="status-chip" id="mode-chip" aria-live="polite">
               <span class="status-dot" id="mode-dot" aria-hidden="true"></span>
-              <span id="mode-text">Memuat status</span>
+              <span id="mode-text">Memeriksa data...</span>
             </div>
-            <span class="meta-mono" id="updated-at-text">Pembaruan: -</span>
+            <span class="meta-mono" id="updated-at-text">Diperbarui: -</span>
             <button type="button" class="btn btn-secondary" id="btn-refresh">
               <span class="btn-icon" data-lucide="RefreshCw"></span>
-              <span id="refresh-label">Muat ulang</span>
+              <span id="refresh-label">Perbarui</span>
             </button>
             <button type="button" class="btn btn-secondary account-pill" id="btn-open-auth">
               <span class="btn-icon" data-lucide="User"></span>
               <span class="account-pill-text">
-                <strong id="auth-pill-label">Mode Tamu · Masuk</strong>
-                <span id="auth-pill-sub">Masuk Gmail / Daftar</span>
+                <strong id="auth-pill-label">Tamu · Masuk</strong>
+                <span id="auth-pill-sub">Simpan lokasi via Gmail</span>
               </span>
             </button>
           </div>
@@ -114,106 +110,125 @@
 
         <main id="main-content" class="main-content" tabindex="-1">
           <!-- View 1: Peta & Dampak -->
-          <section class="view-section" id="view-map" aria-labelledby="active-view-title">
-            <div class="map-workspace">
-              <div class="map-primary-col">
-                <div class="panel map-panel">
-                  <div class="panel-header">
-                    <div>
-                      <h2 class="panel-title">Peta Sebaran Guncangan &amp; Lapisan Bahaya Resmi PVMBG</h2>
-                      <p class="panel-subtitle" id="map-subtitle">
-                        Klik titik mana saja di peta Indonesia untuk memeriksa zonasi resmi dan rute evakuasi.
-                      </p>
-                    </div>
-                    <div class="map-header-actions">
-                      <button type="button" class="btn btn-secondary btn-sm" id="btn-toggle-layers">
-                        <span class="btn-icon" data-lucide="Layers"></span>
-                        <span>Layer WMS</span>
-                      </button>
-                      <button type="button" class="btn btn-primary btn-sm" id="btn-map-pick">
-                        <span class="btn-icon" data-lucide="LocateFixed"></span>
-                        <span id="map-pick-label">Pilih titik di peta</span>
-                      </button>
-                    </div>
+          <section class="view-section" id="view-map" data-map-mode="default" aria-labelledby="active-view-title">
+            <div class="map-workspace" id="map-workspace">
+              <div class="panel map-panel" id="map-panel">
+                <div class="panel-header map-panel-header">
+                  <div>
+                    <h2 class="panel-title">Peta Gempa &amp; Zona Rawan Indonesia</h2>
+                    <p class="panel-subtitle" id="map-subtitle">
+                      Klik lokasi mana saja di peta untuk cek zona bahaya resmi dan jalur evakuasi terdekat.
+                    </p>
                   </div>
-
-                  <div class="map-stage">
-                    <div id="hazard-map" class="hazard-map" aria-label="Peta interaktif Indonesia"></div>
-                    <div class="wms-drawer" id="wms-drawer" hidden>
-                      <div class="wms-drawer-head">
-                        <strong>Lapisan Peta Resmi (WMS pmbgi PVMBG)</strong>
-                        <button type="button" class="icon-btn" id="btn-close-wms" aria-label="Tutup panel layer">
-                          <span data-lucide="X"></span>
-                        </button>
-                      </div>
-                      <p class="wms-note">
-                        Mengakses endpoint publik WMS MAGMA melalui proxy validasi whitelist.
-                      </p>
-                      <div class="wms-opacity-row">
-                        <label for="wms-opacity">Transparansi overlay</label>
-                        <input id="wms-opacity" type="range" min="0.2" max="0.95" step="0.05" value="0.65" />
-                      </div>
-                      <div id="wms-layer-list" class="wms-layer-list"></div>
+                  <div class="map-header-actions">
+                    <div class="map-mode-group" role="group" aria-label="Mode tampilan peta">
+                      <button type="button" class="map-mode-btn is-active" id="btn-mode-default" data-map-mode="default" aria-pressed="true" title="Tampilan peta normal">
+                        <span class="btn-icon" data-lucide="Columns2"></span>
+                        <span>Default</span>
+                      </button>
+                      <button type="button" class="map-mode-btn" id="btn-mode-theater" data-map-mode="theater" aria-pressed="false" title="Tampilan lebar sebaris penuh">
+                        <span class="btn-icon" data-lucide="RectangleHorizontal"></span>
+                        <span>Bioskop</span>
+                      </button>
+                      <button type="button" class="map-mode-btn" id="btn-mode-fullscreen" data-map-mode="fullscreen" aria-pressed="false" title="Perbesar peta layar penuh">
+                        <span class="btn-icon" data-lucide="Maximize2"></span>
+                        <span id="fullscreen-btn-label">Layar Penuh</span>
+                      </button>
                     </div>
-                  </div>
-
-                  <div class="map-legend-strip">
-                    <span class="legend-item"><i class="swatch swatch-eq"></i> Episenter kajian MAGMA</span>
-                    <span class="legend-item"><i class="swatch swatch-mmi"></i> Lingkar estimasi MMI (model turunan)</span>
-                    <span class="legend-item"><i class="swatch swatch-user"></i> Titik lokasi diperiksa</span>
-                    <span class="legend-item"><i class="swatch swatch-tes"></i> Titik evakuasi aman (TES)</span>
+                    <button type="button" class="btn btn-secondary btn-sm" id="btn-toggle-layers">
+                      <span class="btn-icon" data-lucide="Layers"></span>
+                      <span>Lapisan Peta</span>
+                    </button>
+                    <button type="button" class="btn btn-primary btn-sm" id="btn-map-pick">
+                      <span class="btn-icon" data-lucide="LocateFixed"></span>
+                      <span id="map-pick-label">Cek Titik di Peta</span>
+                    </button>
                   </div>
                 </div>
 
-                <div class="analysis-grid">
-                  <article class="panel analysis-card">
-                    <div class="panel-header">
-                      <div>
-                        <h2 class="panel-title">Kurva Atenuasi Guncangan Terhadap Jarak Episenter</h2>
-                        <p class="panel-subtitle">
-                          Model Estimasi Pendamping (Fukushima–Tanaka 1990 &amp; Wald 1999) — bukan informasi resmi PVMBG.
-                        </p>
-                      </div>
-                      <span class="mono-badge" id="curve-meta-badge">M - · - km</span>
+                <div class="map-stage">
+                  <div id="hazard-map" class="hazard-map" aria-label="Peta interaktif Indonesia"></div>
+                  <div class="wms-drawer" id="wms-drawer" hidden>
+                    <div class="wms-drawer-head">
+                      <strong>Lapisan Peta Resmi PVMBG</strong>
+                      <button type="button" class="icon-btn" id="btn-close-wms" aria-label="Tutup panel lapisan peta">
+                        <span data-lucide="X"></span>
+                      </button>
                     </div>
-                    <div id="attenuation-chart-wrap" class="chart-wrap"></div>
-                  </article>
+                    <p class="wms-note">
+                      Lapisan zona rawan bencana resmi dari MAGMA Indonesia untuk membantu membaca kondisi wilayah.
+                    </p>
+                    <div class="wms-opacity-row">
+                      <label for="wms-opacity">Kejelasan lapisan</label>
+                      <input id="wms-opacity" type="range" min="0.2" max="0.95" step="0.05" value="0.65" />
+                    </div>
+                    <div id="wms-layer-list" class="wms-layer-list"></div>
+                  </div>
+                </div>
 
-                  <article class="panel analysis-card">
-                    <div class="panel-header">
-                      <div>
-                        <h2 class="panel-title">Estimasi Kerentanan Tipologi Bangunan di Zona Episenter</h2>
-                        <p class="panel-subtitle">
-                          Referensi kesiapsiagaan struktur (model turunan) — rujuk arahan BPBD dan dinas setempat.
-                        </p>
-                      </div>
-                    </div>
-                    <div class="table-wrap">
-                      <table class="data-table" id="vulnerability-table">
-                        <thead>
-                          <tr>
-                            <th scope="col">Tipologi bangunan</th>
-                            <th scope="col">Kerentanan</th>
-                            <th scope="col">Catatan pemeriksaan</th>
-                          </tr>
-                        </thead>
-                        <tbody id="vulnerability-tbody"></tbody>
-                      </table>
-                    </div>
-                  </article>
+                <div class="map-legend-strip">
+                  <span class="legend-item"><i class="swatch swatch-eq"></i> Pusat gempa terpilih</span>
+                  <span class="legend-item"><i class="swatch swatch-mmi"></i> Area perkiraan getaran</span>
+                  <span class="legend-item"><i class="swatch swatch-user"></i> Titik lokasi Anda</span>
+                  <span class="legend-item"><i class="swatch swatch-tes"></i> Titik aman evakuasi (TES)</span>
                 </div>
               </div>
 
-              <aside class="panel inspector-panel" aria-label="Panel kajian dan navigasi">
+              <div class="analysis-grid">
+                <article class="panel analysis-card">
+                  <div class="panel-header">
+                    <div>
+                      <h2 class="panel-title">Seberapa Kuat Guncangan di Jarak Anda?</h2>
+                      <p class="panel-subtitle">
+                        Perkiraan getaran berkurang seiring menjauh dari pusat gempa (model pendukung, bukan info resmi PVMBG).
+                      </p>
+                    </div>
+                    <span class="mono-badge" id="curve-meta-badge">M - · - km</span>
+                  </div>
+                  <div id="attenuation-chart-wrap" class="chart-wrap"></div>
+                  <details class="formula-note">
+                    <summary>Lihat rumus &amp; dasar perhitungan ilmiah</summary>
+                    <p>
+                      Kurva ini memadukan persamaan atenuasi <strong>Fukushima–Tanaka (1990)</strong> dan skala intensitas getaran <strong>Wald dkk. (1999)</strong> sebagai alat bantu pemahaman masyarakat:
+                    </p>
+                    <code>log10(PGA) = 0.41·M - log10(R + 0.032·10^(0.41·M)) - 0.0034·R + 1.30</code>
+                  </details>
+                </article>
+
+                <article class="panel analysis-card">
+                  <div class="panel-header">
+                    <div>
+                      <h2 class="panel-title">Perkiraan Dampak pada Jenis Bangunan</h2>
+                      <p class="panel-subtitle">
+                        Panduan sederhana untuk memeriksa kondisi rumah atau gedung — tetap ikuti arahan BPBD setempat.
+                      </p>
+                    </div>
+                  </div>
+                  <div class="table-wrap">
+                    <table class="data-table" id="vulnerability-table">
+                      <thead>
+                        <tr>
+                          <th scope="col">Jenis bangunan</th>
+                          <th scope="col">Tingkat risiko</th>
+                          <th scope="col">Saran pemeriksaan</th>
+                        </tr>
+                      </thead>
+                      <tbody id="vulnerability-tbody"></tbody>
+                    </table>
+                  </div>
+                </article>
+              </div>
+
+              <aside class="panel inspector-panel" aria-label="Panel informasi gempa dan rute evakuasi">
                 <div class="tab-bar" role="tablist" aria-label="Panel informasi">
                   <button type="button" role="tab" class="tab-btn is-active" aria-selected="true" data-tab="official">
-                    Kajian resmi
+                    Info Gempa
                   </button>
                   <button type="button" role="tab" class="tab-btn" aria-selected="false" data-tab="catalog">
-                    Daftar &amp; simulasi
+                    Riwayat &amp; Latihan
                   </button>
                   <button type="button" role="tab" class="tab-btn" aria-selected="false" data-tab="location">
-                    Lokasi &amp; evakuasi
+                    Cek Lokasi Anda
                   </button>
                 </div>
 
@@ -228,7 +243,7 @@
                       <input
                         id="eq-search-input"
                         type="search"
-                        placeholder="Cari wilayah atau kota"
+                        placeholder="Cari kota atau wilayah..."
                         maxlength="80"
                       />
                       <button type="submit" class="btn btn-secondary btn-sm">Cari</button>
@@ -246,14 +261,14 @@
                   </form>
 
                   <div class="catalog-section">
-                    <h3 class="section-mini-title">Kajian gempa bumi</h3>
+                    <h3 class="section-mini-title">Catatan gempa bumi terbaru</h3>
                     <div id="eq-list" class="stack-list"></div>
                   </div>
 
                   <div class="catalog-section">
-                    <h3 class="section-mini-title">Skenario latihan historis (Simulasi edukasi)</h3>
+                    <h3 class="section-mini-title">Latihan simulasi kejadian terdahulu</h3>
                     <p class="section-mini-note">
-                      Berdasarkan data historis untuk melatih estimasi radius dampak dan rute evakuasi — bukan prakiraan masa depan.
+                      Belajar memahami potensi dampak dan jalur penyelamatan dari gempa bersejarah — bukan ramalan masa depan.
                     </p>
                     <div id="scenario-list" class="stack-list"></div>
                   </div>
@@ -262,18 +277,18 @@
                 <div class="tab-pane" id="tab-location" role="tabpanel" hidden>
                   <div class="location-controls">
                     <p class="panel-subtitle">
-                      Periksa zonasi resmi MAGMA (<code>my-location</code>) dan rute jalan kaki menuju titik aman.
+                      Periksa apakah titik Anda masuk zona rawan resmi PVMBG dan temukan rute jalan kaki ke tempat tinggi terdekat.
                     </p>
                     <div class="btn-row">
                       <button type="button" class="btn btn-primary" id="btn-gps-check">
                         <span class="btn-icon" data-lucide="LocateFixed"></span>
-                        <span>Gunakan GPS perangkat</span>
+                        <span>Pakai Lokasi Saya (GPS)</span>
                       </button>
                       <button type="button" class="btn btn-secondary" id="btn-pick-from-tab">
-                        <span>Klik di peta</span>
+                        <span>Klik di Peta</span>
                       </button>
                       <button type="button" class="btn btn-secondary" id="btn-save-location" hidden>
-                        <span>Simpan lokasi</span>
+                        <span>Simpan Lokasi</span>
                       </button>
                     </div>
 
@@ -302,10 +317,9 @@
 
                   <div id="location-result" class="location-result" aria-live="polite">
                     <div class="empty-box">
-                      Pilih salah satu wilayah pesisir atau klik titik pada peta untuk menghitung rute evakuasi tsunami dan melihat status zona PVMBG.
+                      Pilih salah satu daerah pesisir atau klik titik mana saja di peta untuk melihat status keamanan dan jalur evakuasi tsunami.
                     </div>
                   </div>
-                  <div id="inline-seq-slot"></div>
                 </div>
               </aside>
             </div>
@@ -433,12 +447,7 @@
             </div>
           </section>
 
-          <!-- View 4: Evaluasi UX (Behavioral + Attitudinal) -->
-          <section class="view-section" id="view-ux" hidden>
-            <div class="ux-workspace" id="ux-workspace"></div>
-          </section>
-
-          <!-- View 5: Status & Kepatuhan -->
+          <!-- View 4: Info Data & Keamanan -->
           <section class="view-section" id="view-compliance" hidden>
             <div class="compliance-grid" id="compliance-content"></div>
           </section>

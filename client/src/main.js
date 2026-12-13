@@ -1,15 +1,18 @@
 import './styles.css';
 import {
   AlertTriangle,
-  BarChart3,
   BookOpen,
   Check,
+  Columns2,
   Compass,
   Layers,
   LocateFixed,
   Map as MapIcon,
+  Maximize2,
+  Minimize2,
   Moon,
   Mountain,
+  RectangleHorizontal,
   RefreshCw,
   ShieldCheck,
   Sun,
@@ -24,21 +27,22 @@ import {
   fetchProvinces,
   fetchScenarios,
   fetchSystemStatus,
-  fetchUxMetrics,
-  submitUxMetrics,
 } from './api.js';
 import { renderAttenuationChart } from './attenuationChart.js';
 import { initAuthController } from './authUi.js';
 import { createLucideSvg, el, formatTimeDisplay, renderSanitizedHtml } from './dom.js';
 import { HazardMapController } from './mapController.js';
 import { initTourController } from './tour.js';
-import { createInlineSeqCard, createUxTracker, renderUxWorkspace } from './uxMetrics.js';
+import { createUxTracker } from './uxMetrics.js';
 
 const ICON_MAP = {
   Map: MapIcon,
   Mountain,
   Compass,
-  BarChart3,
+  Columns2,
+  RectangleHorizontal,
+  Maximize2,
+  Minimize2,
   ShieldCheck,
   BookOpen,
   AlertTriangle,
@@ -53,11 +57,10 @@ const ICON_MAP = {
 };
 
 const VIEW_TITLES = {
-  map: 'Peta & Analisis Dampak Gempa',
-  multihazard: 'Pemantauan Multi-Bencana PVMBG',
-  evacuation: 'Panduan Evakuasi & Kesiapsiagaan',
-  ux: 'Evaluasi Metrik UX (Perilaku & Sikap)',
-  compliance: 'Status Gateway API, Keamanan & Lisensi',
+  map: 'Peta Gempa & Evakuasi Tsunami',
+  multihazard: 'Info Gunung Api, Longsor & Bencana Terkini',
+  evacuation: 'Panduan Selamat & Tas Siaga Bencana',
+  compliance: 'Info Sumber Data, Keamanan & Lisensi',
 };
 
 const CHECKLIST_ITEMS = [
@@ -76,6 +79,8 @@ const LOCAL_SAVED_KEY = 'gema_saved_locations_v2';
 const state = {
   activeView: 'map',
   activeTab: 'official',
+  mapMode: 'default',
+  preFullscreenMode: 'default',
   theme: localStorage.getItem('gema_theme') === 'dark' ? 'dark' : 'light',
   earthquakes: [],
   scenarios: [],
@@ -146,16 +151,16 @@ function updateTopbarStatus({ mode, stale, updatedAt, source, disclaimer, diagno
   modeChip.classList.remove('is-live', 'is-demo', 'is-stale');
   if (mode === 'live' && !stale) {
     modeChip.classList.add('is-live');
-    modeText.textContent = 'API MAGMA langsung';
+    modeText.textContent = 'Data Resmi Aktif';
   } else if (mode === 'live' && stale) {
     modeChip.classList.add('is-stale');
-    modeText.textContent = 'Data cache (tertahan)';
+    modeText.textContent = 'Data Tersimpan (Cache)';
   } else {
     modeChip.classList.add('is-demo');
-    modeText.textContent = 'Mode simulasi / fallback';
+    modeText.textContent = 'Mode Latihan / Cadangan';
   }
 
-  updatedEl.textContent = updatedAt ? `Pembaruan: ${formatTimeDisplay(updatedAt)}` : 'Pembaruan: Data simulasi';
+  updatedEl.textContent = updatedAt ? `Diperbarui: ${formatTimeDisplay(updatedAt)}` : 'Diperbarui: Mode latihan';
   if (source && sourceEl) {
     sourceEl.textContent = `Sumber: ${source}`;
   }
@@ -212,14 +217,14 @@ function renderOfficialInspector(eventData, isScenario = false) {
   }
 
   const tsunamiBadge = eventData.berpotensi_tsunami
-    ? el('span', { className: 'mono-badge badge-danger' }, 'Berpotensi tsunami')
-    : el('span', { className: 'mono-badge badge-safe' }, 'Tidak berpotensi tsunami');
+    ? el('span', { className: 'mono-badge badge-danger' }, 'Waspada Tsunami')
+    : el('span', { className: 'mono-badge badge-safe' }, 'Aman');
 
   const descBox = el('div', { className: 'official-html-box' });
-  renderSanitizedHtml(descBox, eventData.deskripsiHtml || '<p>Tidak ada deskripsi tambahan.</p>');
+  renderSanitizedHtml(descBox, eventData.deskripsiHtml || '<p>Belum ada keterangan tambahan untuk gempa ini.</p>');
 
   const recoBox = el('div', { className: 'official-html-box' });
-  renderSanitizedHtml(recoBox, eventData.rekomendasiHtml || '<p>Ikuti arahan resmi PVMBG dan BPBD setempat.</p>');
+  renderSanitizedHtml(recoBox, eventData.rekomendasiHtml || '<p>Tetap tenang dan ikuti arahan resmi PVMBG serta BPBD setempat.</p>');
 
   const card = el(
     'div',
@@ -227,7 +232,7 @@ function renderOfficialInspector(eventData, isScenario = false) {
     el(
       'div',
       { className: 'list-card-head' },
-      el('span', { className: 'mono-badge' }, isScenario ? 'Skenario latihan historis' : 'Kajian resmi MAGMA'),
+      el('span', { className: 'mono-badge' }, isScenario ? 'Latihan sejarah gempa' : 'Laporan resmi MAGMA'),
       tsunamiBadge
     ),
     el('h3', { className: 'panel-title' }, eventData.judul),
@@ -235,33 +240,34 @@ function renderOfficialInspector(eventData, isScenario = false) {
     el(
       'div',
       { className: 'eq-metric-row' },
-      el('div', { className: 'metric-box' }, el('span', { className: 'metric-label' }, 'Magnitudo'), el('span', { className: 'metric-value' }, `M ${Number(eventData.magnitude).toFixed(1)}`)),
+      el('div', { className: 'metric-box' }, el('span', { className: 'metric-label' }, 'Kekuatan'), el('span', { className: 'metric-value' }, `M ${Number(eventData.magnitude).toFixed(1)}`)),
       el('div', { className: 'metric-box' }, el('span', { className: 'metric-label' }, 'Kedalaman'), el('span', { className: 'metric-value' }, `${eventData.kedalaman} km`)),
       el(
         'div',
         { className: 'metric-box' },
-        el('span', { className: 'metric-label' }, 'Estimasi MMI pusat'),
+        el('span', { className: 'metric-label' }, 'Guncangan pusat'),
         el('span', { className: 'metric-value' }, state.attenuation?.epicenterImpact?.roman || '-')
       )
     ),
     el(
       'div',
       { className: 'kv-list' },
-      el('div', { className: 'kv-row' }, el('dt', {}, 'Waktu kejadian'), el('dd', { className: 'meta-mono' }, `${eventData.local_datetime || '-'} ${eventData.time_zone || ''}`)),
-      el('div', { className: 'kv-row' }, el('dt', {}, 'Koordinat pusat'), el('dd', { className: 'meta-mono' }, `${Number(eventData.latitude).toFixed(2)}, ${Number(eventData.longitude).toFixed(2)}`)),
+      el('div', { className: 'kv-row' }, el('dt', {}, 'Waktu gempa'), el('dd', { className: 'meta-mono' }, `${eventData.local_datetime || '-'} ${eventData.time_zone || ''}`)),
+      el('div', { className: 'kv-row' }, el('dt', {}, 'Titik pusat'), el('dd', { className: 'meta-mono' }, `${Number(eventData.latitude).toFixed(2)}, ${Number(eventData.longitude).toFixed(2)}`)),
       eventData.intensitas
-        ? el('div', { className: 'kv-row' }, el('dt', {}, 'Intensitas tercatat'), el('dd', {}, eventData.intensitas))
-        : null
+        ? el('div', { className: 'kv-row' }, el('dt', {}, 'Getaran terasa'), el('dd', {}, eventData.intensitas))
+        : null,
+      el('div', { className: 'kv-row' }, el('dt', {}, 'Status tsunami'), el('dd', {}, eventData.berpotensi_tsunami ? 'Berpotensi tsunami — ikuti arahan evakuasi resmi' : 'Aman (tidak berpotensi tsunami)'))
     ),
-    el('h4', { className: 'section-mini-title' }, 'Deskripsi kajian'),
+    el('h4', { className: 'section-mini-title' }, 'Penjelasan kondisi gempa'),
     descBox,
-    el('h4', { className: 'section-mini-title' }, 'Rekomendasi resmi PVMBG'),
+    el('h4', { className: 'section-mini-title' }, 'Saran resmi PVMBG'),
     recoBox,
     el(
       'div',
       { className: 'attribution-box' },
       isScenario
-        ? 'Catatan: Skenario latihan historis untuk edukasi evakuasi — bukan prakiraan atau peringatan resmi PVMBG.'
+        ? 'Catatan: Latihan simulasi dari gempa masa lalu untuk belajar rute evakuasi — bukan ramalan gempa.'
         : 'Sumber resmi: MAGMA Indonesia, PVMBG. Aplikasi ini bukan kanal peringatan resmi PVMBG.'
     )
   );
@@ -409,32 +415,7 @@ function renderSavedLocations() {
 }
 
 function renderInlineSeqPrompt() {
-  const slot = document.getElementById('inline-seq-slot');
-  if (!slot) return;
-  const snap = uxTracker.getSnapshot();
-  if (snap.inlineSeqDismissed || !state.locationAssessment) {
-    slot.replaceChildren();
-    return;
-  }
-
-  slot.replaceChildren(
-    createInlineSeqCard({
-      currentScore: snap.inlineSeqScore,
-      onRate: (score) => {
-        uxTracker.setInlineSeqScore(score);
-        renderInlineSeqPrompt();
-        submitUxMetrics({ seq: score })
-          .then((res) => {
-            if (res?.aggregate) state.uxAggregate = res.aggregate;
-          })
-          .catch(() => {});
-      },
-      onDismiss: () => {
-        uxTracker.dismissInlineSeq();
-        renderInlineSeqPrompt();
-      },
-    })
-  );
+  // Menu Evaluasi UX dihilangkan untuk antarmuka publik yang sederhana.
 }
 
 function renderLocationAssessment(data) {
@@ -453,17 +434,17 @@ function renderLocationAssessment(data) {
     el(
       'div',
       { className: 'list-card-head' },
-      el('strong', {}, 'Zonasi resmi MAGMA (my-location)'),
-      el('span', { className: 'mono-badge' }, data.mode === 'live' ? 'Resmi PVMBG' : 'Simulasi')
+      el('strong', {}, 'Status Wilayah Anda (Data Resmi)'),
+      el('span', { className: data.mode === 'live' ? 'mono-badge badge-safe' : 'mono-badge' }, data.mode === 'live' ? 'Resmi PVMBG' : 'Mode Latihan')
     ),
     el(
       'dl',
       { className: 'kv-list' },
-      el('div', { className: 'kv-row' }, el('dt', {}, 'Wilayah'), el('dd', {}, `${hazard?.kab_kota || '-'}, ${hazard?.provinsi || '-'}`)),
-      el('div', { className: 'kv-row' }, el('dt', {}, 'Zona Tsunami'), el('dd', {}, hazard?.tsunami ? (hazard.tsunami.unsur || hazard.tsunami.level || hazard.tsunami.keterangan || 'Tercatat dalam KRB Tsunami') : 'Tidak berada di poligon KRB Tsunami')),
-      el('div', { className: 'kv-row' }, el('dt', {}, 'KRB Gempa'), el('dd', {}, hazard?.earthquake?.kelas || hazard?.earthquake?.remark || hazard?.earthquake?.namobj || 'Informasi tersedia di layer WMS')),
-      el('div', { className: 'kv-row' }, el('dt', {}, 'Gerakan Tanah'), el('dd', {}, hazard?.ground_movement?.unsur || hazard?.ground_movement?.keterangan || hazard?.ground_movement?.zona || 'Rendah / di luar zona utama')),
-      el('div', { className: 'kv-row' }, el('dt', {}, 'KRB Gunung Api'), el('dd', {}, hazard?.volcano ? `${hazard.volcano.namobj || hazard.volcano.nama || 'KRB'} (Indeks ${hazard.volcano.indga ?? '-'})` : 'Di luar KRB Gunung Api'))
+      el('div', { className: 'kv-row' }, el('dt', {}, 'Daerah'), el('dd', {}, `${hazard?.kab_kota || '-'}, ${hazard?.provinsi || '-'}`)),
+      el('div', { className: 'kv-row' }, el('dt', {}, 'Zona Tsunami'), el('dd', {}, hazard?.tsunami ? (hazard.tsunami.unsur || hazard.tsunami.level || hazard.tsunami.keterangan || 'Masuk wilayah rawan tsunami — kenali jalur aman') : 'Aman (di luar zona rawan tsunami)')),
+      el('div', { className: 'kv-row' }, el('dt', {}, 'Zona Gempa'), el('dd', {}, hazard?.earthquake?.kelas || hazard?.earthquake?.remark || hazard?.earthquake?.namobj || 'Lihat peta lapisan gempa resmi')),
+      el('div', { className: 'kv-row' }, el('dt', {}, 'Risiko Longsor'), el('dd', {}, hazard?.ground_movement?.unsur || hazard?.ground_movement?.keterangan || hazard?.ground_movement?.zona || 'Rendah / di luar zona utama')),
+      el('div', { className: 'kv-row' }, el('dt', {}, 'Zona Gunung Api'), el('dd', {}, hazard?.volcano ? `${hazard.volcano.namobj || hazard.volcano.nama || 'Zona Gunung Api'} (Indeks ${hazard.volcano.indga ?? '-'})` : 'Aman (di luar zona bahaya gunung api)'))
     )
   );
 
@@ -474,18 +455,18 @@ function renderLocationAssessment(data) {
         el(
           'div',
           { className: 'list-card-head' },
-          el('strong', {}, 'Estimasi guncangan di titik Anda'),
-          el('span', { className: 'mono-badge badge-warn' }, `MMI ${localShaking.roman}`)
+          el('strong', {}, 'Perkiraan getaran di lokasi Anda'),
+          el('span', { className: 'mono-badge badge-warn' }, `Skala MMI ${localShaking.roman}`)
         ),
         el(
           'dl',
           { className: 'kv-list' },
-          el('div', { className: 'kv-row' }, el('dt', {}, 'Jarak dari episenter'), el('dd', { className: 'meta-mono' }, `${localShaking.distanceKm} km`)),
-          el('div', { className: 'kv-row' }, el('dt', {}, 'Estimasi PGA'), el('dd', { className: 'meta-mono' }, `${localShaking.pgaG} g (${localShaking.pgaGal} gal)`)),
-          el('div', { className: 'kv-row' }, el('dt', {}, 'Waktu tiba P / S'), el('dd', { className: 'meta-mono' }, `${localShaking.pWaveSec}s / ${localShaking.sWaveSec}s`)),
-          el('div', { className: 'kv-row' }, el('dt', {}, 'Interpretasi skala'), el('dd', {}, `${localShaking.label} — ${localShaking.damageBand}`))
+          el('div', { className: 'kv-row' }, el('dt', {}, 'Jarak dari pusat gempa'), el('dd', { className: 'meta-mono' }, `${localShaking.distanceKm} km`)),
+          el('div', { className: 'kv-row' }, el('dt', {}, 'Kekuatan getaran'), el('dd', { className: 'meta-mono' }, `${localShaking.pgaG} g (${localShaking.pgaGal} gal)`)),
+          el('div', { className: 'kv-row' }, el('dt', {}, 'Perkiraan tiba gelombang'), el('dd', { className: 'meta-mono' }, `${localShaking.pWaveSec} detik (awal) / ${localShaking.sWaveSec} detik (kuat)`)),
+          el('div', { className: 'kv-row' }, el('dt', {}, 'Arti skala'), el('dd', {}, `${localShaking.label} — ${localShaking.damageBand}`))
         ),
-        el('p', { className: 'section-mini-note' }, 'Model estimasi turunan dari kajian aktif, bukan peringatan resmi PVMBG.')
+        el('p', { className: 'section-mini-note' }, 'Perkiraan pendamping dari kejadian gempa aktif, bukan peringatan resmi PVMBG.')
       )
     : null;
 
@@ -501,21 +482,21 @@ function renderLocationAssessment(data) {
     el(
       'div',
       { className: 'list-card-head' },
-      el('strong', {}, 'Rute evakuasi tsunami ke titik tinggi'),
+      el('strong', {}, 'Jalur Evakuasi Aman Terdekat'),
       el(
         'span',
         { className: route.meets202020 ? 'mono-badge badge-safe' : 'mono-badge badge-warn' },
-        route.meets202020 ? 'Sesuai 20-20-20' : '> 20 menit'
+        route.meets202020 ? 'Aman < 20 menit' : 'Perlu berangkat lebih cepat (> 20 menit)'
       )
     ),
     el(
       'dl',
       { className: 'kv-list' },
-      el('div', { className: 'kv-row' }, el('dt', {}, 'Tujuan aman (TES)'), el('dd', {}, `${route.safeZone.name} (~${route.safeZone.elevationM} mdpl)`)),
-      el('div', { className: 'kv-row' }, el('dt', {}, 'Jarak tempuh'), el('dd', { className: 'meta-mono' }, `${route.distanceKm} km (${route.distanceMeters} m)`)),
-      el('div', { className: 'kv-row' }, el('dt', {}, 'Waktu jalan kaki dewasa'), el('dd', { className: 'meta-mono' }, `${route.etaMinutesAdult} menit`)),
-      el('div', { className: 'kv-row' }, el('dt', {}, 'Waktu jalan kaki lansia/anak'), el('dd', { className: 'meta-mono' }, `${route.etaMinutesVulnerable} menit`)),
-      el('div', { className: 'kv-row' }, el('dt', {}, 'Sumber jalur'), el('dd', {}, route.routingSource === 'osrm-foot' ? 'Jaringan jalan terbuka OSRM' : 'Koridor geodetik (fallback offline)'))
+      el('div', { className: 'kv-row' }, el('dt', {}, 'Titik aman tujuan'), el('dd', {}, `${route.safeZone.name} (~${route.safeZone.elevationM} mdpl)`)),
+      el('div', { className: 'kv-row' }, el('dt', {}, 'Jarak jalan kaki'), el('dd', { className: 'meta-mono' }, `${route.distanceKm} km (${route.distanceMeters} m)`)),
+      el('div', { className: 'kv-row' }, el('dt', {}, 'Waktu tempuh dewasa'), el('dd', { className: 'meta-mono' }, `${route.etaMinutesAdult} menit`)),
+      el('div', { className: 'kv-row' }, el('dt', {}, 'Waktu tempuh lansia / anak'), el('dd', { className: 'meta-mono' }, `${route.etaMinutesVulnerable} menit`)),
+      el('div', { className: 'kv-row' }, el('dt', {}, 'Peta rute'), el('dd', {}, route.routingSource === 'osrm-foot' ? 'Mengikuti jalan setapak / jalan raya (OSRM)' : 'Garis lurus menuju tempat tinggi'))
     ),
     el('p', { className: 'section-mini-note' }, route.rule202020Status),
     routeSteps
@@ -703,25 +684,56 @@ function renderChecklist() {
   document.getElementById('checklist-progress').textContent = `${checkedCount} dari ${CHECKLIST_ITEMS.length} perlengkapan ditandai`;
 }
 
-async function loadUxView(forceRefresh = false) {
-  const container = document.getElementById('ux-workspace');
-  if (!state.uxAggregate || forceRefresh) {
-    try {
-      state.uxAggregate = await fetchUxMetrics();
-    } catch {
-      // Keep last known aggregate.
-    }
+function loadUxView() {}
+
+function syncMapModeButtons() {
+  const viewMap = document.getElementById('view-map');
+  const mapPanel = document.getElementById('map-panel');
+  const fsBtn = document.getElementById('btn-mode-fullscreen');
+  const fsLabel = document.getElementById('fullscreen-btn-label');
+
+  if (viewMap) {
+    viewMap.dataset.mapMode = state.mapMode;
   }
-  renderUxWorkspace(container, {
-    tracker: uxTracker,
-    aggregate: state.uxAggregate,
-    onRefresh: () => loadUxView(true),
-    onSubmit: async (payload) => {
-      const res = await submitUxMetrics(payload);
-      if (res?.aggregate) state.uxAggregate = res.aggregate;
-      return state.uxAggregate;
-    },
-  });
+  if (mapPanel) {
+    mapPanel.classList.toggle('is-map-fullscreen', state.mapMode === 'fullscreen');
+  }
+
+  for (const btn of document.querySelectorAll('.map-mode-btn[data-map-mode]')) {
+    const isActive = btn.dataset.mapMode === state.mapMode;
+    btn.classList.toggle('is-active', isActive);
+    btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+  }
+
+  if (fsBtn && fsLabel) {
+    const isFs = state.mapMode === 'fullscreen';
+    const iconHolder = fsBtn.querySelector('.btn-icon');
+    const iconName = isFs ? 'Minimize2' : 'Maximize2';
+    if (iconHolder) {
+      iconHolder.setAttribute('data-lucide', iconName);
+      iconHolder.replaceChildren(createLucideSvg(ICON_MAP[iconName], 16));
+    }
+    fsLabel.textContent = isFs ? 'Keluar Penuh' : 'Layar Penuh';
+  }
+}
+
+function setMapMode(nextMode) {
+  const mapPanel = document.getElementById('map-panel');
+  const targetMode = ['default', 'theater', 'fullscreen'].includes(nextMode) ? nextMode : 'default';
+
+  if (targetMode === 'fullscreen' && state.mapMode !== 'fullscreen') {
+    state.preFullscreenMode = state.mapMode;
+  }
+
+  state.mapMode = targetMode;
+  syncMapModeButtons();
+  setTimeout(() => mapController.invalidateSize(), 120);
+
+  if (targetMode !== 'fullscreen' && document.fullscreenElement === mapPanel && document.exitFullscreen) {
+    Promise.resolve(document.exitFullscreen()).catch(() => {});
+  } else if (targetMode === 'fullscreen' && mapPanel?.requestFullscreen && !document.fullscreenElement) {
+    Promise.resolve(mapPanel.requestFullscreen()).catch(() => {});
+  }
 }
 
 function renderComplianceView(statusData) {
@@ -1045,12 +1057,38 @@ document.getElementById('wms-opacity').addEventListener('input', (e) => {
 const toggleMapPick = () => {
   const next = !mapController.pickMode;
   mapController.setPickMode(next);
-  document.getElementById('map-pick-label').textContent = next ? 'Klik pada peta...' : 'Pilih titik di peta';
+  document.getElementById('map-pick-label').textContent = next ? 'Klik titik pada peta...' : 'Cek Titik di Peta';
 };
 document.getElementById('btn-map-pick').addEventListener('click', toggleMapPick);
 document.getElementById('btn-pick-from-tab').addEventListener('click', () => {
   mapController.setPickMode(true);
-  document.getElementById('map-pick-label').textContent = 'Klik pada peta...';
+  document.getElementById('map-pick-label').textContent = 'Klik titik pada peta...';
+});
+
+for (const modeBtn of document.querySelectorAll('.map-mode-btn[data-map-mode]')) {
+  modeBtn.addEventListener('click', () => {
+    const requested = modeBtn.dataset.mapMode;
+    if (requested === 'fullscreen' && state.mapMode === 'fullscreen') {
+      setMapMode(state.preFullscreenMode || 'default');
+    } else {
+      setMapMode(requested);
+    }
+  });
+}
+
+document.addEventListener('fullscreenchange', () => {
+  const mapPanel = document.getElementById('map-panel');
+  if (!document.fullscreenElement && state.mapMode === 'fullscreen' && mapPanel) {
+    state.mapMode = state.preFullscreenMode || 'default';
+    syncMapModeButtons();
+    setTimeout(() => mapController.invalidateSize(), 120);
+  }
+});
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && state.mapMode === 'fullscreen' && !document.fullscreenElement) {
+    setMapMode(state.preFullscreenMode || 'default');
+  }
 });
 
 document.getElementById('btn-save-location')?.addEventListener('click', async () => {
@@ -1135,7 +1173,7 @@ document.getElementById('btn-refresh').addEventListener('click', async () => {
   if (state.activeView === 'multihazard') {
     await loadMultihazard(true);
   }
-  label.textContent = 'Muat ulang';
+  label.textContent = 'Perbarui';
   setTimeout(() => {
     btn.disabled = false;
   }, 15_000);

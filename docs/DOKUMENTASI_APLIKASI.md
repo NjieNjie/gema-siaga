@@ -44,22 +44,21 @@ Sesuai **Ketentuan Teknis dan Keamanan Bagian 8**, aplikasi ini **tidak** melaku
 
 ## 3. Penjelasan Fitur & Alur Kerja Pengguna
 
-1. **Peta & Analisis Dampak Gempa:**
-   - Memuat daftar kajian gempa resmi (`/api/v2/earthquake-tsunami`) dan menampilkan episenter pada peta Leaflet dengan peta dasar terbuka OpenStreetMap.
-   - Pengguna dapat mengaktifkan **7 layer resmi WMS PVMBG** (`KRB Gempa Bumi`, `KRB Tsunami`, `Peta Potensi Tsunami`, `KRB Gunung Api 2023`, `Zona Rekomendasi Gunung Api`, `ZKGT Gerakan Tanah`, dan `Prakiraan Gerakan Tanah Bulanan`) lengkap dengan `GetLegendGraphic`.
-   - Menampilkan kurva SVG atenuasi guncangan (MMI vs jarak 0–350 km), lingkar kontur estimasi MMI pada peta, serta tabel kerentanan tiga tipologi bangunan Indonesia.
-2. **Daftar Kajian & Skenario Latihan Historis:**
-   - Pengguna dapat mencari kajian gempa berdasarkan wilayah/kota maupun rentang tanggal (`start_date` – `end_date`), serta memilih 3 skenario latihan historis (Mentawai–Padang, Selatan Jawa–Pangandaran, Teluk Palu) yang diberi label eksplisit `SIMULASI HISTORIS`.
-3. **Cek Lokasi Resmi & Navigasi Evakuasi Tsunami (`Lokasi & Evakuasi`):**
-   - Pengguna menekan **Gunakan GPS perangkat**, memilih preset pesisir, memasukkan koordinat, atau mengklik langsung pada peta.
-   - Server memvalidasi koordinat Indonesia (`lat -11.5..6.5`, `lng 94.5..141.5`), memanggil `/api/public/geohazard/my-location`, menghitung estimasi MMI & PGA di titik tersebut, dan mencari rute pejalan kaki menuju Tempat Evakuasi Sementara (TES) dengan elevasi >= 20 mdpl.
-4. **Pemantauan Multi-Bencana PVMBG:**
+1. **Peta Gempa & Zona Rawan Indonesia (Mode Default, Bioskop & Layar Penuh):**
+   - Memuat data gempa resmi (`/api/v2/earthquake-tsunami`) dan menampilkannya pada peta Leaflet dengan peta dasar terbuka OpenStreetMap.
+   - Dilengkapi switcher mode tampilan **Default**, **Bioskop** (peta lebar penuh sebaris), dan **Layar Penuh** (beserta tombol keluar `Escape`), serta bahasa Indonesia ramah masyarakat awam (`Aman`, `Waspada Tsunami`, `Data Resmi Aktif`).
+   - Pengguna dapat mengaktifkan **7 lapisan peta resmi WMS PVMBG** (`KRB Gempa Bumi`, `KRB Tsunami`, `Peta Potensi Tsunami`, `KRB Gunung Api 2023`, `Zona Rekomendasi Gunung Api`, `ZKGT Gerakan Tanah`, dan `Prakiraan Gerakan Tanah Bulanan`) lengkap dengan `GetLegendGraphic` via tombol **Lapisan Peta**.
+   - Menampilkan kurva SVG atenuasi guncangan (MMI vs jarak 0–350 km), blok penjelas rumus ilmiah yang dapat dibuka-tutup, lingkar kontur perkiraan guncangan pada peta, serta tabel perkiraan dampak jenis bangunan Indonesia.
+2. **Riwayat Gempa & Latihan Simulasi Historis (`Riwayat & Latihan`):**
+   - Pengguna dapat mencari gempa bumi terbaru berdasarkan kota/wilayah maupun rentang tanggal (`start_date` – `end_date`), serta memilih 3 latihan sejarah (Mentawai–Padang, Selatan Jawa–Pangandaran, Teluk Palu) dengan penafian jelas bukan ramalan masa depan.
+3. **Cek Lokasi Resmi & Jalur Evakuasi Aman (`Cek Lokasi Anda`):**
+   - Pengguna menekan **Pakai Lokasi Saya (GPS)**, memilih contoh wilayah pesisir, memasukkan koordinat, atau menekan **Cek Titik di Peta**.
+   - Server memvalidasi koordinat Indonesia (`lat -11.5..6.5`, `lng 94.5..141.5`), memanggil `/api/public/geohazard/my-location`, menghitung perkiraan getaran lokal, dan mencari rute pejalan kaki menuju Tempat Evakuasi Sementara (TES) dengan elevasi >= 20 mdpl.
+4. **Info Multi-Bencana PVMBG (`Info Multi-Bencana`):**
    - Menampilkan kartu ringkasan jumlah gunung api per level (Awas/Siaga/Waspada/Normal), daftar gunung api beserta tanggal berlaku status, laporan letusan terkini (VEN), VONA terkini, tanggapan gerakan tanah yang dapat difilter per provinsi, siaran pers PVMBG, dan umpan CAP Atom.
-5. **Panduan Evakuasi, Tur Spotlight Interaktif & Akun Opsional:**
-   - Menyajikan protokol tsunami 20-20-20, checklist Tas Siaga Bencana, panggilan cepat darurat (`112`, `115`, `117`), dan panduan **Tur Spotlight Interaktif 6 Langkah** yang dapat dilewati (*skip*) atau dinonaktifkan otomatis kapan saja.
+5. **Panduan Selamat, Tur Spotlight & Akun Opsional (`Panduan Selamat`):**
+   - Menyajikan protokol tsunami 20-20-20, checklist Tas Siaga Bencana, panggilan cepat darurat (`112`, `115`, `117`), dan panduan **Tur Spotlight SVG 4 Langkah** untuk pengguna login (dapat dilewati atau dinonaktifkan kapan saja; otomatis dilewati pada **Mode Tamu**).
    - Mendukung 3 mode akun opsional (**Google OAuth 2.0 OIDC** via JWKS RS256, **Email/Kata Sandi** PBKDF2-SHA256, atau **Mode Tamu** langsung) untuk menyinkronkan lokasi tersimpan & tas siaga.
-6. **Evaluasi Kualitas UI/UX (Behavioral & Attitudinal Metrics):**
-   - Halaman **Evaluasi UX** mengumpulkan telemetri perilaku non-invasif (*Task Completion Rate*, *Time on Task*, *Misclick & Error Rate*, *4-Stage Drop-off Funnel*, serta *Retention & Feature Usage*) bersama instrumen sikap **SUS (0–100)**, **CSAT**, **NPS (0–10)**, **UEQ-S**, dan **SEQ (1–7)** kontekstual pasca-cek lokasi.
 
 ---
 

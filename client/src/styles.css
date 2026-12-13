@@ -138,6 +138,8 @@ pre,
   display: grid;
   grid-template-columns: 248px minmax(0, 1fr);
   min-height: 100dvh;
+  max-width: 100%;
+  overflow-x: clip;
 }
 
 .sidebar {
@@ -261,6 +263,8 @@ pre,
   display: flex;
   flex-direction: column;
   min-width: 0;
+  max-width: 100%;
+  overflow-x: clip;
 }
 
 .gov-bulletin-bar {
@@ -278,9 +282,10 @@ pre,
 
 .topbar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 12px 16px;
   min-height: 62px;
   padding: 12px 24px;
   background-color: var(--bg-card);
@@ -550,6 +555,7 @@ select {
 
 /* Editorial Geological Panels */
 .panel {
+  min-width: 0;
   background-color: var(--bg-card);
   border: 1px solid var(--hairline-strong);
   border-radius: var(--radius-panel);
@@ -560,6 +566,7 @@ select {
 
 .panel-header {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-start;
   justify-content: space-between;
   gap: 12px;
@@ -612,29 +619,119 @@ select {
   border-color: transparent;
 }
 
-/* Map Workspace */
+/* Map Workspace & View Modes (Default, Bioskop, Layar Penuh) */
 .map-workspace {
   display: grid;
-  grid-template-columns: minmax(0, 1.55fr) minmax(350px, 1fr);
+  grid-template-columns: minmax(0, 1.55fr) minmax(340px, 1fr);
+  grid-template-rows: max-content auto;
+  grid-template-areas:
+    'map inspector'
+    'analysis inspector';
   gap: 20px;
   align-items: start;
 }
 
-.map-primary-col {
+.map-panel {
+  grid-area: map;
+  min-width: 0;
+}
+
+.view-section[data-map-mode='theater'] .map-workspace {
+  grid-template-areas:
+    'map map'
+    'analysis inspector';
+}
+
+.view-section[data-map-mode='theater'] .hazard-map {
+  height: clamp(460px, 66vh, 640px);
+}
+
+.map-panel.is-map-fullscreen,
+.map-panel:fullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: 1400;
   display: flex;
   flex-direction: column;
-  gap: 20px;
-  min-width: 0;
+  width: 100vw;
+  height: 100dvh;
+  margin: 0;
+  padding: 14px 18px;
+  border-radius: 0;
+  border: 0;
+  background-color: var(--bg-card);
+  overflow: hidden;
+}
+
+.map-panel.is-map-fullscreen .map-stage,
+.map-panel:fullscreen .map-stage {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.map-panel.is-map-fullscreen .hazard-map,
+.map-panel:fullscreen .hazard-map {
+  height: 100%;
+  min-height: 300px;
 }
 
 .map-header-actions {
   display: flex;
+  align-items: center;
   gap: 8px;
   flex-wrap: wrap;
+  max-width: 100%;
+}
+
+.map-mode-group {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 2px;
+  padding: 3px;
+  border-radius: var(--radius-control);
+  background-color: var(--bg-raised);
+  border: 1px solid var(--hairline-strong);
+  max-width: 100%;
+}
+
+.map-mode-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 30px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--radius-badge);
+  background: transparent;
+  color: var(--ink-secondary);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 150ms var(--ease), color 150ms var(--ease);
+}
+
+.map-mode-btn:hover {
+  color: var(--ink-primary);
+}
+
+.map-mode-btn.is-active {
+  background-color: var(--bg-card);
+  color: var(--accent);
+  box-shadow: var(--shadow-sm);
+}
+
+.map-mode-btn .btn-icon svg {
+  width: 15px;
+  height: 15px;
 }
 
 .map-stage {
   position: relative;
+  min-width: 0;
+  max-width: 100%;
   border-radius: var(--radius-card);
   overflow: hidden;
   border: 1px solid var(--hairline-strong);
@@ -642,7 +739,9 @@ select {
 
 .hazard-map {
   width: 100%;
+  max-width: 100%;
   height: 450px;
+  overflow: hidden;
   background-color: var(--bg-raised);
 }
 
@@ -767,9 +866,44 @@ select {
 
 /* Analysis Grid */
 .analysis-grid {
+  grid-area: analysis;
   display: grid;
   grid-template-columns: 1fr;
   gap: 16px;
+  min-width: 0;
+}
+
+.formula-note {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--hairline);
+  background-color: var(--bg-raised);
+  font-size: 12px;
+  color: var(--ink-secondary);
+}
+
+.formula-note summary {
+  font-weight: 600;
+  color: var(--ink-primary);
+  cursor: pointer;
+}
+
+.formula-note p {
+  margin: 8px 0 6px;
+  line-height: 1.5;
+}
+
+.formula-note code {
+  display: block;
+  overflow-x: auto;
+  padding: 6px 8px;
+  border-radius: 4px;
+  background-color: var(--bg-card);
+  border: 1px solid var(--hairline);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-primary);
 }
 
 .chart-wrap {
@@ -809,6 +943,8 @@ select {
 
 /* Inspector Panel */
 .inspector-panel {
+  grid-area: inspector;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -1709,6 +1845,14 @@ select {
 /* Responsive Breakpoints */
 @media (max-width: 1120px) {
   .map-workspace,
+  .view-section[data-map-mode='theater'] .map-workspace {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      'map'
+      'inspector'
+      'analysis';
+  }
+
   .multihazard-grid,
   .compliance-grid,
   .ux-two-col,
@@ -1765,11 +1909,19 @@ select {
   }
 
   .main-content {
-    padding: 16px 16px 24px;
+    padding: 14px 12px 24px;
+  }
+
+  .panel {
+    padding: 14px;
   }
 
   .hazard-map {
     height: 320px;
+  }
+
+  .map-mode-btn span:not(.btn-icon) {
+    font-size: 11px;
   }
 
   .coord-form {

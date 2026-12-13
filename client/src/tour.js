@@ -6,39 +6,32 @@ const TOUR_SEEN_SESSION_KEY = 'gema_tour_seen_v2';
 
 const TOUR_STEPS = [
   {
-    title: 'Aktifkan Lapisan Bahaya Resmi',
-    summary: 'Tumpangkan peta KRB Gempa, Tsunami, Gunung Api, dan Gerakan Tanah resmi PVMBG di sini.',
+    title: 'Tampilkan Peta Bahaya Resmi',
+    summary: 'Aktifkan peta daerah rawan gempa, tsunami, gunung api, dan longsor resmi PVMBG.',
     view: 'map',
     tab: 'official',
     selector: '#btn-toggle-layers',
   },
   {
-    title: 'Pilih Titik Cek Lokasi & Evakuasi',
-    summary: 'Klik titik pesisir mana saja di peta untuk cek zonasi my-location dan rute menuju TES terdekat.',
+    title: 'Perluas Peta ke Mode Bioskop / Penuh',
+    summary: 'Pilih tampilan Bioskop atau Layar Penuh agar membaca jalur evakuasi dan sebaran gempa lebih leluasa.',
     view: 'map',
     tab: 'official',
-    selector: '#btn-map-pick',
+    selector: '.map-mode-group',
   },
   {
-    title: 'Kajian Resmi, Simulasi & Navigasi',
-    summary: 'Beralih cepat antara kajian gempa MAGMA, skenario historis, dan kalkulator rute 20-20-20.',
+    title: 'Info Gempa & Cek Lokasi Anda',
+    summary: 'Lihat penjelasan gempa terbaru, latihan sejarah, atau cek titik lokasi Anda untuk rute jalan kaki ke tempat aman.',
     view: 'map',
     tab: 'location',
     selector: '.tab-bar',
   },
   {
-    title: 'Pantau Multi-Bencana Indonesia',
-    summary: 'Lihat status gunung api Level I–IV, letusan VEN/VONA terkini, gerakan tanah, dan umpan CAP.',
+    title: 'Info Gunung Api & Longsor Terkini',
+    summary: 'Pantau status gunung berapi Indonesia, laporan letusan terbaru, dan informasi gerakan tanah resmi PVMBG.',
     view: 'map',
     tab: null,
     selector: '[data-view="multihazard"]',
-  },
-  {
-    title: 'Evaluasi Metrik Perilaku & Sikap UX',
-    summary: 'Tinjau Task Completion Rate, Time on Task, Misclick Rate, serta kuesioner SUS, CSAT, NPS & UEQ-S.',
-    view: 'map',
-    tab: null,
-    selector: '[data-view="ux"]',
   },
 ];
 
