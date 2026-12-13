@@ -24,12 +24,16 @@ test('estimatePgaAndMmi obeys attenuation physics (larger M -> higher PGA, great
   assert.ok(['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX'].includes(near.roman));
 });
 
-test('buildAttenuationProfile marks derived model disclaimer and produces curve + vulnerability rows', () => {
-  const profile = buildAttenuationProfile({ magnitude: 6.4, kedalaman: 16 });
+test('buildAttenuationProfile marks derived model disclaimer and produces monotonic curve + vulnerability rows', () => {
+  const profile = buildAttenuationProfile({ magnitude: 7.7, kedalaman: 12 });
   assert.equal(profile.isDerivedModel, true);
   assert.equal(profile.disclaimer.includes('Bukan Informasi Resmi PVMBG'), true);
-  assert.equal(profile.curve.length, 11);
+  assert.equal(profile.curve.length, 13);
   assert.equal(profile.buildingVulnerability.length, 3);
+  for (let i = 1; i < profile.curve.length; i += 1) {
+    assert.ok(profile.curve[i].mmiNumeric <= profile.curve[i - 1].mmiNumeric);
+    assert.ok(profile.curve[i].pgaGal <= profile.curve[i - 1].pgaGal);
+  }
 });
 
 test('selectSafeZone matches curated Padang TES and provides adaptive inland point elsewhere', () => {

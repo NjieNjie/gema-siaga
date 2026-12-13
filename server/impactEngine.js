@@ -1,7 +1,7 @@
 import { MODEL_DISCLAIMER } from './config.js';
 
 const EARTH_RADIUS_KM = 6371;
-const CURVE_DISTANCES_KM = [0, 10, 20, 35, 50, 75, 100, 130, 165, 200, 250];
+const CURVE_DISTANCES_KM = [0, 10, 20, 35, 50, 75, 100, 130, 165, 200, 250, 300, 350];
 const ADULT_WALK_SPEED_MPS = 1.4;
 const VULNERABLE_WALK_SPEED_MPS = 1.0;
 
@@ -10,7 +10,8 @@ const VULNERABLE_WALK_SPEED_MPS = 1.0;
  * and elevated inland assembly points (>= 20m elevation) for tsunami preparedness routing.
  */
 export const COASTAL_SAFE_ZONES = [
-  { id: 'tes-padang-1', name: 'TES Masjid Raya / Bukit Gado-Gado, Padang', city: 'Padang', lat: -0.9585, lng: 100.3782, elevationM: 28 },
+  { id: 'tes-padang-1', name: 'Shelter Evakuasi Tsunami Darussalam / Jl. Khatib Sulaiman, Padang', city: 'Padang', lat: -0.9418, lng: 100.3622, elevationM: 22 },
+  { id: 'tes-padang-2', name: 'TES Bukit Gado-Gado, Padang Selatan', city: 'Padang', lat: -0.9585, lng: 100.3782, elevationM: 28 },
   { id: 'tes-pariaman-1', name: 'Dataran Tinggi Pauh Timur, Pariaman', city: 'Pariaman', lat: -0.6214, lng: 100.1456, elevationM: 25 },
   { id: 'tes-bengkulu-1', name: 'Bukit Pagar Dewa, Kota Bengkulu', city: 'Bengkulu', lat: -3.8295, lng: 102.3112, elevationM: 31 },
   { id: 'tes-labuan-1', name: 'Perbukitan Caringin / Tenjolahang, Pandeglang', city: 'Pandeglang', lat: -6.3712, lng: 105.8621, elevationM: 34 },
@@ -56,10 +57,10 @@ export function haversineKm(lat1, lng1, lat2, lng2) {
 }
 
 function mmiFromPgaGal(pgaGal) {
-  // Wald et al. (1999) empirical PGA-to-MMI relationship.
+  // Wald et al. (1999) empirical PGA-to-MMI relationship (continuous at log10(PGA) = 1.82, MMI V).
   const logPga = Math.log10(Math.max(pgaGal, 0.1));
   let mmiNumeric;
-  if (logPga <= 1.26) {
+  if (logPga <= 1.82) {
     mmiNumeric = 2.2 * logPga + 1.0;
   } else {
     mmiNumeric = 3.66 * logPga - 1.66;

@@ -32,7 +32,7 @@ export function renderAttenuationChart(container, attenuation, userPoint = null)
   const plotW = width - pad.left - pad.right;
   const plotH = height - pad.top - pad.bottom;
 
-  const maxDist = 250;
+  const maxDist = 350;
   const minMmi = 1;
   const maxMmi = 9;
 
@@ -44,7 +44,7 @@ export function renderAttenuationChart(container, attenuation, userPoint = null)
     viewBox: `0 0 ${width} ${height}`,
     class: 'chart-svg',
     role: 'img',
-    'aria-label': 'Grafik estimasi intensitas guncangan MMI terhadap jarak episenter hingga 250 kilometer',
+    'aria-label': 'Grafik estimasi intensitas guncangan MMI terhadap jarak episenter hingga 350 kilometer',
   });
 
   svg.appendChild(svgEl('title', {}, 'Kurva Atenuasi Guncangan Gempa (Model Estimasi Pendamping)'));
@@ -81,7 +81,7 @@ export function renderAttenuationChart(container, attenuation, userPoint = null)
   }
 
   // Distance axis ticks
-  for (const dTick of [0, 50, 100, 150, 200, 250]) {
+  for (const dTick of [0, 70, 140, 210, 280, 350]) {
     const x = xOf(dTick);
     svg.appendChild(
       svgEl(

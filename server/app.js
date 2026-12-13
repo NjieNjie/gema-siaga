@@ -66,7 +66,7 @@ function securityHeadersMiddleware(req, res, next) {
       "default-src 'self'",
       "script-src 'self'",
       "style-src 'self' 'unsafe-inline'",
-      "img-src 'self' data: https://*.tile.openstreetmap.org https://*.basemaps.cartocdn.com https://vsi.esdm.go.id",
+      "img-src 'self' data: https://tile.openstreetmap.org https://*.tile.openstreetmap.org https://vsi.esdm.go.id",
       "font-src 'self'",
       "connect-src 'self'",
       "frame-ancestors 'none'",

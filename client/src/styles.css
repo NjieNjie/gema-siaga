@@ -440,6 +440,7 @@ select {
   color: var(--ink-primary);
   font: inherit;
   font-size: 13px;
+  flex-shrink: 0;
 }
 
 /* Panels */
@@ -539,6 +540,10 @@ select {
 
 .hazard-map.is-picking {
   cursor: crosshair;
+}
+
+.hazard-map[data-map-theme='dark'] .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(180deg) brightness(0.92) contrast(0.9);
 }
 
 .wms-drawer {

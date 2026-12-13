@@ -1,15 +1,9 @@
 import L from 'leaflet';
 import { el } from './dom.js';
 
-const BASEMAPS = {
-  light: {
-    url: 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',
-    attribution: '© OpenStreetMap contributors © CARTO',
-  },
-  dark: {
-    url: 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',
-    attribution: '© OpenStreetMap contributors © CARTO',
-  },
+const BASEMAP_OSM = {
+  url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+  attribution: '© OpenStreetMap contributors',
 };
 
 export class HazardMapController {
@@ -25,9 +19,10 @@ export class HazardMapController {
     });
 
     this.theme = 'light';
-    this.baseLayer = L.tileLayer(BASEMAPS.light.url, {
-      attribution: BASEMAPS.light.attribution,
-      maxZoom: 18,
+    this.containerEl.setAttribute('data-map-theme', 'light');
+    this.baseLayer = L.tileLayer(BASEMAP_OSM.url, {
+      attribution: BASEMAP_OSM.attribution,
+      maxZoom: 19,
     }).addTo(this.map);
 
     this.eqLayerGroup = L.layerGroup().addTo(this.map);
@@ -48,13 +43,8 @@ export class HazardMapController {
 
   setTheme(theme) {
     const next = theme === 'dark' ? 'dark' : 'light';
-    if (next === this.theme) return;
     this.theme = next;
-    this.map.removeLayer(this.baseLayer);
-    this.baseLayer = L.tileLayer(BASEMAPS[next].url, {
-      attribution: BASEMAPS[next].attribution,
-      maxZoom: 18,
-    }).addTo(this.map);
+    this.containerEl.setAttribute('data-map-theme', next);
   }
 
   setPickMode(active) {
