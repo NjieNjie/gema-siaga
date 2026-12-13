@@ -1,7 +1,9 @@
 # Dokumentasi Aplikasi — GEMA-SIAGA
 
 **Nama Aplikasi:** GEMA-SIAGA (*Sistem Cerdas Analisis Dampak Gempa dan Navigasi Evakuasi Tsunami Berbasis Data MAGMA*)  
-**Tim Pengembang:** `last game` — Institut Teknologi Sepuluh Nopember (MAGMA API Hackathon 2026)
+**Tim Pengembang:** `last game` — Institut Teknologi Sepuluh Nopember (MAGMA API Hackathon 2026)  
+**URL Aplikasi Publik (HTTPS):** https://gema-siaga.panjiaji90.workers.dev/  
+**Repositori GitHub:** https://github.com/NjieNjie/gema-siaga
 
 ---
 
@@ -43,9 +45,9 @@ Sesuai **Ketentuan Teknis dan Keamanan Bagian 8**, aplikasi ini **tidak** melaku
 ## 3. Penjelasan Fitur & Alur Kerja Pengguna
 
 1. **Peta & Analisis Dampak Gempa:**
-   - Memuat daftar kajian gempa resmi (`/api/v2/earthquake-tsunami`) dan menampilkan episenter pada peta Leaflet dengan peta dasar terbuka (OSM / CARTO).
+   - Memuat daftar kajian gempa resmi (`/api/v2/earthquake-tsunami`) dan menampilkan episenter pada peta Leaflet dengan peta dasar terbuka OpenStreetMap.
    - Pengguna dapat mengaktifkan **7 layer resmi WMS PVMBG** (`KRB Gempa Bumi`, `KRB Tsunami`, `Peta Potensi Tsunami`, `KRB Gunung Api 2023`, `Zona Rekomendasi Gunung Api`, `ZKGT Gerakan Tanah`, dan `Prakiraan Gerakan Tanah Bulanan`) lengkap dengan `GetLegendGraphic`.
-   - Menampilkan kurva SVG atenuasi guncangan (MMI vs jarak 0–250 km), lingkar kontur estimasi MMI pada peta, serta tabel kerentanan tiga tipologi bangunan Indonesia.
+   - Menampilkan kurva SVG atenuasi guncangan (MMI vs jarak 0–350 km), lingkar kontur estimasi MMI pada peta, serta tabel kerentanan tiga tipologi bangunan Indonesia.
 2. **Daftar Kajian & Skenario Latihan Historis:**
    - Pengguna dapat mencari kajian gempa berdasarkan wilayah/kota maupun rentang tanggal (`start_date` – `end_date`), serta memilih 3 skenario latihan historis (Mentawai–Padang, Selatan Jawa–Pangandaran, Teluk Palu) yang diberi label eksplisit `SIMULASI HISTORIS`.
 3. **Cek Lokasi Resmi & Navigasi Evakuasi Tsunami (`Lokasi & Evakuasi`):**
@@ -63,3 +65,4 @@ Sesuai **Ketentuan Teknis dan Keamanan Bagian 8**, aplikasi ini **tidak** melaku
 - Setiap respons API menyertakan field `source`, `updatedAt`, `stale`, `mode`, dan `disclaimer`.
 - Apabila aplikasi berjalan pada jaringan lokal yang mengalami *TCP timeout* ke `vsi.esdm.go.id` (seperti kendala sejumlah peserta di Klinik MAGMA), sistem dalam `DATA_MODE=auto` tidak membiarkan aplikasi macet: gateway mencatat diagnostik jaringan pada `/api/system/status` dan menampilkan banner amber yang jujur bahwa data yang ditampilkan adalah **data simulasi/fallback**.
 - Aturan resmi `DATA_MODE=live` juga tersedia untuk lingkungan produksi cloud agar hanya menyajikan data langsung/cache MAGMA resmi.
+- **Deployment Cloudflare Workers + KV (`worker/index.js`, `worker/magmaKvGateway.js`):** Selain backend Node.js/Express (`server/`), GEMA-SIAGA tersedia langsung melalui HTTPS pada https://gema-siaga.panjiaji90.workers.dev/ dengan token dan cache respons disimpan di Cloudflare KV (`MAGMA_KV`) serta dapat dibangun ulang lewat `npm run build:cf`.

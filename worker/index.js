@@ -269,7 +269,8 @@ export function createWorkerHandler(deps = {}) {
         }
 
         if (path === '/api/wms') {
-          const requestType = validateWmsRequest(url.searchParams.get('request') || '');
+          const getParam = (name) => url.searchParams.get(name) ?? url.searchParams.get(name.toUpperCase()) ?? '';
+          const requestType = validateWmsRequest(getParam('request'));
           if (!requestType) {
             return jsonResponse(
               { error: 'Operasi WMS tidak diizinkan. Hanya GetMap dan GetLegendGraphic yang tersedia.' },
@@ -278,9 +279,7 @@ export function createWorkerHandler(deps = {}) {
           }
 
           const layerParam =
-            requestType === 'GetLegendGraphic'
-              ? url.searchParams.get('layer') || ''
-              : url.searchParams.get('layers') || '';
+            requestType === 'GetLegendGraphic' ? getParam('layer') : getParam('layers');
 
           if (!validateWmsLayer(layerParam)) {
             return jsonResponse({ error: 'Layer WMS tidak termasuk dalam whitelist resmi pmbgi PVMBG.' }, 403);
@@ -301,7 +300,7 @@ export function createWorkerHandler(deps = {}) {
                   width: '256',
                   height: '256',
                   srs: 'EPSG:3857',
-                  bbox: url.searchParams.get('bbox') || '',
+                  bbox: getParam('bbox'),
                 };
 
           try {

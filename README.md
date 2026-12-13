@@ -1,6 +1,8 @@
 # GEMA-SIAGA — Sistem Cerdas Analisis Dampak Gempa dan Navigasi Evakuasi Tsunami Berbasis Data MAGMA
 
-**Tim:** `last game` · **Kompetisi:** MAGMA API Hackathon 2026 (PVMBG – Badan Geologi, Kementerian ESDM)
+**Tim:** `last game` · **Kompetisi:** MAGMA API Hackathon 2026 (PVMBG – Badan Geologi, Kementerian ESDM)  
+**Aplikasi Live (HTTPS):** https://gema-siaga.panjiaji90.workers.dev/  
+**Repositori GitHub:** https://github.com/NjieNjie/gema-siaga
 
 > **Atribusi & Penafian Wajib:**  
 > Sumber data kebencanaan resmi berasal dari **MAGMA Indonesia, PVMBG**. **Aplikasi ini bukan kanal peringatan resmi PVMBG.** Seluruh hasil perhitungan atenuasi guncangan (PGA/MMI), estimasi kerentanan tipologi bangunan, dan rute evakuasi tsunami merupakan **Model Estimasi Pendamping (Turunan)** untuk mendukung kesiapsiagaan masyarakat serta tidak mengubah atau menafsirkan ulang status resmi PVMBG maupun melakukan prakiraan bencana di masa depan.
@@ -42,7 +44,7 @@ Seluruh bahan wajib pengumpulan sesuai **Bagian 6 Peraturan MAGMA API Hackathon 
 - **Peta Interaktif & Integrasi 7 Layer Resmi WMS PVMBG:**
   - Menampilkan peta Indonesia dengan overlay resmi `pmbgi:krb_gempa_bumi_indonesia`, `pmbgi:krb_tsunami_indonesia`, `pmbgi:peta_potensi_tsunami_indonesia`, `pmbgi:KRB_GA_2023_KSP`, `pmbgi:ga_rek`, `pmbgi:zkgt_indonesia`, serta `pmbgi:prakiraan_{tahun}_{bulan}` dan legendanya (`GetLegendGraphic`) melalui proxy tervalidasi whitelist (`/api/wms`).
 - **Model Estimasi Pendamping Dampak Gempa (Atenuasi PGA & MMI):**
-  - Menghitung perkiraan Peak Ground Acceleration (Fukushima & Tanaka, 1990) dan skala MMI (Wald dkk., 1999) pada jarak 0–250 km dalam bentuk lingkar peta, grafik kurva SVG interaktif, waktu tiba gelombang P/S referensi, serta matriks kerentanan 3 tipologi bangunan Indonesia.
+  - Menghitung perkiraan Peak Ground Acceleration (Fukushima & Tanaka, 1990) dan skala MMI (Wald dkk., 1999) pada jarak 0–350 km dalam bentuk lingkar peta, grafik kurva SVG interaktif, waktu tiba gelombang P/S referensi, serta matriks kerentanan 3 tipologi bangunan Indonesia.
 - **Cek Zona Resmi (`my-location`) & Navigasi Evakuasi Tsunami:**
   - Memeriksa koordinat pengguna melalui endpoint publik `/api/public/geohazard/my-location`, lalu menghitung rute jalan kaki ke Titik Evakuasi Sementara (TES) / dataran tinggi terdekat menggunakan layanan terbuka **OSRM** (dengan fallback koridor geodetik offline), dilengkapi estimasi waktu tempuh dewasa vs lansia serta evaluasi standar **20-20-20**.
 - **Pemantauan Multi-Bencana PVMBG & Panduan Kesiapsiagaan:**
@@ -106,8 +108,9 @@ Buka browser di `http://localhost:3000/`.
 # Menjalankan 23 uji otomatis (unit, atenuasi, proteksi gateway, Worker KV, keamanan API)
 npm test
 
-# Membangun bundle Cloudflare Worker
+# Membangun bundle Cloudflare Worker & Build Output v1 (`cf deploy --prebuilt`)
 npm run build:worker
+npm run build:cf
 
 # Memeriksa kerentanan dependensi
 npm audit
@@ -115,9 +118,16 @@ npm audit
 
 ---
 
-## 6. Deployment Daring (HTTPS Publik)
+## 6. Deployment Daring (HTTPS Publik) & Verifikasi API Langsung
 
-Proyek ini mendukung deployment ke **Cloudflare Workers + KV** ([`worker/`](worker/)) maupun kontainer/server mandiri via [`Dockerfile`](Dockerfile) dan [`render.yaml`](render.yaml) (Render, Railway, atau VPS). Pastikan mengisi `MAGMA_APP_ID` dan `MAGMA_SECRET_KEY` sebagai *Environment Variable / Worker Secret* (jangan pernah menuliskan kredensial ke repositori Git).
+Aplikasi aktif secara publik melalui **Cloudflare Workers + KV** pada:
+- **URL Aplikasi:** https://gema-siaga.panjiaji90.workers.dev/
+
+Proyek ini juga mendukung kontainer/server mandiri via [`Dockerfile`](Dockerfile) dan [`render.yaml`](render.yaml) (Render, Railway, atau VPS). Pastikan mengisi `MAGMA_APP_ID` dan `MAGMA_SECRET_KEY` sebagai *Environment Variable / Worker Secret* (jangan pernah menuliskan kredensial ke repositori Git).
+
+### Hasil Verifikasi Konektivitas API MAGMA (13 Desember 2026)
+- **Jaringan Tethering Lokal (`npm run magma:check -- --login`):** `UPSTREAM_HTTP 200`, token berhasil diperoleh dalam ~1,2 detik dan disimpan di `.cache/magma-token.json`. Endpoint `/api/earthquakes`, `/api/location/assess`, `/api/multihazard`, `/api/provinces`, `/api/ground-movement`, dan `/api/wms` (`GetLegendGraphic`) mengembalikan data langsung PVMBG (`HTTP 200`, `mode: "live"`, tanpa blokir WAF).
+- **Cloudflare Edge Workers (`https://gema-siaga.panjiaji90.workers.dev/`):** Menggunakan token cache di `MAGMA_KV` (`magma:token`) sehingga tidak memanggil `/login/stakeholder` berulang dalam jendela 1 jam. Seluruh endpoint API utama (`/api/earthquakes` 1,43s, `/api/location/assess` 1,13s, `/api/multihazard` 1,26s, `/api/wms?GetLegendGraphic` 0,13s) merespons `HTTP 200` (`mode: "live"`, `lastWafSupportId: null`, zero console/HTTP errors di peramban), sedangkan operasi terlarang `GetCapabilities` ditolak `HTTP 403`.
 
 ---
 

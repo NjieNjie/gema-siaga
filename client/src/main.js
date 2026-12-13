@@ -364,10 +364,10 @@ function renderLocationAssessment(data) {
       'dl',
       { className: 'kv-list' },
       el('div', { className: 'kv-row' }, el('dt', {}, 'Wilayah'), el('dd', {}, `${hazard?.kab_kota || '-'}, ${hazard?.provinsi || '-'}`)),
-      el('div', { className: 'kv-row' }, el('dt', {}, 'Zona Tsunami'), el('dd', {}, hazard?.tsunami ? hazard.tsunami.unsur || 'Tercatat dalam KRB Tsunami' : 'Tidak berada di poligon KRB Tsunami')),
-      el('div', { className: 'kv-row' }, el('dt', {}, 'KRB Gempa'), el('dd', {}, hazard?.earthquake?.kelas || hazard?.earthquake?.remark || 'Informasi tersedia di layer WMS')),
-      el('div', { className: 'kv-row' }, el('dt', {}, 'Gerakan Tanah'), el('dd', {}, hazard?.ground_movement?.zona || hazard?.ground_movement?.keterangan || 'Rendah / di luar zona utama')),
-      el('div', { className: 'kv-row' }, el('dt', {}, 'KRB Gunung Api'), el('dd', {}, hazard?.volcano ? `${hazard.volcano.namobj || 'KRB'} (Indeks ${hazard.volcano.indga ?? '-'})` : 'Di luar KRB Gunung Api'))
+      el('div', { className: 'kv-row' }, el('dt', {}, 'Zona Tsunami'), el('dd', {}, hazard?.tsunami ? (hazard.tsunami.unsur || hazard.tsunami.level || hazard.tsunami.keterangan || 'Tercatat dalam KRB Tsunami') : 'Tidak berada di poligon KRB Tsunami')),
+      el('div', { className: 'kv-row' }, el('dt', {}, 'KRB Gempa'), el('dd', {}, hazard?.earthquake?.kelas || hazard?.earthquake?.remark || hazard?.earthquake?.namobj || 'Informasi tersedia di layer WMS')),
+      el('div', { className: 'kv-row' }, el('dt', {}, 'Gerakan Tanah'), el('dd', {}, hazard?.ground_movement?.unsur || hazard?.ground_movement?.keterangan || hazard?.ground_movement?.zona || 'Rendah / di luar zona utama')),
+      el('div', { className: 'kv-row' }, el('dt', {}, 'KRB Gunung Api'), el('dd', {}, hazard?.volcano ? `${hazard.volcano.namobj || hazard.volcano.nama || 'KRB'} (Indeks ${hazard.volcano.indga ?? '-'})` : 'Di luar KRB Gunung Api'))
     )
   );
 

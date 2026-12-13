@@ -318,7 +318,8 @@ export function createApp(options = {}) {
   });
 
   app.get('/api/wms', async (req, res) => {
-    const requestType = validateWmsRequest(String(req.query.request || ''));
+    const getParam = (name) => String(req.query[name] ?? req.query[name.toUpperCase()] ?? '');
+    const requestType = validateWmsRequest(getParam('request'));
     if (!requestType) {
       return res.status(403).json({
         error: 'Operasi WMS tidak diizinkan. Hanya GetMap dan GetLegendGraphic yang tersedia.',
@@ -326,9 +327,7 @@ export function createApp(options = {}) {
     }
 
     const layerParam =
-      requestType === 'GetLegendGraphic'
-        ? String(req.query.layer || '')
-        : String(req.query.layers || '');
+      requestType === 'GetLegendGraphic' ? getParam('layer') : getParam('layers');
 
     if (!validateWmsLayer(layerParam)) {
       return res.status(403).json({
@@ -357,7 +356,7 @@ export function createApp(options = {}) {
             width: '256',
             height: '256',
             srs: 'EPSG:3857',
-            bbox: String(req.query.bbox || ''),
+            bbox: getParam('bbox'),
           };
 
     try {

@@ -10,6 +10,7 @@
     "dev:server": "node --watch server/index.js",
     "build": "vite build",
     "build:worker": "node_modules/.bin/esbuild worker/index.js --bundle --format=esm --target=es2022 --outfile=dist/worker.js",
+    "build:cf": "npm run build && npm run build:worker && node scripts/build-cf-output.mjs",
     "start": "node server/index.js",
     "test": "node --test tests/*.test.mjs",
     "magma:check": "node scripts/magma-check.mjs",

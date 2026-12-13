@@ -71,3 +71,11 @@ $ npm test
 ✔ Worker handler blocks GetCapabilities and unapproved WMS layers with 403 and validates location bounds
 ℹ tests 23 | pass 23 | fail 0
 ```
+
+---
+
+## 4. Verifikasi Deployment HTTPS & Pemindaian Riwayat Git (13 Desember 2026)
+
+- **Endpoint HTTPS Publik:** `https://gema-siaga.panjiaji90.workers.dev/` diverifikasi mengembalikan header `strict-transport-security: max-age=31536000; includeSubDomains`, `content-security-policy` ketat (`script-src 'self'`, `object-src 'none'`, `frame-ancestors 'none'`), `x-frame-options: DENY`, `x-content-type-options: nosniff`, serta `HTTP 403` untuk permintaan terlarang `WMS GetCapabilities`.
+- **Pengujian Konektivitas Live API MAGMA:** Berjalan lancar dengan `mode: "live"` tanpa timeout maupun penolakan WAF (`lastWafSupportId: null`, `lastUpstreamError: null`), dengan token disimpan di server `.cache/magma-token.json` dan Cloudflare KV `MAGMA_KV` (`tokenCached: true`) serta nol kebocoran kredensial di `/api/system/status` maupun UI.
+- **Pemindaian Riwayat Git:** Seluruh riwayat commit dipindai sebelum publikasi ke GitHub (`https://github.com/NjieNjie/gema-siaga`) dan dipastikan bebas dari `MAGMA_APP_ID`, `MAGMA_SECRET_KEY`, `.env`, `.cache/`, serta file build `.cloudflare/`.

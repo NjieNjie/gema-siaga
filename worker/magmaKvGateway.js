@@ -289,7 +289,10 @@ export class MagmaKvGateway {
       }
 
       try {
-        const headers = { Accept: 'application/json' };
+        const isXml = pathWithQuery.includes('/cap/');
+        const headers = {
+          Accept: isXml ? 'application/atom+xml, application/xml, text/xml' : 'application/json',
+        };
         if (requiresAuth) {
           const bearer = await this.getAccessToken(false);
           headers.Authorization = `Bearer ${bearer}`;
@@ -330,7 +333,6 @@ export class MagmaKvGateway {
           throw err;
         }
 
-        const isXml = pathWithQuery.includes('/cap/');
         const parsedData = isXml ? rawText : JSON.parse(rawText);
         const fetchedAt = new Date(this.now()).toISOString();
         const entry = { data: parsedData, fetchedAt, expiresAt: this.now() + ttlMs };
