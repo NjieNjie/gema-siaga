@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight } from 'lucide';
+import { ChevronLeft, ChevronRight, Maximize2 } from 'lucide';
 import { createLucideSvg, el } from './dom.js';
 
 /**
@@ -7,14 +7,15 @@ import { createLucideSvg, el } from './dom.js';
  */
 export function createPosterCarousel(containerEl, { intervalMs = 5200 } = {}) {
   if (!containerEl) {
-    return { updateSlides() {}, destroy() {} };
+    return { updateSlides() {}, setExternalPause() {}, destroy() {} };
   }
 
   let slidesData = [];
   let currentIndex = 0;
   let timerId = null;
-  let isPaused = false;
-  let pointerStartX = null;
+  let isHovered = false;
+  let isExternalPaused = false;
+  let pointerStart = null;
 
   const trackEl = el('div', { className: 'poster-carousel-track' });
   const viewportEl = el('div', { className: 'poster-carousel-viewport' }, trackEl);
@@ -46,12 +47,14 @@ export function createPosterCarousel(containerEl, { intervalMs = 5200 } = {}) {
 
   containerEl.replaceChildren(viewportEl, prevBtn, nextBtn, dotsEl, progressWrapEl);
 
+  const isPausedNow = () => isHovered || isExternalPaused;
+
   function restartProgressAnimation() {
     progressBarEl.style.transition = 'none';
     progressBarEl.style.transform = 'scaleX(0)';
     // Trigger reflow to restart smooth linear timer progress bar
     void progressBarEl.offsetWidth;
-    if (!isPaused && slidesData.length > 1) {
+    if (!isPausedNow() && slidesData.length > 1) {
       progressBarEl.style.transition = `transform ${intervalMs}ms linear`;
       progressBarEl.style.transform = 'scaleX(1)';
     }
@@ -77,10 +80,10 @@ export function createPosterCarousel(containerEl, { intervalMs = 5200 } = {}) {
 
   function startTimer() {
     stopTimer();
-    if (isPaused || slidesData.length <= 1) return;
+    if (isPausedNow() || slidesData.length <= 1) return;
     if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
     timerId = setInterval(() => {
-      if (!document.hidden && !isPaused) {
+      if (!document.hidden && !isPausedNow()) {
         currentIndex = (currentIndex + 1) % slidesData.length;
         applyPosition();
       }
@@ -102,20 +105,20 @@ export function createPosterCarousel(containerEl, { intervalMs = 5200 } = {}) {
     startTimer();
   }
 
-  const pause = () => {
-    isPaused = true;
+  const pauseHover = () => {
+    isHovered = true;
     stopTimer();
     progressBarEl.style.transition = 'none';
   };
-  const resume = () => {
-    isPaused = false;
+  const resumeHover = () => {
+    isHovered = false;
     startTimer();
   };
 
-  containerEl.addEventListener('mouseenter', pause);
-  containerEl.addEventListener('mouseleave', resume);
-  containerEl.addEventListener('focusin', pause);
-  containerEl.addEventListener('focusout', resume);
+  containerEl.addEventListener('mouseenter', pauseHover);
+  containerEl.addEventListener('mouseleave', resumeHover);
+  containerEl.addEventListener('focusin', pauseHover);
+  containerEl.addEventListener('focusout', resumeHover);
 
   containerEl.addEventListener('keydown', (e) => {
     if (e.key === 'ArrowLeft') goTo(currentIndex - 1);
@@ -123,16 +126,24 @@ export function createPosterCarousel(containerEl, { intervalMs = 5200 } = {}) {
   });
 
   viewportEl.addEventListener('pointerdown', (e) => {
-    pointerStartX = e.clientX;
+    pointerStart = { x: e.clientX, y: e.clientY };
   });
   viewportEl.addEventListener('pointerup', (e) => {
-    if (pointerStartX === null) return;
-    const dx = e.clientX - pointerStartX;
-    pointerStartX = null;
+    if (!pointerStart) return;
+    const dx = e.clientX - pointerStart.x;
+    pointerStart = null;
     if (Math.abs(dx) > 40) {
       goTo(dx < 0 ? currentIndex + 1 : currentIndex - 1);
     }
   });
+
+  function triggerSlideOpen(slide) {
+    if (typeof slide.onOpenPoster === 'function') {
+      slide.onOpenPoster(slide);
+    } else if (typeof slide.onCta === 'function') {
+      slide.onCta();
+    }
+  }
 
   function buildSlideNode(slide, idx) {
     const img = el('img', {
@@ -153,7 +164,8 @@ export function createPosterCarousel(containerEl, { intervalMs = 5200 } = {}) {
           {
             type: 'button',
             className: 'btn btn-primary btn-sm poster-cta-btn',
-            onclick: () => {
+            onclick: (e) => {
+              e.stopPropagation();
               if (typeof slide.onCta === 'function') slide.onCta();
             },
           },
@@ -161,14 +173,39 @@ export function createPosterCarousel(containerEl, { intervalMs = 5200 } = {}) {
         )
       : null;
 
+    const expandPill = el(
+      'span',
+      { className: 'poster-expand-pill', 'aria-hidden': 'true' },
+      createLucideSvg(Maximize2, 13),
+      el('span', {}, 'Lihat Poster')
+    );
+
+    let slideDownX = 0;
     return el(
       'article',
       {
         className: 'poster-slide',
+        role: 'button',
+        tabindex: '0',
         'aria-hidden': String(idx !== currentIndex),
+        'aria-label': `Lihat poster lengkap: ${slide.title}`,
+        onpointerdown: (e) => {
+          slideDownX = e.clientX;
+        },
+        onclick: (e) => {
+          if (Math.abs(e.clientX - slideDownX) > 12) return;
+          triggerSlideOpen(slide);
+        },
+        onkeydown: (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            triggerSlideOpen(slide);
+          }
+        },
       },
       img,
       el('div', { className: 'poster-slide-scrim' }),
+      expandPill,
       el(
         'div',
         { className: 'poster-slide-content' },
@@ -222,6 +259,15 @@ export function createPosterCarousel(containerEl, { intervalMs = 5200 } = {}) {
   return {
     updateSlides,
     goTo,
+    setExternalPause(paused) {
+      isExternalPaused = Boolean(paused);
+      if (isExternalPaused) {
+        stopTimer();
+        progressBarEl.style.transition = 'none';
+      } else {
+        startTimer();
+      }
+    },
     destroy() {
       stopTimer();
     },

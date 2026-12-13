@@ -1,10 +1,39 @@
 import L from 'leaflet';
 import { el } from './dom.js';
+import { lookupVolcanoCoords } from './volcanoCoords.js';
 
-const BASEMAP_OSM = {
-  url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-  attribution: '© OpenStreetMap contributors',
+const BASEMAPS = {
+  satellite: {
+    url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+    attribution: 'Tiles © Esri — World Imagery',
+  },
+  osm: {
+    url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+    attribution: '© OpenStreetMap contributors',
+  },
 };
+
+const VOLCANO_LEVEL_STYLES = {
+  4: { color: '#dc2626', ring: '#ffffff', size: 28, pulse: true, label: 'Level IV (Awas)' },
+  3: { color: '#ea580c', ring: '#ffffff', size: 26, pulse: true, label: 'Level III (Siaga)' },
+  2: { color: '#eab308', ring: '#111214', size: 22, pulse: false, label: 'Level II (Waspada)' },
+  1: { color: '#16a34a', ring: '#ffffff', size: 19, pulse: false, label: 'Level I (Normal)' },
+};
+
+const VOLCANO_SVG_SHAPE =
+  '<svg viewBox="0 0 24 24" width="60%" height="60%" fill="currentColor" aria-hidden="true"><path d="M12 3l8 16H4L12 3zm0 4.2L8.6 15h6.8L12 7.2z"/></svg>';
+
+const LANDSLIDE_SVG_SHAPE =
+  '<svg viewBox="0 0 24 24" width="62%" height="62%" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19h16M4 19L10 7l4 6 3-3 3 9"/></svg>';
+
+function makePinIcon(shapeHtml, bgColor, fgColor, borderColor, size, pulse = false) {
+  return L.divIcon({
+    className: 'gema-map-pin-wrap',
+    iconSize: [size, size],
+    iconAnchor: [size / 2, size / 2],
+    html: `<span class="gema-map-pin${pulse ? ' is-pulse' : ''}" style="width:${size}px;height:${size}px;background:${bgColor};color:${fgColor};border-color:${borderColor}">${shapeHtml}</span>`,
+  });
+}
 
 export class HazardMapController {
   constructor(containerEl, { onMapPick } = {}) {
@@ -15,19 +44,60 @@ export class HazardMapController {
       zoom: 5,
       minZoom: 4,
       maxZoom: 18,
-      zoomControl: true,
+      zoomControl: false,
     });
 
+    L.control.zoom({ position: 'bottomright' }).addTo(this.map);
+
+    const ResetControl = L.Control.extend({
+      options: { position: 'bottomright' },
+      onAdd: () => {
+        const wrap = L.DomUtil.create('div', 'leaflet-bar leaflet-control gema-reset-ctrl');
+        const btn = L.DomUtil.create('a', 'gema-reset-btn', wrap);
+        btn.href = '#';
+        btn.title = 'Reset tampilan ke seluruh Indonesia';
+        btn.setAttribute('aria-label', 'Reset tampilan peta Indonesia');
+        btn.textContent = 'ID';
+        L.DomEvent.disableClickPropagation(wrap);
+        L.DomEvent.on(btn, 'click', (e) => {
+          L.DomEvent.preventDefault(e);
+          this.map.flyTo([-2.5, 118.0], 5, { duration: 0.45 });
+        });
+        return wrap;
+      },
+    });
+    new ResetControl().addTo(this.map);
+
     this.theme = 'light';
+    this.basemap = 'satellite';
     this.containerEl.setAttribute('data-map-theme', 'light');
-    this.baseLayer = L.tileLayer(BASEMAP_OSM.url, {
-      attribution: BASEMAP_OSM.attribution,
+    this.containerEl.setAttribute('data-basemap', 'satellite');
+
+    this.baseLayer = L.tileLayer(BASEMAPS.satellite.url, {
+      attribution: BASEMAPS.satellite.attribution,
       maxZoom: 19,
     }).addTo(this.map);
 
-    this.eqLayerGroup = L.layerGroup().addTo(this.map);
     this.mmiLayerGroup = L.layerGroup().addTo(this.map);
+    this.eqLayerGroup = L.layerGroup().addTo(this.map);
+    this.landslideLayerGroup = L.layerGroup().addTo(this.map);
+    this.volcanoGroups = {
+      1: L.layerGroup().addTo(this.map),
+      2: L.layerGroup().addTo(this.map),
+      3: L.layerGroup().addTo(this.map),
+      4: L.layerGroup().addTo(this.map),
+    };
     this.routeLayerGroup = L.layerGroup().addTo(this.map);
+
+    this.visibility = {
+      volcano_4: true,
+      volcano_3: true,
+      volcano_2: true,
+      volcano_1: true,
+      earthquakes: true,
+      landslides: true,
+    };
+
     this.wmsOverlays = new Map();
     this.wmsOpacity = 0.65;
     this.pickMode = false;
@@ -51,6 +121,22 @@ export class HazardMapController {
         this.onMapPick(Number(lat.toFixed(5)), Number(lng.toFixed(5)));
       }
     });
+  }
+
+  setBasemap(name) {
+    const key = name === 'osm' ? 'osm' : 'satellite';
+    if (key === this.basemap) return;
+    this.basemap = key;
+    this.containerEl.setAttribute('data-basemap', key);
+    if (this.baseLayer) {
+      this.map.removeLayer(this.baseLayer);
+    }
+    const spec = BASEMAPS[key];
+    this.baseLayer = L.tileLayer(spec.url, {
+      attribution: spec.attribution,
+      maxZoom: 19,
+    }).addTo(this.map);
+    this.baseLayer.bringToBack();
   }
 
   setTheme(theme) {
@@ -78,7 +164,103 @@ export class HazardMapController {
     }
   }
 
-  renderEarthquakes(items, activeId, attenuation, onSelect) {
+  setHazardVisibility(key, visible) {
+    const show = Boolean(visible);
+    this.visibility[key] = show;
+
+    if (key === 'earthquakes') {
+      if (show) {
+        this.mmiLayerGroup.addTo(this.map);
+        this.eqLayerGroup.addTo(this.map);
+      } else {
+        this.map.removeLayer(this.mmiLayerGroup);
+        this.map.removeLayer(this.eqLayerGroup);
+      }
+      return;
+    }
+
+    if (key === 'landslides') {
+      if (show) this.landslideLayerGroup.addTo(this.map);
+      else this.map.removeLayer(this.landslideLayerGroup);
+      return;
+    }
+
+    const match = key.match(/^volcano_([1-4])$/);
+    if (match) {
+      const lvl = Number(match[1]);
+      const grp = this.volcanoGroups[lvl];
+      if (!grp) return;
+      if (show) grp.addTo(this.map);
+      else this.map.removeLayer(grp);
+    }
+  }
+
+  renderVolcanoes(volcanoLevels, latestVen, onSelectVolcano) {
+    for (const lvl of [1, 2, 3, 4]) {
+      this.volcanoGroups[lvl].clearLayers();
+    }
+
+    const latestVenName = String(latestVen?.nama_gunung_api || '').trim().toLowerCase();
+
+    for (const grp of volcanoLevels || []) {
+      const lvl = Number(grp.level);
+      const targetGroup = this.volcanoGroups[lvl];
+      const style = VOLCANO_LEVEL_STYLES[lvl] || VOLCANO_LEVEL_STYLES[1];
+      if (!targetGroup) continue;
+
+      for (const v of grp.daftar_gunungapi || []) {
+        const isVenMatch = Boolean(latestVenName && String(v.name || '').trim().toLowerCase() === latestVenName);
+        let coords = lookupVolcanoCoords(v.name);
+        if (isVenMatch && Number.isFinite(latestVen?.latitude) && Number.isFinite(latestVen?.longitude)) {
+          coords = { lat: Number(latestVen.latitude), lng: Number(latestVen.longitude) };
+        }
+        if (!coords) continue;
+
+        const fgColor = lvl === 2 ? '#111214' : '#ffffff';
+        const icon = makePinIcon(VOLCANO_SVG_SHAPE, style.color, fgColor, style.ring, style.size, style.pulse);
+        const marker = L.marker([coords.lat, coords.lng], { icon });
+        marker.bindTooltip(`G. ${v.name} · ${grp.status}`, { direction: 'top', offset: [0, -style.size / 2] });
+        marker.on('click', (e) => {
+          L.DomEvent.stopPropagation(e);
+          if (typeof onSelectVolcano === 'function') {
+            onSelectVolcano({
+              name: v.name,
+              date: v.date,
+              level: lvl,
+              status: grp.status,
+              lat: coords.lat,
+              lng: coords.lng,
+              latestVen: isVenMatch ? latestVen : null,
+            });
+          }
+        });
+        marker.addTo(targetGroup);
+      }
+    }
+  }
+
+  renderLandslides(items, onSelectLandslide) {
+    this.landslideLayerGroup.clearLayers();
+    for (const gm of items || []) {
+      const lat = Number(gm.latitude);
+      const lng = Number(gm.longitude);
+      if (!Number.isFinite(lat) || !Number.isFinite(lng) || (lat === 0 && lng === 0)) continue;
+
+      const icon = makePinIcon(LANDSLIDE_SVG_SHAPE, '#c2410c', '#ffffff', '#ffffff', 22, false);
+      const marker = L.marker([lat, lng], { icon });
+      marker.bindTooltip(`Gerakan Tanah · ${gm.kabupaten_kota || gm.provinsi || gm.judul}`, {
+        direction: 'top',
+        offset: [0, -11],
+      });
+      marker.on('click', (e) => {
+        L.DomEvent.stopPropagation(e);
+        if (typeof onSelectLandslide === 'function') onSelectLandslide(gm);
+      });
+      marker.addTo(this.landslideLayerGroup);
+    }
+  }
+
+  renderEarthquakes(items, activeId, attenuation, onSelect, { forceFly = false } = {}) {
     this.eqLayerGroup.clearLayers();
     this.mmiLayerGroup.clearLayers();
 
@@ -88,16 +270,16 @@ export class HazardMapController {
       const isSelected = eq.id === activeId;
       if (isSelected) activeEvent = eq;
 
-      const radius = Math.max(6, Math.min(18, (eq.magnitude || 4) * 2.2));
+      const radius = Math.max(7, Math.min(18, (eq.magnitude || 4) * 2.2));
       const marker = L.circleMarker([eq.latitude, eq.longitude], {
         radius,
-        color: isSelected ? '#0f5c6e' : '#b3261e',
-        weight: isSelected ? 2.5 : 1.5,
-        fillColor: '#b3261e',
-        fillOpacity: isSelected ? 0.72 : 0.35,
+        color: isSelected ? '#f7d117' : '#ffffff',
+        weight: isSelected ? 3 : 1.75,
+        fillColor: '#e03131',
+        fillOpacity: isSelected ? 0.92 : 0.65,
       });
 
-      marker.bindTooltip(`M ${eq.magnitude.toFixed(1)} · ${eq.lokasi || eq.judul}`, {
+      marker.bindTooltip(`Gempa M ${eq.magnitude.toFixed(1)} · ${eq.lokasi || eq.judul}`, {
         direction: 'top',
       });
       marker.on('click', (e) => {
@@ -108,33 +290,37 @@ export class HazardMapController {
     }
 
     if (activeEvent && attenuation?.radiiKm) {
-      // Render layered radial intensity heatmap zones (soft translucent fills, no harsh dashed borders).
       const heatPalette = [
-        { match: 'VI+', fill: '#e03131', fillOpacity: 0.22, label: 'Area Guncangan Kuat' },
-        { match: 'V', fill: '#f76707', fillOpacity: 0.16, label: 'Area Guncangan Sedang' },
+        { match: 'VI+', fill: '#e03131', fillOpacity: 0.24, label: 'Area Guncangan Kuat' },
+        { match: 'V', fill: '#f76707', fillOpacity: 0.17, label: 'Area Guncangan Sedang' },
         { match: 'IV', fill: '#f59f00', fillOpacity: 0.12, label: 'Area Guncangan Ringan' },
-        { match: 'III', fill: '#1098ad', fillOpacity: 0.08, label: 'Area Guncangan Lemah' },
+        { match: 'III', fill: '#38bdf8', fillOpacity: 0.08, label: 'Area Guncangan Lemah' },
       ];
       const ordered = [...attenuation.radiiKm].sort((a, b) => b.radiusKm - a.radiusKm);
       for (const ring of ordered) {
         const style = heatPalette.find((h) => ring.label?.includes(h.match)) || {
-          fill: ring.color || '#0f5c6e',
+          fill: ring.color || '#f7d117',
           fillOpacity: 0.1,
           label: 'Area Perkiraan Getaran',
         };
         L.circle([activeEvent.latitude, activeEvent.longitude], {
           radius: ring.radiusKm * 1000,
           color: style.fill,
-          weight: 0.8,
-          opacity: 0.35,
+          weight: 1,
+          opacity: 0.45,
           fillColor: style.fill,
           fillOpacity: style.fillOpacity,
         })
           .bindTooltip(`${style.label} (~${ring.radiusKm} km)`)
           .addTo(this.mmiLayerGroup);
       }
+
       const size = this.map.getSize();
-      if (this.routeLayerGroup.getLayers().length === 0 && activeEvent.id !== this.lastFlownEventId) {
+      const shouldFly =
+        !this.isDragging &&
+        (forceFly || (this.routeLayerGroup.getLayers().length === 0 && activeEvent.id !== this.lastFlownEventId));
+
+      if (shouldFly) {
         this.lastFlownEventId = activeEvent.id;
         if (size.x > 0 && size.y > 0) {
           this.map.flyTo([activeEvent.latitude, activeEvent.longitude], 7, { duration: 0.55 });
@@ -153,10 +339,10 @@ export class HazardMapController {
 
     const userMarker = L.circleMarker([coordinates.lat, coordinates.lng], {
       radius: 8,
-      color: '#ffffff',
+      color: '#111214',
       weight: 2.5,
-      fillColor: isOverWater ? '#1c7ed6' : '#0f5c6e',
-      fillOpacity: 0.96,
+      fillColor: isOverWater ? '#38bdf8' : '#f7d117',
+      fillOpacity: 0.98,
     }).bindTooltip(isOverWater ? 'Titik berada di perairan / laut' : 'Lokasi Anda');
     userMarker.addTo(this.routeLayerGroup);
 
@@ -175,12 +361,12 @@ export class HazardMapController {
     for (const alt of (nearbySafeZones || []).slice(1, 3)) {
       L.circleMarker([alt.lat, alt.lng], {
         radius: 6,
-        color: '#0c5a2e',
+        color: '#135e33',
         weight: 2,
         fillColor: '#ffffff',
-        fillOpacity: 0.9,
+        fillOpacity: 0.92,
       })
-        .bindTooltip(`Alternatif aman: ${alt.name} (~${alt.elevationM} m)`)
+        .bindTooltip(`Alternatif aman: ${alt.name} (~${alt.elevationM} mdpl)`)
         .addTo(this.routeLayerGroup);
     }
 
@@ -188,16 +374,16 @@ export class HazardMapController {
       radius: 9,
       color: '#ffffff',
       weight: 2.5,
-      fillColor: '#0c5a2e',
-      fillOpacity: 0.96,
-    }).bindTooltip(`${safeZone.name} (ketinggian ~${safeZone.elevationM} meter)`);
+      fillColor: '#16a34a',
+      fillOpacity: 0.98,
+    }).bindTooltip(`${safeZone.name} (~${safeZone.elevationM} mdpl)`);
     tesMarker.addTo(this.routeLayerGroup);
 
     if (hasRoadGeometry && Array.isArray(roadCoordinates) && roadCoordinates.length >= 2) {
       L.polyline(roadCoordinates, {
-        color: '#0f5c6e',
-        weight: 4.5,
-        opacity: 0.92,
+        color: '#f7d117',
+        weight: 5,
+        opacity: 0.96,
       })
         .bindTooltip('Rute jalan kaki menuju tempat aman terdekat')
         .addTo(this.routeLayerGroup);
@@ -228,14 +414,14 @@ export class HazardMapController {
         category: 'Gerakan Tanah',
         icon: 'Mountain',
         tone: 'earth',
-        description: 'Wilayah yang perlu waspada longsor bulan ini.',
+        description: 'Wilayah rawan longsor bulan ini.',
       },
     ];
 
     for (const item of fullList) {
       const legendImg = el('img', {
         className: 'wms-legend-img',
-        alt: `Keterangan warna ${item.title}`,
+        alt: `Legenda ${item.title}`,
         loading: 'lazy',
       });
       const legendBox = el('div', { className: 'wms-legend-box', hidden: true }, legendImg);

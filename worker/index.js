@@ -51,7 +51,7 @@ const SECURITY_HEADERS = {
     "default-src 'self'",
     "script-src 'self' https://accounts.google.com/gsi/client",
     "style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style",
-    "img-src 'self' data: https://tile.openstreetmap.org https://*.tile.openstreetmap.org https://vsi.esdm.go.id https://*.esdm.go.id https://lh3.googleusercontent.com",
+    "img-src 'self' data: https://tile.openstreetmap.org https://*.tile.openstreetmap.org https://server.arcgisonline.com https://vsi.esdm.go.id https://*.esdm.go.id https://lh3.googleusercontent.com",
     "font-src 'self'",
     "connect-src 'self' https://accounts.google.com/gsi/",
     "frame-src https://accounts.google.com/gsi/",

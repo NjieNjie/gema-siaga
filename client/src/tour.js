@@ -6,8 +6,8 @@ const TOUR_SEEN_SESSION_KEY = 'gema_tour_seen_v2';
 
 const TOUR_STEPS = [
   {
-    title: 'Menu Cepat Portal GEMA-SIAGA',
-    summary: 'Akses peta dampak, cek titik evakuasi, info gunung api, asisten AI, atau panduan selamat langsung dari beranda.',
+    title: 'Layanan Portal GEMA-SIAGA',
+    summary: 'Akses peta dampak, cek titik evakuasi, info gunung api, atau tanya asisten AI langsung dari beranda.',
     view: 'dashboard',
     tab: null,
     selector: '#portal-launcher-grid',
@@ -20,8 +20,8 @@ const TOUR_STEPS = [
     selector: '#btn-toggle-layers',
   },
   {
-    title: 'Ubah Ukuran Peta (Bioskop / Penuh)',
-    summary: 'Perluas peta menjadi tampilan Bioskop atau Layar Penuh agar rute evakuasi terlihat lebih jelas.',
+    title: 'Pilih Ukuran Peta (Default / Bioskop / Penuh)',
+    summary: 'Atur resolusi peta menjadi Default, Bioskop, atau Layar Penuh di pojok kanan atas peta.',
     view: 'map',
     tab: 'official',
     selector: '.map-mode-group',

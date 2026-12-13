@@ -89,7 +89,7 @@ export function initAuthController({ onAuthChange, onTrackAccount }) {
         'div',
         { className: 'auth-header' },
         el('h2', { className: 'auth-title' }, 'Akun GEMA-SIAGA Anda'),
-        el('p', { className: 'auth-subtitle' }, 'Checklist Tas Siaga tersinkron aman ke akun ini.')
+        el('p', { className: 'auth-subtitle' }, 'Akun aktif untuk pengalaman personal GEMA-SIAGA.')
       );
 
       const profileCard = el(

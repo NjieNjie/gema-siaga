@@ -3,6 +3,7 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
+import { lookupVolcanoCoords } from '../client/src/volcanoCoords.js';
 import { createApp } from '../server/app.js';
 
 async function withTestServer(fn) {
@@ -44,6 +45,7 @@ test('API enforces security headers and mandatory PVMBG attribution', async () =
     const res = await fetch(`${baseUrl}/api/earthquakes`);
     assert.equal(res.status, 200);
     assert.ok(res.headers.get('content-security-policy')?.includes("default-src 'self'"));
+    assert.ok(res.headers.get('content-security-policy')?.includes('https://server.arcgisonline.com'));
     assert.equal(res.headers.get('x-content-type-options'), 'nosniff');
     assert.equal(res.headers.get('x-frame-options'), 'DENY');
     assert.equal(res.headers.get('x-powered-by'), null);
@@ -88,4 +90,14 @@ test('System status masks credentials and never exposes secret keys', async () =
     assert.equal(text.includes('eyJhbGciFakeTokenValue'), false);
     assert.equal(text.includes('test-app-id'), false);
   });
+});
+
+test('Volcano lookup resolves monitored PVMBG volcanoes to valid Indonesian coordinates', () => {
+  for (const name of ['Semeru', 'Merapi', 'Awu', 'Anak Krakatau', 'Lewotobi Laki-laki', 'Tangkuban Parahu']) {
+    const coords = lookupVolcanoCoords(name);
+    assert.ok(coords, `Missing coords for ${name}`);
+    assert.ok(coords.lat >= -11 && coords.lat <= 6, `Invalid lat for ${name}`);
+    assert.ok(coords.lng >= 95 && coords.lng <= 141, `Invalid lng for ${name}`);
+  }
+  assert.equal(lookupVolcanoCoords('Gunung Fiktif'), null);
 });
